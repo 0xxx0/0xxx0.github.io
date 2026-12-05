@@ -1,6 +1,6 @@
 {
   "schema": "0xxx0/convergence-strip/v0.1",
-  "generated": "2026-12-05T20:48:37.290Z",
+  "generated": "2026-12-05T23:54:37.131Z",
   "generator": "scripts/generate-convergence-strip.mjs",
   "role": "DERIVED_SNAPSHOT",
   "authority": "NONE",
@@ -9,15 +9,15 @@
   "authority_note": "Captured projection only. Never grants NOW, NEXT, or current truth.",
   "activity_semantics": "material_excluding_generated_telemetry",
   "commits_window": "2026-12-05",
-  "commits_in_window": 9,
-  "git_commits_in_window": 93,
-  "telemetry_commits_in_window": 84,
-  "commits_total": 9981,
+  "commits_in_window": 12,
+  "git_commits_in_window": 105,
+  "telemetry_commits_in_window": 93,
+  "commits_total": 9993,
   "branch_count": 1142,
   "recent_commits": [
     "desk: refresh public field data + root git chronology",
-    "fi-mutation-contract: stamp /calls/ (OPERATE,VERIFY)",
-    "calls: refresh (auto — answers changed)"
+    "fi-mutation-contract: stamp /field/ (auto)",
+    "field: refresh change ledger (auto)"
   ],
   "active_fronts": [
     {
