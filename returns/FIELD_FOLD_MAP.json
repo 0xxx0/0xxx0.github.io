@@ -1,6 +1,6 @@
 {
  "schema": "field-fold/v2",
- "generated": "2026-12-06T02:04:09.094Z",
+ "generated": "2026-12-06T15:17:47.674Z",
  "returns_total": 304,
  "raw_distinct_states": 115,
  "folded_onto_enum": 4,
@@ -3023,18 +3023,18 @@
   }
  ],
  "routes": {
-  "routes_total": 220,
+  "routes_total": 221,
   "route_state_raw_distinct": 10,
   "route_state_folded_onto": 3,
   "route_state_dist": {
    "SOURCE": 42,
-   "HOLD": 43,
+   "HOLD": 44,
    "RETURN": 135,
    "RESIDUE": 0
   },
   "route_state_residue": [],
-  "operation_distinct": 76,
-  "operation_compound_count": 24,
+  "operation_distinct": 77,
+  "operation_compound_count": 25,
   "operation_debt_sample": [
    "ENTER / ROUTE",
    "REMEMBER / PATH",
@@ -3051,7 +3051,7 @@
    "MAKE": 21,
    "WAYFIND": 7,
    "PLAY": 13,
-   "OTHER": 1
+   "OTHER": 2
   },
   "operation_class_map": {
    "ADDRESS": "RECOVER",
@@ -3125,6 +3125,7 @@
    "PLAY / PROVE / RETURN": "PLAY",
    "READ / RIDE / PROVE / RETURN": "SEE",
    "REPLAY / SHARE": "PLAY",
+   "PERTURB / VERIFY / RETURN": "OTHER",
    "VERIFY / ALIGN": "SEE",
    "RECOVER / REPRESENT": "RECOVER",
    "LOAD / COMPOSE": "RECOVER",
