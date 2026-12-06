@@ -1,0 +1,29 @@
+{
+  "schema": "confluence-return/v0.1",
+  "id": "RETAINED_PATTERN_INSTRUMENTS_2026-12-07",
+  "date": "2026-12-07",
+  "object": "Retained art, craft and language instruments",
+  "state": "DIGITAL_CHECKS_ONLY",
+  "artifacts": [
+    "/artifacts/fulcrum-pattern-bench.html",
+    "/artifacts/morphology-trace.html"
+  ],
+  "authority": "NONE; existing CURRENT and route lifecycles unchanged",
+  "checks": {
+    "original_git_blob": "2af467e5e67d2ab8f83bef96ab8569b46a3e5e30",
+    "exact_original_verified": true,
+    "ordered_graph_pairs": 278,
+    "replay_roundtrips": 7,
+    "rejected_bad_records": 7,
+    "artifact_index_script_syntax": "PASS",
+    "catalog_entries": 33,
+    "repaired_named_routes": 6
+  },
+  "limitations": [
+    "Browser interaction and actual downloads not exercised",
+    "Physical print, calibration and fabrication not exercised",
+    "Curated examples not externally source-audited; not a morphological parser",
+    "Private Library/chat content not copied"
+  ],
+  "next_human_move": "Print one 50 mm calibration bar at 100% and measure; record actual result. Do not promote before browser/physical witness."
+}
