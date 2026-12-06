@@ -5468,6 +5468,41 @@
       }
     },
     {
+      "href": "/house/lab/",
+      "title": "FIELD LAB · MURAL / BUILD / SIM",
+      "kind": "instrument",
+      "parent": "/house/",
+      "family": "HOUSE / SPATIAL STATE",
+      "family_href": "/house/",
+      "operation": "OBSERVE / COMPOSE / SIMULATE / RETURN",
+      "state": "CANDIDATE",
+      "version": "0.4",
+      "tier": "FIELD",
+      "showcase_card": false,
+      "role": "Local private capture instrument under HOUSE. Photo-plane artwork preview, inventory composition and measured local-patch route tests. No spatial donor replacement, public asset storage or actuation authority.",
+      "index": {
+        "updated_at": "2026-12-06T10:03:00+08:00",
+        "work_modes": [
+          "RESEARCH",
+          "IMPLEMENT",
+          "VERIFY",
+          "OPERATE"
+        ]
+      },
+      "evidence": {
+        "checks": [
+          "JavaScript syntax and isolated homography and route tests passed",
+          "Public seed empty; no embedded private photos or browser-storage writes; network disabled via CSP",
+          "Complete private session import and export"
+        ],
+        "limits": [
+          "Hosted browser QA and deployment verification pending",
+          "User measurements required; no whole-flat geometry or structural safety guarantee"
+        ],
+        "return_path": "/house/"
+      }
+    },
+    {
       "href": "/house/expert.html",
       "title": "HOUSE / FIELD · EXPERT",
       "kind": "utility",
