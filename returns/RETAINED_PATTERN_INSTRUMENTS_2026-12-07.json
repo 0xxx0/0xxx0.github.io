@@ -1,0 +1,51 @@
+{
+  "schema": "confluence-return/v0.1",
+  "id": "RETAINED_PATTERN_INSTRUMENTS_2026-12-07",
+  "date": "2026-12-07",
+  "object": "Retained art, craft and language instruments",
+  "state": "DIGITAL_CHECKS_ONLY",
+  "artifacts": [
+    "/artifacts/fulcrum-pattern-bench.html",
+    "/artifacts/morphology-trace.html"
+  ],
+  "authority": "NONE; existing CURRENT and route lifecycles unchanged",
+  "checks": {
+    "original_git_blob": "2af467e5e67d2ab8f83bef96ab8569b46a3e5e30",
+    "exact_original_verified": true,
+    "ordered_graph_pairs": 278,
+    "replay_roundtrips": 7,
+    "rejected_bad_records": 7,
+    "artifact_index_script_syntax": "PASS",
+    "catalog_entries": 33,
+    "repaired_named_routes": 6,
+    "phonetics": {
+      "source": "CMUdict via local cmudict 1.1.3",
+      "sample_words": 94,
+      "positive_fixtures": 8,
+      "negative_fixtures": 3
+    },
+    "native_verse_source_packet": "PASS pure builder; receiver source inspected; browser handoff untested",
+    "morphology_script_syntax": "PASS"
+  },
+  "limitations": [
+    "Browser interaction and actual downloads not exercised",
+    "Physical print, calibration and fabrication not exercised",
+    "Curated examples not externally source-audited; not a morphological parser",
+    "Private Library/chat content not copied",
+    "Raster PNG generation and import into mural lab not exercised in a real browser; no installed mural or verified scale.",
+    "CMUdict sample is English only; pronunciation variants and dialect limitations remain."
+  ],
+  "next_human_move": "Print one 50 mm calibration bar at 100% and measure; record actual result. Do not promote before browser/physical witness.",
+  "transfers": [
+    {
+      "host": "/poetry/",
+      "contract": "field.word.held.v01 / field-word-source/v0.1",
+      "mode": "explicit source-only replacement with confirmation; no trace state or authority transfer"
+    },
+    {
+      "host": "/house/lab/",
+      "contract": "custom artwork image file",
+      "mode": "PNG without calibration marks; manual import; SVG retained for measured printing"
+    }
+  ]
+}

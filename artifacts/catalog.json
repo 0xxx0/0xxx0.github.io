@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-10-06T22:45:00+08:00",
+  "updated": "2026-12-07T00:33:00+08:00",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -10,7 +10,7 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 20,
+    "entries": 33,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
@@ -22,26 +22,296 @@
       "basis": "ROUTE",
       "location": "/artifacts/interface-genome-01.html",
       "supersedes_label": "INTERFACE GENOME 0.1",
-      "note": "Fetches real CURRENT + showcase-manifest data, renders one normalized FIELD record three deterministic ways, and records browser-observed retrieval correctness/latency. Synthetic fixtures, random breeding, and advice were removed."
+      "note": "Fetches real CURRENT + showcase-manifest data, renders one normalized FIELD record three deterministic ways, and records browser-observed retrieval correctness/latency. Synthetic fixtures, random breeding, and advice were removed.",
+      "group": "OTHER / RECOVERY"
     },
-    {"label":"APP FOUNDRY / APP ATLAS","kind":"interactive-route","state":"PUBLIC_ROUTE","basis":"ROUTE","location":"/app-atlas/","note":"Existing public route; no additional role claim made here."},
-    {"label":"HOUSE / FIELD BUILD PACK","kind":"source-pack","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Indexed Library source set; not exposed here as a public route."},
-    {"label":"ASCII SLEEPER","kind":"interactive-route","state":"PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE","basis":"ROUTE","location":"/sleeper/","note":"Existing public route; private/Library lineage remains separate."},
-    {"label":"LACONIC / ICONIC","kind":"text-route","state":"PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE","basis":"ROUTE","location":"/laconic/","note":"Existing public route; retained source distinctions remain outside this index."},
-    {"label":"SCALE LENS","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"TWO DIAL","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"ECOLOGY","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"VERSE ATLAS","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"AXIAL / STATE × TRANSFORM","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"FIELD INTAKE","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"ATLAS DAYLINE","kind":"interactive-route","state":"PUBLIC_ROUTE","basis":"ROUTE","location":"/atlas-dayline/","note":"Existing public route; no additional role claim made here."},
-    {"label":"FIELD / PROOF","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"HUMAN PORT","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"SEAM ENGINE","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"FOUNDRY COMPONENTS","kind":"retained-family","state":"LIBRARY_OR_ROUTE_UNRESOLVED","basis":"RETAINED_NAME","location":null,"note":"Retained family name; current canonical location not asserted here."},
-    {"label":"GENERIC SHELL","kind":"quarantine","state":"QUARANTINED","basis":"QUARANTINE","location":null,"note":"Not promoted by this index."},
-    {"label":"FIELD VISUAL STUDIES · 2026-10-06","kind":"image-batch","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Generated image batch retained in Library; no symbolic interpretation asserted."},
-    {"label":"INK / MURAL STUDIES · 2026-10-06","kind":"image-batch","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Generated image batch retained in Library; no semantic interpretation asserted."},
-    {"label":"DEEP RESEARCH / INTERPHASE PACK","kind":"research-pack","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Research pack retained as source material; this index does not promote it to product/runtime authority."}
+    {
+      "label": "APP FOUNDRY / APP ATLAS",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/app-atlas/",
+      "note": "Existing public route; no additional role claim made here.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "HOUSE / FIELD BUILD PACK",
+      "kind": "source-pack",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Indexed Library source set; not exposed here as a public route.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "ASCII SLEEPER",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE",
+      "basis": "ROUTE",
+      "location": "/sleeper/",
+      "note": "Existing public route; private/Library lineage remains separate.",
+      "group": "PATH / GAME"
+    },
+    {
+      "label": "LACONIC / ICONIC",
+      "kind": "text-route",
+      "state": "PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE",
+      "basis": "ROUTE",
+      "location": "/laconic/",
+      "note": "Existing public route; retained source distinctions remain outside this index.",
+      "group": "LANGUAGE / VERSE"
+    },
+    {
+      "label": "SCALE LENS",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/fold-bloom/lens/",
+      "note": "Registered route: SCALE LENS · manifest state STABLE. Exact retained-family identity is not inferred beyond this named route.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "TWO DIAL",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/fold-bloom/two-dial/",
+      "note": "Registered route: TWO DIAL 0.10.7 · manifest state ACTIVE. Exact retained-family identity is not inferred beyond this named route.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "ECOLOGY",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/fold-bloom/ecology/",
+      "note": "Registered route: ECOLOGY 0.2.1 · manifest state CANDIDATE. Exact retained-family identity is not inferred beyond this named route.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "VERSE ATLAS",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/foundry/verse-atlas/",
+      "note": "Registered route: VERSE ATLAS · manifest state STABLE. Exact retained-family identity is not inferred beyond this named route.",
+      "group": "LANGUAGE / VERSE"
+    },
+    {
+      "label": "AXIAL / STATE × TRANSFORM",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "FIELD INTAKE",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/field-intake/",
+      "note": "Registered route: FIELD INTAKE 0.5 · manifest state STABLE. Exact retained-family identity is not inferred beyond this named route.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "ATLAS DAYLINE",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/atlas-dayline/",
+      "note": "Existing public route; no additional role claim made here.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "FIELD / PROOF",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "HUMAN PORT",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/port/",
+      "note": "Registered route: HUMAN PORT 1.6.1-preview · manifest state ACTIVE. Exact retained-family identity is not inferred beyond this named route.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "SEAM ENGINE",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "FOUNDRY COMPONENTS",
+      "kind": "retained-family",
+      "state": "LIBRARY_OR_ROUTE_UNRESOLVED",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained family name; current canonical location not asserted here.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "GENERIC SHELL",
+      "kind": "quarantine",
+      "state": "QUARANTINED",
+      "basis": "QUARANTINE",
+      "location": null,
+      "note": "Not promoted by this index.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "FIELD VISUAL STUDIES · 2026-10-06",
+      "kind": "image-batch",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Generated image batch retained in Library; no symbolic interpretation asserted.",
+      "group": "ART / CRAFT"
+    },
+    {
+      "label": "INK / MURAL STUDIES · 2026-10-06",
+      "kind": "image-batch",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Generated image batch retained in Library; no semantic interpretation asserted.",
+      "group": "ART / CRAFT"
+    },
+    {
+      "label": "DEEP RESEARCH / INTERPHASE PACK",
+      "kind": "research-pack",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Research pack retained as source material; this index does not promote it to product/runtime authority.",
+      "group": "OTHER / RECOVERY"
+    },
+    {
+      "label": "ART ATLAS — instruments for looking and making",
+      "kind": "index",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/20261007-art-atlas/",
+      "group": "ART / CRAFT",
+      "note": "Art instrument library; existing route. Manifest state ACTIVE."
+    },
+    {
+      "label": "A PATTERN LANGUAGE / 2026-10-06",
+      "kind": "documentation",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/20261007-patterns-lang-mcvoid/",
+      "group": "DESIGN",
+      "note": "Interface pattern language; not the same as a craft-pattern generator. Manifest state UTILITY."
+    },
+    {
+      "label": "FIELD LAB · MURAL / BUILD / SIM",
+      "kind": "instrument",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/house/lab/",
+      "group": "ART / CRAFT",
+      "note": "Mural/build/simulation candidate. Does not establish measured room geometry. Manifest state CANDIDATE."
+    },
+    {
+      "label": "PRINT-01 / FIELD ROUTE TILE",
+      "kind": "utility",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/physical/print-01/print.html",
+      "group": "ART / CRAFT",
+      "note": "Print proof launcher; physical proof remains independent. Manifest state UTILITY."
+    },
+    {
+      "label": "VERSE LAB",
+      "kind": "lab",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/poetry/lab/",
+      "group": "LANGUAGE / VERSE",
+      "note": "Existing verse experimental routes. Manifest state ACTIVE."
+    },
+    {
+      "label": "FOLD//BLOOM GLYPH ATLAS 0.2",
+      "kind": "experiment",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/fold-bloom/atlas/",
+      "group": "LANGUAGE / VERSE",
+      "note": "Candidate glyph atlas; not a verified universal script. Manifest state CANDIDATE."
+    },
+    {
+      "label": "FOLD // BLOOM LISTEN 0.6",
+      "kind": "experiment",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/fold-bloom/listen/",
+      "group": "LANGUAGE / VERSE",
+      "note": "Listening source workbench. Manifest state CANDIDATE."
+    },
+    {
+      "label": "ANTHROPY PATHWEAVER",
+      "kind": "donor",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/recovery/path-grid/anthropy-pathweaver/",
+      "group": "PATH / GAME",
+      "note": "Frozen donor; recover mechanism before transfer. Manifest state FROZEN_DONOR."
+    },
+    {
+      "label": "GRID PATH COMPILER V4",
+      "kind": "donor",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/recovery/path-grid/grid-path-compiler-v4/",
+      "group": "PATH / GAME",
+      "note": "Frozen donor; not a new active head. Manifest state FROZEN_DONOR."
+    },
+    {
+      "label": "CELL FOUNDRY R2",
+      "kind": "donor",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/recovery/path-grid/cell-foundry-r2/",
+      "group": "PATH / GAME",
+      "note": "Frozen donor. Manifest state FROZEN_DONOR."
+    },
+    {
+      "label": "AXIAL / FOCUS STACK 0.7.3",
+      "kind": "experiment",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/foundry/axial/",
+      "group": "DESIGN",
+      "note": "Existing AXIAL focus stack; not proof of the old hardware concept. Manifest state ACTIVE."
+    },
+    {
+      "label": "FULCRUM / PATTERN BENCH",
+      "location": "/artifacts/fulcrum-pattern-bench.html",
+      "group": "ART / CRAFT",
+      "note": "Exact original chat attachment preserved (Git blob 2af467e5e67d2ab8f83bef96ab8569b46a3e5e30). Four pattern modes; SVG/JSON export and 50 mm calibration. Physical print untested.",
+      "kind": "interactive-specimen",
+      "state": "CANDIDATE",
+      "basis": "ROUTE"
+    },
+    {
+      "label": "MORPHOLOGY / TRACE BENCH",
+      "location": "/artifacts/morphology-trace.html",
+      "group": "LANGUAGE / VERSE",
+      "note": "Seven curated morphology families and 94 CMUdict English entries; graph/replay tests, phonetic relation fixtures, native VERSE source-only packet, cropped artwork PNG for BLIGHT import. Browser and physical proof pending. Not a general parser or dictionary.",
+      "kind": "interactive-specimen",
+      "state": "CANDIDATE",
+      "basis": "ROUTE"
+    }
   ]
 }
