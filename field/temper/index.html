@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEMPER / FULCRUM specimen</title><style>
+:root{color-scheme:dark;--ink:#ece8db;--muted:#b9b9aa;--rule:#4c5250;--hot:#f1966e;background:#141919;color:var(--ink);font:16px/1.48 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;padding:16px}main{width:min(100%,554px);margin:auto}header{border-top:2px solid #ede6d6;padding-top:11px;margin-bottom:13px}.kicker,.stat{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.10em}.kicker{color:var(--hot)}h1{font-size:clamp(36px,9vw,72px);margin:0;line-height:1.05;letter-spacing:-.065em}p{margin:8px 0}.sub,.fine{color:var(--muted)}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0}button{background:transparent;border:1px solid var(--rule);border-radius:0;color:inherit;font:inherit;padding:7px 10px;cursor:pointer}button[aria-pressed=true]{background:#f2e8d4;color:#162727;border-color:#f2e8d4}button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:3px}label{display:flex;align-items:center;gap:9px;min-height:34px}input[type=range]{flex:1;min-width:90px;accent-color:var(--hot)}#view svg{display:block;width:100%;height:auto}.stat{color:var(--hot);margin:9px 0 15px}.fine{font-size:13px;border-top:1px solid var(--rule);padding-top:11px}.witness{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.verse{font-family:Georgia,serif;font-size:21px;margin:15px 0 10px}@media print{:root{color-scheme:light;background:white;color:#172528}body{padding:0}main{width:170mm}.controls,label,.witness,.fine,.stat{display:none}header{border-color:#172528}.kicker,.sub{color:#172528}#view{break-inside:avoid}*{print-color-adjust:exact}}
+</style><main><header><div class="kicker">FULCRUM / SPECIMEN 01</div><h1>TEMPER</h1><p class="sub">Change the turns. Keep the way home.</p><p><a href="/" style="color:var(--muted);font-size:.875rem">← FIELD INDEX</a></p></header>
+<div class="controls" role="group" aria-label="Compare modes">
+<button type="button" data-mode="held" aria-pressed="true">Temper</button>
+<button type="button" data-mode="loose" aria-pressed="false">Free</button>
+<button type="button" data-mode="base" aria-pressed="false">Original</button>
+</div>
+<label for="turn">Proposals <input type="range" id="turn" min="0" max="112" value="112"><output id="n" for="turn">112</output></label>
+<div id="view"></div><div id="status" class="stat" role="status"></div>
+<div class="witness"><label><input type="checkbox" id="w" checked> Show route</label><button id="export" type="button">Save SVG</button></div>
+<p class="verse">Let the turn change.<br>Let the door remember.</p>
+<p class="fine">Same seed and flip sequence in both modes. Temper rejects a flip if it moves the exit; it does not freeze the route itself. Solid dot = entry. Hollow dot = original exit. Seed 15. This is a pattern specimen, not a floor plan.</p></main>
+<script>
+const N=12, K=112, START={r:5,c:0,p:3};
+const D=[[-1,0],[0,1],[1,0],[0,-1]], PAIRS=[[[0,1],[2,3]],[[0,3],[1,2]]];
+function rng(s){return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;}}
+function grid(seed){const next=rng(seed);return Array.from({length:N*N},()=>next()<.5?0:1)}
+function trace(g){
+ let {r,c,p}=START, edges=[], seen=new Set();
+ for(let j=0;j<=N*N*4;j++){
+   const k=(r*N+c)*4+p;
+   if(seen.has(k))throw Error('Closed route from boundary');seen.add(k);
+   const q=PAIRS[g[r*N+c]].flatMap(a=>a.includes(p)?[a[1-a.indexOf(p)]]:[])[0];
+   edges.push([r,c,p,q]);const [dr,dc]=D[q],nr=r+dr,nc=c+dc;
+   if(nr<0||nc<0||nr>=N||nc>=N)return {edges,exit:[r,c,q].join(':')};
+   r=nr;c=nc;p=(q+2)%4;
+ }
+ throw Error('Route cap exceeded');
+}
+function specimen(seed){
+ const start=grid(seed), base=trace(start), target=base.exit;
+ const next=rng(seed^0x4d4f5745), temper=start.slice(), free=start.slice();
+ let good=0;
+ const frames=[{held:start.slice(),loose:start.slice(),good}];
+ for(let i=0;i<K;i++){
+   const k=Math.floor(next()*start.length);
+   free[k]^=1;temper[k]^=1;
+   if(trace(temper).exit!==target)temper[k]^=1;else good++;
+   frames.push({held:temper.slice(),loose:free.slice(),good});
+ }
+ return {target,frames};
+}
+function art(g, target, witness=true) {
+ const span=432, step=span/N, pad=31, board=span+pad*2, points=[[.5,0],[1,.5],[.5,1],[0,.5]];
+ const cv=([r,c], [u,v])=>[pad+(c+u)*step,pad+(r+v)*step].join(' ');
+ const draw=(r,c,p,q)=>'M'+cv([r,c],points[p])+' A'+(step/2)+' '+(step/2)+' 0 0 '+(q===(p+1)%4?0:1)+' '+cv([r,c],points[q]);
+ const route=trace(g), fine=g.map((t,i)=>PAIRS[t].map(([a,b])=>draw(Math.floor(i/N),i%N,a,b)).join(' ')).join(' ');
+ const active=route.edges.map(e=>draw(...e)).join(' ');
+ const e=target.split(':').map(Number), dot=(r,c,p)=>cv([r,c],points[p]).split(' ');
+ const [sx,sy]=dot(START.r,START.c,START.p),[ex,ey]=dot(...e);
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+board+' '+board+'" role="img" aria-label="Truchet route specimen"><rect width="100%" height="100%" fill="#f8f1e3"/><path d="'+fine+'" fill="none" stroke="#1d3245" stroke-width="2.7" stroke-linecap="round"/>'+
+ (witness?'<path d="'+active+'" fill="none" stroke="#a63a22" stroke-width="4.4" stroke-linecap="round"/><circle cx="'+sx+'" cy="'+sy+'" r="6" fill="#a63a22"/><circle cx="'+ex+'" cy="'+ey+'" r="7" fill="none" stroke="#a63a22" stroke-width="2"/>' : '')+'</svg>';
+}
+
+const $=s=>document.querySelector(s), data=specimen(15);
+let mode='held';
+function render(){
+ const k=Number($('#turn').value), f=data.frames[k];
+ const g=mode==='base'?data.frames[0].held:f[mode], t=trace(g);
+ const comparison=t.exit===data.target?'SAME EXIT':'EXIT MOVED';
+ $('#n').textContent=k;
+ $('#view').innerHTML=art(g,data.target,$('#w').checked);
+ const count=mode==='held'?f.good+' accepted / '+k+' proposed':mode==='loose'?k+' accepted / '+k+' proposed':'baseline';
+ $('#status').textContent=comparison+'  /  '+ t.edges.length+' segments  /  '+count;
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});
+$('#turn').oninput=$('#w').onchange=render;
+$('#export').onclick=()=>{const a=document.createElement('a');const href=URL.createObjectURL(new Blob([$('#view').innerHTML],{type:'image/svg+xml'}));a.href=href;a.download='temper-'+mode+'-'+$('#turn').value+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(href),1500);};
+render();
+</script></html>

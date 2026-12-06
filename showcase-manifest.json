@@ -9789,6 +9789,49 @@
       }
     },
     {
+      "href": "/field/temper/",
+      "title": "TEMPER / FULCRUM",
+      "kind": "experiment",
+      "parent": "/",
+      "operation": "PERTURB / VERIFY / RETURN",
+      "state": "CANDIDATE",
+      "versionless": true,
+      "family": "FIELD / ART",
+      "tier": "FIELD",
+      "showcase_card": false,
+      "role": "Synthetic Truchet comparison: guarded mutations retain the original exit; free mutations may move it. Inspect a route witness or export a frame as SVG.",
+      "index": {
+        "updated_at": "2026-12-06T23:12:08+08:00",
+        "work_modes": [
+          "IMPLEMENT",
+          "VERIFY",
+          "OPERATE"
+        ]
+      },
+      "evidence": {
+        "checks": [
+          "Seed 15: all 113 guarded frames retain the original exit; 100 of 112 proposals accepted",
+          "Free comparison ends at a different exit; baseline and SVG controls checked"
+        ],
+        "limits": [
+          "Synthetic topology only; not a floor plan or physical print proof"
+        ],
+        "return_path": "/"
+      },
+        "evolution": {
+          "schema": "field-evolution/v0.1",
+          "host": "/",
+          "generation": 1,
+          "stage": "TEST",
+          "question": "Can a local mutation change a route while preserving its original exit?",
+          "baseline": "Apply all 112 proposals from seed 15 without checking the exit.",
+          "mutation": "Reject a proposed tile flip when it moves the original exit; retain the changed route otherwise.",
+          "evidence_gate": "All 113 guarded frames must reach the original exit, accept 100 of 112 proposals, and contrast with the free comparison ending at a different exit.",
+          "next_if_pass": "Keep this bounded comparison available as a synthetic reference, not as a proof of real routes.",
+          "next_if_fail": "Keep the original frame and investigate the route witness before promoting any result."
+        }
+    },
+    {
       "href": "/field/moire-route/",
       "title": "FIELD · INTERFERENCE / HELD OBJECT 0.2",
       "kind": "experiment",
