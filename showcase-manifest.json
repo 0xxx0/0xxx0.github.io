@@ -1,6 +1,6 @@
 {
   "schema": "showcase-manifest/v1",
-  "updated": "2026-12-06T07:30:26+08:00",
+  "updated": "2026-12-07T04:23:26+08:00",
   "root": "/",
   "kernel": [
     "OBJECT",
@@ -9818,18 +9818,18 @@
         ],
         "return_path": "/"
       },
-        "evolution": {
-          "schema": "field-evolution/v0.1",
-          "host": "/",
-          "generation": 1,
-          "stage": "TEST",
-          "question": "Can a local mutation change a route while preserving its original exit?",
-          "baseline": "Apply all 112 proposals from seed 15 without checking the exit.",
-          "mutation": "Reject a proposed tile flip when it moves the original exit; retain the changed route otherwise.",
-          "evidence_gate": "All 113 guarded frames must reach the original exit, accept 100 of 112 proposals, and contrast with the free comparison ending at a different exit.",
-          "next_if_pass": "Keep this bounded comparison available as a synthetic reference, not as a proof of real routes.",
-          "next_if_fail": "Keep the original frame and investigate the route witness before promoting any result."
-        }
+      "evolution": {
+        "schema": "field-evolution/v0.1",
+        "host": "/",
+        "generation": 1,
+        "stage": "TEST",
+        "question": "Can a local mutation change a route while preserving its original exit?",
+        "baseline": "Apply all 112 proposals from seed 15 without checking the exit.",
+        "mutation": "Reject a proposed tile flip when it moves the original exit; retain the changed route otherwise.",
+        "evidence_gate": "All 113 guarded frames must reach the original exit, accept 100 of 112 proposals, and contrast with the free comparison ending at a different exit.",
+        "next_if_pass": "Keep this bounded comparison available as a synthetic reference, not as a proof of real routes.",
+        "next_if_fail": "Keep the original frame and investigate the route witness before promoting any result."
+      }
     },
     {
       "href": "/field/moire-route/",
@@ -10515,7 +10515,7 @@
       "family": "FIELD / OPS",
       "role": "The decision queue surface: everything that needs a human tap. One-line asks, letter-pick answers via one-tap Telegram deep links, fold receipts. Projection of sovereign-node/corpus/calls/calls.json; regenerate with scripts/build-calls.py.",
       "index": {
-        "updated_at": "2026-12-06T04:23:26+08:00",
+        "updated_at": "2026-12-07T04:23:26+08:00",
         "work_modes": [
           "OPERATE",
           "IMPLEMENT",
