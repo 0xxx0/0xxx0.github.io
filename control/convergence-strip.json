@@ -1,6 +1,6 @@
 {
   "schema": "0xxx0/convergence-strip/v0.1",
-  "generated": "2026-12-07T18:16:37.414Z",
+  "generated": "2026-12-07T20:51:37.254Z",
   "generator": "scripts/generate-convergence-strip.mjs",
   "role": "DERIVED_SNAPSHOT",
   "authority": "NONE",
@@ -9,12 +9,16 @@
   "authority_note": "Captured projection only. Never grants NOW, NEXT, or current truth.",
   "activity_semantics": "material_excluding_generated_telemetry",
   "commits_window": "2026-12-07",
-  "commits_in_window": 6,
-  "git_commits_in_window": 82,
-  "telemetry_commits_in_window": 76,
-  "commits_total": 10128,
+  "commits_in_window": 9,
+  "git_commits_in_window": 95,
+  "telemetry_commits_in_window": 86,
+  "commits_total": 10141,
   "branch_count": 1145,
-  "recent_commits": [],
+  "recent_commits": [
+    "desk: refresh public field data + root git chronology",
+    "fi-mutation-contract: stamp /calls/ (OPERATE,VERIFY)",
+    "calls: refresh (auto — answers changed)"
+  ],
   "active_fronts": [
     {
       "id": "air-instrument",
