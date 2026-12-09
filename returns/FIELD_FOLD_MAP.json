@@ -1,6 +1,6 @@
 {
  "schema": "field-fold/v2",
- "generated": "2026-12-08T23:30:41.432Z",
+ "generated": "2026-12-09T17:18:48.459Z",
  "returns_total": 304,
  "raw_distinct_states": 115,
  "folded_onto_enum": 4,
@@ -3023,12 +3023,12 @@
   }
  ],
  "routes": {
-  "routes_total": 221,
+  "routes_total": 222,
   "route_state_raw_distinct": 10,
   "route_state_folded_onto": 3,
   "route_state_dist": {
    "SOURCE": 42,
-   "HOLD": 44,
+   "HOLD": 45,
    "RETURN": 135,
    "RESIDUE": 0
   },
