@@ -6617,6 +6617,43 @@
       "tier": "FIELD"
     },
     {
+      "href": "/poetry/lab/seam/",
+      "title": "SEAM — BOUNDARY LAB",
+      "kind": "experiment",
+      "parent": "/poetry/lab/",
+      "family": "PATH / POETRY",
+      "operation": "OPERATE",
+      "state": "CANDIDATE",
+      "version": "0.1.1",
+      "tier": "FIELD",
+      "showcase_card": false,
+      "role": "Standalone donor: hear one seeded twelve-step note cell through 4×3 and 3×4 accent groupings; cut, bind, rotate and export WAV, MIDI, SVG and state. Letter-boundary examples preserve spelling, not necessarily sound. Separate from existing FIELD LAB PULSE timing trainer; no native transport authority. Public link contains no private source text or account information.",
+      "index": {
+        "updated_at": "2026-12-10",
+        "work_modes": [
+          "OPERATE",
+          "VERIFY",
+          "TRAIN"
+        ]
+      },
+      "return_export": {
+        "kind": "browser-generated",
+        "filename": "VERSES-SEAM-state.json"
+      },
+      "evolution": {
+        "schema": "field-evolution/v0.1",
+        "host": "/poetry/lab/",
+        "generation": 1,
+        "stage": "TEST",
+        "question": "Can an editable rhythmic cell and independent lexical boundary examples make source-preserving transformations learnable and shareable?",
+        "baseline": "Existing FIELD LAB PULSE trains timing; existing Verse Lab maps poems.",
+        "mutation": "Retain the bounded SEAM donor as a distinct seeded-note experiment, with exact local state and exported diagram.",
+        "evidence_gate": "Same source and state survive export/import; note events and accent grouping remain inspectable; mobile browser and human listening; no replacement of PULSE or Poem Map.",
+        "next_if_pass": "Transfer only demonstrated unique mechanisms into native hosts.",
+        "next_if_fail": "Retain useful source and exports; demote donor route."
+      }
+    },
+    {
       "href": "/poetry/lab/poem-map/",
       "title": "POEM MAP 0.1",
       "kind": "experiment",
