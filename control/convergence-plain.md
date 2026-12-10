@@ -4,9 +4,9 @@
 > Current convergence: [FIELD live derivation](/#convRead) = QUEUE + federation-atlas, composed on read. CURRENT separately owns NOW.
 > Do not use this file to choose NOW/NEXT or to claim current truth.
 
-_Captured 2026-12-10T00:04:34.516Z by scripts/generate-convergence-strip.mjs_
+_Captured 2026-12-10T04:43:38.318Z by scripts/generate-convergence-strip.mjs_
 
-At capture, the field had **15 material commits on 2026-12-10** across **1146 branches** (47 exact Git commits in the window; 32 generated telemetry; 10320 on master all-time).
+At capture, the field had **16 material commits on 2026-12-10** across **1146 branches** (62 exact Git commits in the window; 46 generated telemetry; 10335 on master all-time).
 At capture, **1/2** fronts were marked live, against **12** captured current heads.
 
 ## Captured active fronts
@@ -15,9 +15,9 @@ At capture, **1/2** fronts were marked live, against **12** captured current hea
 
 ## Last material commits at capture
 
+- Add selective PLAY listening rotation and successor notes
 - desk: refresh public field data + root git chronology
 - fi-mutation-contract: stamp /field/ (auto)
-- field: refresh change ledger (auto)
 
 ## Law
 
