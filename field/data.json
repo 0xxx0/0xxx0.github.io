@@ -1,12 +1,12 @@
 {
  "schema": "field-delta/v0.1",
- "generated_at": "2026-12-13T07:30:27+08:00",
+ "generated_at": "2026-12-14T07:30:27+08:00",
  "window_hours": 24,
  "source_window_hours": 72,
  "law": "measured rows only; machine clockwork collapses to one counted row; no priority, no ranking, no second store",
  "sources": {
   "repo": {
-   "rows": 229,
+   "rows": 228,
    "error": null
   },
   "route": {
@@ -18,7 +18,7 @@
    "error": null
   },
   "run": {
-   "rows": 2149,
+   "rows": 2144,
    "error": null
   },
   "return": {
@@ -29,32 +29,530 @@
   }
  },
  "counts": {
-  "repo": 80,
+  "repo": 76,
   "route": 1,
   "call": 0,
   "run": 19,
   "return": 0,
   "run_fail": 1,
   "repo_field": 1,
-  "repo_machine": 79
+  "repo_machine": 75
  },
  "counts_earlier": {
-  "repo": 149,
+  "repo": 152,
   "route": 0,
   "call": 0,
   "run": 19,
   "return": 0,
   "run_fail": 1,
-  "repo_field": 2,
-  "repo_machine": 147
+  "repo_field": 1,
+  "repo_machine": 151
  },
  "now": [
+  {
+   "at": "2026-12-14T07:28:26.561000+08:00",
+   "kind": "run",
+   "key": "run:calltap",
+   "title": "calltap",
+   "detail": "×480 · exit 0 · 0.05s",
+   "href": "",
+   "runs": [
+    {
+     "t": "07:28:26",
+     "exit": 0,
+     "dur": 0.047
+    },
+    {
+     "t": "07:25:26",
+     "exit": 0,
+     "dur": 0.077
+    },
+    {
+     "t": "07:22:26",
+     "exit": 0,
+     "dur": 0.083
+    },
+    {
+     "t": "07:19:26",
+     "exit": 0,
+     "dur": 0.071
+    },
+    {
+     "t": "07:16:26",
+     "exit": 0,
+     "dur": 0.082
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T07:19:26.461000+08:00",
+   "kind": "run",
+   "key": "run:state-sync",
+   "title": "state-sync",
+   "detail": "×47 · 9 fails · last exit 1 · 0.19s",
+   "href": "",
+   "fails": 9,
+   "runs": [
+    {
+     "t": "07:19:26",
+     "exit": 1,
+     "dur": 0.189
+    },
+    {
+     "t": "06:48:26",
+     "exit": 1,
+     "dur": 0.174
+    },
+    {
+     "t": "06:17:26",
+     "exit": 1,
+     "dur": 0.18
+    },
+    {
+     "t": "05:46:26",
+     "exit": 1,
+     "dur": 0.179
+    },
+    {
+     "t": "05:15:26",
+     "exit": 1,
+     "dur": 0.168
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T07:08:30.493000+08:00",
+   "kind": "run",
+   "key": "run:comms-page",
+   "title": "comms-page",
+   "detail": "×46 · exit 0 · 4.29s",
+   "href": "",
+   "runs": [
+    {
+     "t": "07:08:30",
+     "exit": 0,
+     "dur": 4.294
+    },
+    {
+     "t": "06:37:30",
+     "exit": 0,
+     "dur": 4.75
+    },
+    {
+     "t": "06:06:32",
+     "exit": 0,
+     "dur": 4.248
+    },
+    {
+     "t": "05:35:33",
+     "exit": 0,
+     "dur": 4.18
+    },
+    {
+     "t": "05:04:30",
+     "exit": 0,
+     "dur": 4.029
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T07:08:26.603000+08:00",
+   "kind": "run",
+   "key": "run:surfaces-push",
+   "title": "surfaces-push",
+   "detail": "×46 · exit 0 · 9.33s",
+   "href": "",
+   "runs": [
+    {
+     "t": "07:08:26",
+     "exit": 0,
+     "dur": 9.326
+    },
+    {
+     "t": "06:37:26",
+     "exit": 0,
+     "dur": 9.145
+    },
+    {
+     "t": "06:06:26",
+     "exit": 0,
+     "dur": 11.463
+    },
+    {
+     "t": "05:35:26",
+     "exit": 0,
+     "dur": 11.967
+    },
+    {
+     "t": "05:04:26",
+     "exit": 0,
+     "dur": 8.438
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T07:00:26.871000+08:00",
+   "kind": "run",
+   "key": "run:secret-scan",
+   "title": "secret-scan",
+   "detail": "×1 · exit 0 · 156.33s",
+   "href": "",
+   "runs": [
+    {
+     "t": "07:00:26",
+     "exit": 0,
+     "dur": 156.334
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T07:00:26.735000+08:00",
+   "kind": "run",
+   "key": "run:fi-contract-stamp",
+   "title": "fi-contract-stamp",
+   "detail": "×24 · exit 0 · 86.82s",
+   "href": "",
+   "runs": [
+    {
+     "t": "07:00:26",
+     "exit": 0,
+     "dur": 86.816
+    },
+    {
+     "t": "06:00:26",
+     "exit": 0,
+     "dur": 38.79
+    },
+    {
+     "t": "05:00:26",
+     "exit": 0,
+     "dur": 35.391
+    },
+    {
+     "t": "04:00:26",
+     "exit": 0,
+     "dur": 35.316
+    },
+    {
+     "t": "03:00:26",
+     "exit": 0,
+     "dur": 50.773
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T06:59:26.446000+08:00",
+   "kind": "run",
+   "key": "run:loops-tick",
+   "title": "loops-tick",
+   "detail": "×46 · exit 0 · 11.61s",
+   "href": "",
+   "runs": [
+    {
+     "t": "06:59:26",
+     "exit": 0,
+     "dur": 11.608
+    },
+    {
+     "t": "06:28:26",
+     "exit": 0,
+     "dur": 11.75
+    },
+    {
+     "t": "05:57:26",
+     "exit": 0,
+     "dur": 11.835
+    },
+    {
+     "t": "05:26:26",
+     "exit": 0,
+     "dur": 11.103
+    },
+    {
+     "t": "04:55:26",
+     "exit": 0,
+     "dur": 5.959
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T06:47:26.646000+08:00",
+   "kind": "run",
+   "key": "run:convergence-loop",
+   "title": "convergence-loop",
+   "detail": "×6 · exit 0 · 0.08s",
+   "href": "",
+   "runs": [
+    {
+     "t": "06:47:26",
+     "exit": 0,
+     "dur": 0.076
+    },
+    {
+     "t": "02:46:26",
+     "exit": 0,
+     "dur": 0.069
+    },
+    {
+     "t": "22:45:26",
+     "exit": 0,
+     "dur": 0.077
+    },
+    {
+     "t": "18:44:26",
+     "exit": 0,
+     "dur": 0.071
+    },
+    {
+     "t": "14:43:26",
+     "exit": 0,
+     "dur": 0.107
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T06:00:26.606000+08:00",
+   "kind": "run",
+   "key": "run:field-index-rebuild",
+   "title": "field-index-rebuild",
+   "detail": "×1 · exit 0 · 12.42s",
+   "href": "",
+   "runs": [
+    {
+     "t": "06:00:26",
+     "exit": 0,
+     "dur": 12.424
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T06:00:26.581000+08:00",
+   "kind": "run",
+   "key": "run:arxiv-alignment-feed",
+   "title": "arxiv-alignment-feed",
+   "detail": "×3 · exit 0 · 0.04s",
+   "href": "",
+   "runs": [
+    {
+     "t": "06:00:26",
+     "exit": 0,
+     "dur": 0.045
+    },
+    {
+     "t": "22:00:26",
+     "exit": 0,
+     "dur": 0.033
+    },
+    {
+     "t": "14:00:26",
+     "exit": 0,
+     "dur": 5.447
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T05:00:26.742000+08:00",
+   "kind": "run",
+   "key": "run:daily-trunk-summary",
+   "title": "daily-trunk-summary",
+   "detail": "×1 · exit 0 · 0.69s",
+   "href": "",
+   "runs": [
+    {
+     "t": "05:00:26",
+     "exit": 0,
+     "dur": 0.692
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T04:22:27+08:00",
+   "kind": "route",
+   "key": "route:/calls/",
+   "title": "CALLS — the decision queue",
+   "detail": "/calls/ · ACTIVE",
+   "href": "/calls/"
+  },
+  {
+   "at": "2026-12-14T04:00:26.790000+08:00",
+   "kind": "run",
+   "key": "run:session-to-artifact",
+   "title": "session-to-artifact",
+   "detail": "×6 · exit 0 · 0.03s",
+   "href": "",
+   "runs": [
+    {
+     "t": "04:00:26",
+     "exit": 0,
+     "dur": 0.03
+    },
+    {
+     "t": "00:00:26",
+     "exit": 0,
+     "dur": 0.089
+    },
+    {
+     "t": "20:00:26",
+     "exit": 0,
+     "dur": 0.135
+    },
+    {
+     "t": "16:00:26",
+     "exit": 0,
+     "dur": 0.123
+    },
+    {
+     "t": "12:00:26",
+     "exit": 0,
+     "dur": 0.099
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T02:00:26.520000+08:00",
+   "kind": "run",
+   "key": "run:media-curator-nightly",
+   "title": "media-curator-nightly",
+   "detail": "×1 · exit 0 · 0.01s",
+   "href": "",
+   "runs": [
+    {
+     "t": "02:00:26",
+     "exit": 0,
+     "dur": 0.014
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T01:50:26.517000+08:00",
+   "kind": "run",
+   "key": "run:evolution-eval-gate",
+   "title": "evolution-eval-gate",
+   "detail": "×1 · exit 0 · 70.93s",
+   "href": "",
+   "runs": [
+    {
+     "t": "01:50:26",
+     "exit": 0,
+     "dur": 70.934
+    }
+   ]
+  },
+  {
+   "at": "2026-12-13T21:00:26.597000+08:00",
+   "kind": "run",
+   "key": "run:anchor-digest",
+   "title": "anchor-digest",
+   "detail": "×2 · exit 0 · 0.05s",
+   "href": "",
+   "runs": [
+    {
+     "t": "21:00:26",
+     "exit": 0,
+     "dur": 0.053
+    },
+    {
+     "t": "09:00:26",
+     "exit": 0,
+     "dur": 0.063
+    }
+   ]
+  },
+  {
+   "at": "2026-12-13T18:45:26.468000+08:00",
+   "kind": "run",
+   "key": "run:day-digest",
+   "title": "day-digest",
+   "detail": "×1 · exit 0 · 2.73s",
+   "href": "",
+   "runs": [
+    {
+     "t": "18:45:26",
+     "exit": 0,
+     "dur": 2.73
+    }
+   ]
+  },
+  {
+   "at": "2026-12-13T10:30:26.496000+08:00",
+   "kind": "run",
+   "key": "run:calls-say",
+   "title": "calls-say",
+   "detail": "×1 · exit 0 · 0.07s",
+   "href": "",
+   "runs": [
+    {
+     "t": "10:30:26",
+     "exit": 0,
+     "dur": 0.067
+    }
+   ]
+  },
+  {
+   "at": "2026-12-13T09:20:26.250000+08:00",
+   "kind": "run",
+   "key": "run:signal",
+   "title": "signal",
+   "detail": "×1 · exit 0 · 2.16s",
+   "href": "",
+   "runs": [
+    {
+     "t": "09:20:26",
+     "exit": 0,
+     "dur": 2.162
+    }
+   ]
+  },
+  {
+   "at": "2026-12-13T09:00:26.593000+08:00",
+   "kind": "run",
+   "key": "run:pack-doctor",
+   "title": "pack-doctor",
+   "detail": "×1 · exit 0 · 18.93s",
+   "href": "",
+   "runs": [
+    {
+     "t": "09:00:26",
+     "exit": 0,
+     "dur": 18.929
+    }
+   ]
+  },
+  {
+   "at": "2026-12-13T07:30:27+08:00",
+   "kind": "repo",
+   "key": "repo:theme:repo · other",
+   "title": "repo · other",
+   "detail": "last · field: refresh change ledger (auto)",
+   "href": "",
+   "count": 1,
+   "commits": [
+    {
+     "t": "13 07:30",
+     "title": "field: refresh change ledger (auto)",
+     "href": "https://github.com/0xxx0/0xxx0.github.io/commit/cc5f8c524ab972f483a219e4d5066e46045a46f2",
+     "sha": "cc5f8c52"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-14T07:08:31+08:00",
+   "kind": "repo",
+   "key": "repo:machine",
+   "title": "machine refresh",
+   "detail": "×75 · last comms: refresh machine-room page (2026-12-13T23:08Z)",
+   "href": "https://github.com/0xxx0/0xxx0.github.io/commits/master",
+   "count": 75,
+   "machine": true
+  }
+ ],
+ "earlier": [
   {
    "at": "2026-12-13T07:28:26.315000+08:00",
    "kind": "run",
    "key": "run:calltap",
    "title": "calltap",
-   "detail": "×480 · exit 0 · 0.05s",
+   "detail": "×960 · exit 0 · 0.05s",
    "href": "",
    "runs": [
     {
@@ -89,7 +587,7 @@
    "kind": "run",
    "key": "run:comms-page",
    "title": "comms-page",
-   "detail": "×47 · exit 0 · 4.12s",
+   "detail": "×93 · exit 0 · 4.12s",
    "href": "",
    "runs": [
     {
@@ -124,7 +622,7 @@
    "kind": "run",
    "key": "run:surfaces-push",
    "title": "surfaces-push",
-   "detail": "×47 · exit 0 · 8.65s",
+   "detail": "×93 · exit 0 · 8.65s",
    "href": "",
    "runs": [
     {
@@ -159,7 +657,7 @@
    "kind": "run",
    "key": "run:loops-tick",
    "title": "loops-tick",
-   "detail": "×46 · exit 0 · 12.12s",
+   "detail": "×93 · exit 0 · 12.12s",
    "href": "",
    "runs": [
     {
@@ -194,7 +692,7 @@
    "kind": "run",
    "key": "run:state-sync",
    "title": "state-sync",
-   "detail": "×46 · exit 0 · 0.17s",
+   "detail": "×92 · exit 0 · 0.17s",
    "href": "",
    "runs": [
     {
@@ -229,7 +727,7 @@
    "kind": "run",
    "key": "run:fi-contract-stamp",
    "title": "fi-contract-stamp",
-   "detail": "×24 · exit 0 · 38.52s",
+   "detail": "×48 · exit 0 · 38.52s",
    "href": "",
    "runs": [
     {
@@ -280,7 +778,7 @@
    "kind": "run",
    "key": "run:convergence-loop",
    "title": "convergence-loop",
-   "detail": "×6 · exit 0 · 0.07s",
+   "detail": "×11 · exit 0 · 0.07s",
    "href": "",
    "runs": [
     {
@@ -315,7 +813,7 @@
    "kind": "run",
    "key": "run:arxiv-alignment-feed",
    "title": "arxiv-alignment-feed",
-   "detail": "×3 · exit 0 · 0.12s",
+   "detail": "×6 · exit 0 · 0.12s",
    "href": "",
    "runs": [
     {
@@ -332,6 +830,16 @@
      "t": "14:00:26",
      "exit": 0,
      "dur": 6.019
+    },
+    {
+     "t": "06:00:26",
+     "exit": 0,
+     "dur": 0.046
+    },
+    {
+     "t": "22:00:26",
+     "exit": 0,
+     "dur": 0.045
     }
    ]
   },
@@ -340,13 +848,18 @@
    "kind": "run",
    "key": "run:field-index-rebuild",
    "title": "field-index-rebuild",
-   "detail": "×1 · exit 0 · 31.41s",
+   "detail": "×2 · exit 0 · 31.41s",
    "href": "",
    "runs": [
     {
      "t": "06:00:27",
      "exit": 0,
      "dur": 31.414
+    },
+    {
+     "t": "06:00:26",
+     "exit": 0,
+     "dur": 11.631
     }
    ]
   },
@@ -355,30 +868,27 @@
    "kind": "run",
    "key": "run:daily-trunk-summary",
    "title": "daily-trunk-summary",
-   "detail": "×1 · exit 0 · 0.66s",
+   "detail": "×2 · exit 0 · 0.66s",
    "href": "",
    "runs": [
     {
      "t": "05:00:26",
      "exit": 0,
      "dur": 0.659
+    },
+    {
+     "t": "05:00:26",
+     "exit": 0,
+     "dur": 0.743
     }
    ]
-  },
-  {
-   "at": "2026-12-13T04:22:27+08:00",
-   "kind": "route",
-   "key": "route:/calls/",
-   "title": "CALLS — the decision queue",
-   "detail": "/calls/ · ACTIVE",
-   "href": "/calls/"
   },
   {
    "at": "2026-12-13T04:00:26.541000+08:00",
    "kind": "run",
    "key": "run:session-to-artifact",
    "title": "session-to-artifact",
-   "detail": "×6 · exit 0 · 0.09s",
+   "detail": "×12 · exit 0 · 0.09s",
    "href": "",
    "runs": [
     {
@@ -413,13 +923,18 @@
    "kind": "run",
    "key": "run:media-curator-nightly",
    "title": "media-curator-nightly",
-   "detail": "×1 · exit 0 · 0.02s",
+   "detail": "×2 · exit 0 · 0.02s",
    "href": "",
    "runs": [
     {
      "t": "02:00:26",
      "exit": 0,
      "dur": 0.017
+    },
+    {
+     "t": "02:00:26",
+     "exit": 0,
+     "dur": 0.014
     }
    ]
   },
@@ -428,13 +943,18 @@
    "kind": "run",
    "key": "run:evolution-eval-gate",
    "title": "evolution-eval-gate",
-   "detail": "×1 · exit 0 · 75.75s",
+   "detail": "×2 · exit 0 · 75.75s",
    "href": "",
    "runs": [
     {
      "t": "01:50:26",
      "exit": 0,
      "dur": 75.75
+    },
+    {
+     "t": "01:50:26",
+     "exit": 0,
+     "dur": 78.397
     }
    ]
   },
@@ -443,7 +963,7 @@
    "kind": "run",
    "key": "run:anchor-digest",
    "title": "anchor-digest",
-   "detail": "×2 · exit 0 · 0.06s",
+   "detail": "×4 · exit 0 · 0.06s",
    "href": "",
    "runs": [
     {
@@ -455,6 +975,16 @@
      "t": "09:00:26",
      "exit": 0,
      "dur": 0.061
+    },
+    {
+     "t": "21:00:26",
+     "exit": 0,
+     "dur": 0.056
+    },
+    {
+     "t": "09:00:26",
+     "exit": 0,
+     "dur": 0.059
     }
    ]
   },
@@ -463,13 +993,18 @@
    "kind": "run",
    "key": "run:day-digest",
    "title": "day-digest",
-   "detail": "×1 · exit 0 · 2.70s",
+   "detail": "×2 · exit 0 · 2.70s",
    "href": "",
    "runs": [
     {
      "t": "18:45:26",
      "exit": 0,
      "dur": 2.704
+    },
+    {
+     "t": "18:45:26",
+     "exit": 0,
+     "dur": 2.574
     }
    ]
   },
@@ -478,13 +1013,18 @@
    "kind": "run",
    "key": "run:calls-say",
    "title": "calls-say",
-   "detail": "×1 · exit 0 · 0.07s",
+   "detail": "×2 · exit 0 · 0.07s",
    "href": "",
    "runs": [
     {
      "t": "10:30:26",
      "exit": 0,
      "dur": 0.067
+    },
+    {
+     "t": "10:30:26",
+     "exit": 0,
+     "dur": 0.072
     }
    ]
   },
@@ -493,13 +1033,18 @@
    "kind": "run",
    "key": "run:signal",
    "title": "signal",
-   "detail": "×1 · exit 0 · 2.33s",
+   "detail": "×2 · exit 0 · 2.33s",
    "href": "",
    "runs": [
     {
      "t": "09:20:26",
      "exit": 0,
      "dur": 2.335
+    },
+    {
+     "t": "09:20:26",
+     "exit": 0,
+     "dur": 2.714
     }
    ]
   },
@@ -508,13 +1053,18 @@
    "kind": "run",
    "key": "run:pack-doctor",
    "title": "pack-doctor",
-   "detail": "×1 · exit 0 · 10.90s",
+   "detail": "×2 · exit 0 · 10.90s",
    "href": "",
    "runs": [
     {
      "t": "09:00:26",
      "exit": 0,
      "dur": 10.901
+    },
+    {
+     "t": "09:00:26",
+     "exit": 0,
+     "dur": 11.934
     }
    ]
   },
@@ -540,580 +1090,9 @@
    "kind": "repo",
    "key": "repo:machine",
    "title": "machine refresh",
-   "detail": "×79 · last comms: refresh machine-room page (2026-12-12T23:22Z)",
+   "detail": "×151 · last comms: refresh machine-room page (2026-12-12T23:22Z)",
    "href": "https://github.com/0xxx0/0xxx0.github.io/commits/master",
-   "count": 79,
-   "machine": true
-  }
- ],
- "earlier": [
-  {
-   "at": "2026-12-12T07:29:26.123000+08:00",
-   "kind": "run",
-   "key": "run:calltap",
-   "title": "calltap",
-   "detail": "×961 · exit 0 · 0.05s",
-   "href": "",
-   "runs": [
-    {
-     "t": "07:29:26",
-     "exit": 0,
-     "dur": 0.05
-    },
-    {
-     "t": "07:26:26",
-     "exit": 0,
-     "dur": 0.049
-    },
-    {
-     "t": "07:23:26",
-     "exit": 0,
-     "dur": 0.052
-    },
-    {
-     "t": "07:20:26",
-     "exit": 0,
-     "dur": 0.05
-    },
-    {
-     "t": "07:17:26",
-     "exit": 0,
-     "dur": 0.076
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T07:21:26.235000+08:00",
-   "kind": "run",
-   "key": "run:loops-tick",
-   "title": "loops-tick",
-   "detail": "×93 · exit 0 · 13.48s",
-   "href": "",
-   "runs": [
-    {
-     "t": "07:21:26",
-     "exit": 0,
-     "dur": 13.479
-    },
-    {
-     "t": "06:50:26",
-     "exit": 0,
-     "dur": 12.138
-    },
-    {
-     "t": "06:19:26",
-     "exit": 0,
-     "dur": 13.333
-    },
-    {
-     "t": "05:48:26",
-     "exit": 0,
-     "dur": 12.268
-    },
-    {
-     "t": "05:17:26",
-     "exit": 0,
-     "dur": 12.483
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T07:16:26.270000+08:00",
-   "kind": "run",
-   "key": "run:state-sync",
-   "title": "state-sync",
-   "detail": "×93 · exit 0 · 0.19s",
-   "href": "",
-   "runs": [
-    {
-     "t": "07:16:26",
-     "exit": 0,
-     "dur": 0.189
-    },
-    {
-     "t": "06:45:26",
-     "exit": 0,
-     "dur": 0.19
-    },
-    {
-     "t": "06:14:26",
-     "exit": 0,
-     "dur": 0.186
-    },
-    {
-     "t": "05:43:26",
-     "exit": 0,
-     "dur": 0.173
-    },
-    {
-     "t": "05:12:26",
-     "exit": 0,
-     "dur": 0.182
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T07:05:29.552000+08:00",
-   "kind": "run",
-   "key": "run:comms-page",
-   "title": "comms-page",
-   "detail": "×93 · exit 0 · 4.62s",
-   "href": "",
-   "runs": [
-    {
-     "t": "07:05:29",
-     "exit": 0,
-     "dur": 4.619
-    },
-    {
-     "t": "06:34:29",
-     "exit": 0,
-     "dur": 4.606
-    },
-    {
-     "t": "06:03:29",
-     "exit": 0,
-     "dur": 4.439
-    },
-    {
-     "t": "05:32:33",
-     "exit": 0,
-     "dur": 4.839
-    },
-    {
-     "t": "05:01:29",
-     "exit": 0,
-     "dur": 6.051
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T07:05:26.107000+08:00",
-   "kind": "run",
-   "key": "run:surfaces-push",
-   "title": "surfaces-push",
-   "detail": "×93 · exit 0 · 9.05s",
-   "href": "",
-   "runs": [
-    {
-     "t": "07:05:26",
-     "exit": 0,
-     "dur": 9.046
-    },
-    {
-     "t": "06:34:26",
-     "exit": 0,
-     "dur": 9.043
-    },
-    {
-     "t": "06:03:26",
-     "exit": 0,
-     "dur": 8.897
-    },
-    {
-     "t": "05:32:26",
-     "exit": 0,
-     "dur": 13.92
-    },
-    {
-     "t": "05:01:26",
-     "exit": 0,
-     "dur": 10.743
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T07:00:26.398000+08:00",
-   "kind": "run",
-   "key": "run:fi-contract-stamp",
-   "title": "fi-contract-stamp",
-   "detail": "×48 · exit 0 · 36.85s",
-   "href": "",
-   "runs": [
-    {
-     "t": "07:00:26",
-     "exit": 0,
-     "dur": 36.849
-    },
-    {
-     "t": "06:00:26",
-     "exit": 0,
-     "dur": 36.068
-    },
-    {
-     "t": "05:00:26",
-     "exit": 0,
-     "dur": 35.785
-    },
-    {
-     "t": "04:00:26",
-     "exit": 0,
-     "dur": 40.78
-    },
-    {
-     "t": "03:00:26",
-     "exit": 0,
-     "dur": 50.667
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T06:35:26.331000+08:00",
-   "kind": "run",
-   "key": "run:convergence-loop",
-   "title": "convergence-loop",
-   "detail": "×10 · exit 0 · 0.16s",
-   "href": "",
-   "runs": [
-    {
-     "t": "06:35:26",
-     "exit": 0,
-     "dur": 0.157
-    },
-    {
-     "t": "22:33:26",
-     "exit": 0,
-     "dur": 0.077
-    },
-    {
-     "t": "18:32:26",
-     "exit": 0,
-     "dur": 0.095
-    },
-    {
-     "t": "14:31:26",
-     "exit": 0,
-     "dur": 0.083
-    },
-    {
-     "t": "10:30:26",
-     "exit": 0,
-     "dur": 0.08
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T06:00:26.289000+08:00",
-   "kind": "run",
-   "key": "run:field-index-rebuild",
-   "title": "field-index-rebuild",
-   "detail": "×2 · exit 0 · 11.63s",
-   "href": "",
-   "runs": [
-    {
-     "t": "06:00:26",
-     "exit": 0,
-     "dur": 11.631
-    },
-    {
-     "t": "06:00:26",
-     "exit": 0,
-     "dur": 9.022
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T06:00:26.266000+08:00",
-   "kind": "run",
-   "key": "run:arxiv-alignment-feed",
-   "title": "arxiv-alignment-feed",
-   "detail": "×6 · exit 0 · 0.05s",
-   "href": "",
-   "runs": [
-    {
-     "t": "06:00:26",
-     "exit": 0,
-     "dur": 0.046
-    },
-    {
-     "t": "22:00:26",
-     "exit": 0,
-     "dur": 0.045
-    },
-    {
-     "t": "14:00:26",
-     "exit": 0,
-     "dur": 8.989
-    },
-    {
-     "t": "06:00:25",
-     "exit": 0,
-     "dur": 0.031
-    },
-    {
-     "t": "22:00:26",
-     "exit": 0,
-     "dur": 0.042
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T05:00:26.421000+08:00",
-   "kind": "run",
-   "key": "run:daily-trunk-summary",
-   "title": "daily-trunk-summary",
-   "detail": "×2 · exit 0 · 0.74s",
-   "href": "",
-   "runs": [
-    {
-     "t": "05:00:26",
-     "exit": 0,
-     "dur": 0.743
-    },
-    {
-     "t": "05:00:26",
-     "exit": 0,
-     "dur": 0.67
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T04:00:26.284000+08:00",
-   "kind": "run",
-   "key": "run:session-to-artifact",
-   "title": "session-to-artifact",
-   "detail": "×12 · exit 0 · 0.23s",
-   "href": "",
-   "runs": [
-    {
-     "t": "04:00:26",
-     "exit": 0,
-     "dur": 0.226
-    },
-    {
-     "t": "00:00:26",
-     "exit": 0,
-     "dur": 0.033
-    },
-    {
-     "t": "20:00:26",
-     "exit": 0,
-     "dur": 0.051
-    },
-    {
-     "t": "16:00:26",
-     "exit": 0,
-     "dur": 0.026
-    },
-    {
-     "t": "12:00:26",
-     "exit": 0,
-     "dur": 0.094
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T02:00:26.055000+08:00",
-   "kind": "run",
-   "key": "run:media-curator-nightly",
-   "title": "media-curator-nightly",
-   "detail": "×2 · exit 0 · 0.01s",
-   "href": "",
-   "runs": [
-    {
-     "t": "02:00:26",
-     "exit": 0,
-     "dur": 0.014
-    },
-    {
-     "t": "02:00:26",
-     "exit": 0,
-     "dur": 0.015
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T01:50:26.205000+08:00",
-   "kind": "run",
-   "key": "run:evolution-eval-gate",
-   "title": "evolution-eval-gate",
-   "detail": "×2 · exit 0 · 78.40s",
-   "href": "",
-   "runs": [
-    {
-     "t": "01:50:26",
-     "exit": 0,
-     "dur": 78.397
-    },
-    {
-     "t": "01:50:26",
-     "exit": 0,
-     "dur": 82.272
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T21:00:26.344000+08:00",
-   "kind": "run",
-   "key": "run:anchor-digest",
-   "title": "anchor-digest",
-   "detail": "×4 · exit 0 · 0.06s",
-   "href": "",
-   "runs": [
-    {
-     "t": "21:00:26",
-     "exit": 0,
-     "dur": 0.056
-    },
-    {
-     "t": "09:00:26",
-     "exit": 0,
-     "dur": 0.059
-    },
-    {
-     "t": "21:00:26",
-     "exit": 0,
-     "dur": 0.055
-    },
-    {
-     "t": "09:00:26",
-     "exit": 0,
-     "dur": 0.058
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T18:45:26.149000+08:00",
-   "kind": "run",
-   "key": "run:day-digest",
-   "title": "day-digest",
-   "detail": "×2 · exit 0 · 2.57s",
-   "href": "",
-   "runs": [
-    {
-     "t": "18:45:26",
-     "exit": 0,
-     "dur": 2.574
-    },
-    {
-     "t": "18:45:25",
-     "exit": 0,
-     "dur": 1.684
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T10:30:26.162000+08:00",
-   "kind": "run",
-   "key": "run:calls-say",
-   "title": "calls-say",
-   "detail": "×2 · exit 0 · 0.07s",
-   "href": "",
-   "runs": [
-    {
-     "t": "10:30:26",
-     "exit": 0,
-     "dur": 0.072
-    },
-    {
-     "t": "10:30:26",
-     "exit": 0,
-     "dur": 0.067
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T09:20:26.066000+08:00",
-   "kind": "run",
-   "key": "run:signal",
-   "title": "signal",
-   "detail": "×2 · exit 0 · 2.71s",
-   "href": "",
-   "runs": [
-    {
-     "t": "09:20:26",
-     "exit": 0,
-     "dur": 2.714
-    },
-    {
-     "t": "09:20:25",
-     "exit": 0,
-     "dur": 2.484
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T09:00:26.223000+08:00",
-   "kind": "run",
-   "key": "run:pack-doctor",
-   "title": "pack-doctor",
-   "detail": "×2 · exit 0 · 11.93s",
-   "href": "",
-   "runs": [
-    {
-     "t": "09:00:26",
-     "exit": 0,
-     "dur": 11.934
-    },
-    {
-     "t": "09:00:26",
-     "exit": 0,
-     "dur": 23.056
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T07:30:26+08:00",
-   "kind": "repo",
-   "key": "repo:theme:repo · other",
-   "title": "repo · other",
-   "detail": "last · field: refresh change ledger (auto)",
-   "href": "",
-   "count": 2,
-   "commits": [
-    {
-     "t": "11 07:30",
-     "title": "field: refresh change ledger (auto)",
-     "href": "https://github.com/0xxx0/0xxx0.github.io/commit/f3c6c763b388649c036233a59acae29624c3671a",
-     "sha": "f3c6c763"
-    },
-    {
-     "t": "10 12:14",
-     "title": "Add selective PLAY listening rotation and successor notes",
-     "href": "https://github.com/0xxx0/0xxx0.github.io/commit/ad4d9a53b18e6a8b7f9d552fb8c0ec7a30de805b",
-     "sha": "ad4d9a53"
-    }
-   ]
-  },
-  {
-   "at": "2026-12-11T07:00:26.012000+08:00",
-   "kind": "run",
-   "key": "run:integrity-audit",
-   "title": "integrity-audit",
-   "detail": "×4 · 3 fails · last exit 1 · 15.22s",
-   "href": "",
-   "fails": 3,
-   "runs": [
-    {
-     "t": "07:00:26",
-     "exit": 1,
-     "dur": 15.218
-    },
-    {
-     "t": "17:33:54",
-     "exit": 0,
-     "dur": 11.508
-    },
-    {
-     "t": "17:33:14",
-     "exit": 1,
-     "dur": 11.796
-    },
-    {
-     "t": "17:32:31",
-     "exit": 1,
-     "dur": 17.88
-    }
-   ]
-  },
-  {
-   "at": "2026-12-12T07:05:30+08:00",
-   "kind": "repo",
-   "key": "repo:machine",
-   "title": "machine refresh",
-   "detail": "×147 · last comms: refresh machine-room page (2026-12-11T23:05Z)",
-   "href": "https://github.com/0xxx0/0xxx0.github.io/commits/master",
-   "count": 147,
+   "count": 151,
    "machine": true
   }
  ]
