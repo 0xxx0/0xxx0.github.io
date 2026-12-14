@@ -11181,8 +11181,8 @@
       },
       "evidence": {
         "checks": [
-          "Six deterministic tiles, two noncrossing port pairings; paired toroidal graph tests in application",
-          "Original LAB/TYPE core retained byte-for-byte"
+          "Eight tiles: four embeddings of two noncrossing pairings. 12 polyline endpoint checks and 256 deterministic toroidal graph tests passed.",
+          "Exact original LAB/TYPE core retained as lab-type-core.mjs (Git blob 10fe3b32a26216ee919f9ede1ba7b0e2763f7df0)."
         ],
         "limits": [
           "Browser, human glyph recognition and physical calibration not yet witnessed"
