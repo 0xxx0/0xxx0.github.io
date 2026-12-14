@@ -834,7 +834,7 @@ function syncAxialURL(){
 function applyInitialAxial(){
  const state=INIT.get('ax_state'),op=INIT.get('ax_op'),mode=INIT.get('ax_mode'),href=INIT.get('focus');
  if(state)axisState.state=state;if(op)axisState.operation=op;if(mode)axisState.mode=mode;
- const r=href&&routeMap().get(href);focus=r||null;
+ const r=href&&routeMap().get(href),nativeView=INIT.get('instrument')==='1'||INIT.get('work')==='0'||INIT.get('work')==='1';focus=r||(nativeView?null:((current?.current_heads||[]).map(h=>routeMap().get(h.route)).find(x=>x&&x.href!=='/'))||null);
  // A named focus must not override an explicitly addressed AXIAL aperture.
  // Otherwise reload converts a multi-route filter into the focused route's singleton tuple.
  if(r&&!['ax_state','ax_op','ax_mode'].some(k=>INIT.has(k))){
@@ -989,7 +989,7 @@ function focusOrOpen(r,source='OTHER'){
  if(focus?.href===r.href){noteOpen();advanceInto('.'+(r.alias_of||r.href));return}
  focusRoute(r,true,source)
 }
-function resetAxial(){axisState.state='ANY';axisState.operation='ANY';axisState.mode='ANY';focus=null;supportTrail=[latest.length];renderAxes();renderSurvivors();renderAperture();renderFeed();renderMapSelection();renderTrial();syncAxialURL();notifyFieldIndex()}
+function resetAxial(){axisState.state='ANY';axisState.operation='ANY';axisState.mode='ANY';focus=latest[0]||null;supportTrail=[latest.length];renderAxes();renderSurvivors();renderAperture();renderFeed();renderMapSelection();renderTrial();syncAxialURL();notifyFieldIndex()}
 function manifestExitPaths(r){return Array.isArray(r?.field?.exit_paths)?r.field.exit_paths:[]}
 function nativeRouteOwner(r){
  const owner=String(r?.field?.owner||'').trim();
@@ -1870,7 +1870,7 @@ window.FieldIndexReadModel=Object.freeze({
 <script src="./field-bar-landing.js?v=0.3"></script>
 </main>
 <script src="./tower/tower-core.js?v=0.2-circuit"></script>
-<script src="./tower/tower-section.js?v=0.3-bind"></script>
+<script src="./tower/tower-section.js?v=0.3-sync"></script>
 <script>
 /* The tower is the index; the strip is one ring unrolled. Two laws here:
    1. MOUNT AFTER DATA. The host fills `latest` asynchronously; mounting on DOMContentLoaded

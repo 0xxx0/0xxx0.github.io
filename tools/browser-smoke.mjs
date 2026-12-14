@@ -1178,7 +1178,9 @@ function textAtId(dom,id){
 function visibleText(dom){
   return String(dom||'').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 }
-function fieldRootCheck(dom){
+function fieldRootCheck(dom,unheld=false){
+  const heads=JSON.parse(fs.readFileSync(path.join(ROOT,'control/CURRENT.json'),'utf8')).current_heads;
+  const first=heads.find(h=>h.route&&h.route!=='/')?.route;
   const checks={
     axial:dom.includes('id="axialLatest"'),
     projection:dom.includes('id="apProjection"'),
@@ -1200,7 +1202,9 @@ function fieldRootCheck(dom){
     authority:/Φ \/ CURRENT/.test(dom),
     confluence:/CONFLUENCE/.test(dom),
     current_heads_entry:dom.includes('id="feedScope"')&&/CURRENT HEADS/.test(textAtId(dom,'feedInstruction')),
-    explicit_initial_hold:dom.includes('focus=r||null')&&/Choose one CURRENT head/.test(textAtId(dom,'apTitle'))
+    explicit_initial_hold:unheld
+      ? /Choose one CURRENT head/.test(textAtId(dom,'apTitle'))&&textAtId(dom,'apCueKind')==='SELECT'&&!/<a[^>]*id="apOpen"[^>]*href=/.test(dom)
+      : !!first&&textAtId(dom,'apPath').split(' · ')[0]===first&&textAtId(dom,'apCueKind')!=='SELECT'
   };
   const miss=Object.entries(checks).filter(([,ok])=>!ok).map(([k])=>k);
   if(miss.length)console.error('FIELD ROOT CONTRACT MISS · '+miss.join(' · '));
@@ -1218,7 +1222,13 @@ const CASES=[
     name:'FIELD',
     route:'/',
     options:{width:1040,height:820,budget:1800,timeout:18000},
-    check:fieldRootCheck
+    check:dom=>fieldRootCheck(dom,false)
+  },
+  {
+    name:'FIELD explicit unheld entry',
+    route:'/?work=0',
+    options:{width:1040,height:820,budget:1800,timeout:18000},
+    check:dom=>fieldRootCheck(dom,true)
   },
   {
     name:'FIELD held work depth',

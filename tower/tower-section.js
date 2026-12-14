@@ -607,6 +607,8 @@
       focus: i, steps: steps,
     });
 
+    // Native FIELD has now committed the turn. Read its count before returning, even in a throttled frame.
+    if (inst.model.source === 'field-axes') draw(inst);
     animate(inst, Math.min(240, 90 + Math.abs(steps) * 24), function (k) {
       inst.offsetF[i] = startOff + d * k;
       draw(inst);
