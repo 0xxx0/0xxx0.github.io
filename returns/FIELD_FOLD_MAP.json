@@ -1,19 +1,19 @@
 {
  "schema": "field-fold/v2",
- "generated": "2026-12-14T02:44:56.593Z",
- "returns_total": 304,
- "raw_distinct_states": 115,
+ "generated": "2026-12-14T03:22:00.000Z",
+ "returns_total": 305,
+ "raw_distinct_states": 116,
  "folded_onto_enum": 4,
- "convergence_ratio": 0.035,
+ "convergence_ratio": 0.034,
  "phase_distribution": {
   "SOURCE": 0,
   "HOLD": 98,
   "RETURN": 148,
-  "RESIDUE": 58
+  "RESIDUE": 59
  },
- "residue_count": 58,
+ "residue_count": 59,
  "unrecorded_count": 55,
- "fraying_count": 3,
+ "fraying_count": 4,
  "residue_files": [
   {
    "file": "ADVANCE_HARD_2026-09-22_01.json",
@@ -266,6 +266,12 @@
    "raw": "",
    "why": "no state recorded — UNDETERMINED (absence is not evidence of not-landed)",
    "kind": "unrecorded"
+  },
+  {
+   "file": "RETAINED_PATTERN_INSTRUMENTS_2026-12-07.json",
+   "raw": "DIGITAL_CHECKS_ONLY",
+   "why": "no fold rule matched — needs human disposition",
+   "kind": "fraying"
   },
   {
    "file": "RETURN_DOWNSTREAM_CONSEQUENCE_2026-10-03.json",
@@ -805,6 +811,10 @@
   },
   {
    "state": "Public runtime/control heads advanced materially on Sep-25 while several research/coordination documents still described the Sep-23 architectural frontier.",
+   "count": 1
+  },
+  {
+   "state": "DIGITAL_CHECKS_ONLY",
    "count": 1
   },
   {
@@ -2696,6 +2706,14 @@
    "why": "candidate / in flight, not landed"
   },
   {
+   "file": "RETAINED_PATTERN_INSTRUMENTS_2026-12-07.json",
+   "raw": "DIGITAL_CHECKS_ONLY",
+   "phase": "RESIDUE",
+   "verified": false,
+   "why": "no fold rule matched — needs human disposition",
+   "residue_kind": "fraying"
+  },
+  {
    "file": "RETURN_DOWNSTREAM_CONSEQUENCE_2026-10-03.json",
    "raw": "",
    "phase": "RESIDUE",
@@ -3023,12 +3041,12 @@
   }
  ],
  "routes": {
-  "routes_total": 225,
+  "routes_total": 228,
   "route_state_raw_distinct": 10,
   "route_state_folded_onto": 3,
   "route_state_dist": {
    "SOURCE": 42,
-   "HOLD": 47,
+   "HOLD": 50,
    "RETURN": 136,
    "RESIDUE": 0
   },
@@ -3154,7 +3172,7 @@
      "phase_distribution.SOURCE: receipt 49 vs map 0",
      "phase_distribution.HOLD: receipt 94 vs map 98",
      "phase_distribution.RETURN: receipt 135 vs map 148",
-     "phase_distribution.RESIDUE: receipt 7 vs map 58",
+     "phase_distribution.RESIDUE: receipt 7 vs map 59",
      "verified_flagged: receipt 95 vs map 73"
     ],
     "needs_counts_as_of": false,
