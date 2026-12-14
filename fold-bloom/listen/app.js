@@ -9,7 +9,7 @@ import {createFieldPulse} from '../../lib/field-pulse.js';
 import {STREAM_LENS_SCHEMA,scrubByDelta,stepAddress,makeStreamPin,normalizePins} from './stream-lens.js';
 import {audioGlyphDescriptor,audioGlyphSvg} from './audio-glyph.js';
 import {parseLocalAudioMeta,localDisplayName} from './media-meta.js';
-import {groupLocalInputs,parseTextSidecar,parsePlaylistText} from './sidecar-text.js';
+import {stemOf,groupLocalInputs,parseTextSidecar,parsePlaylistText} from './sidecar-text.js';
 import {sourceBundleFromMeta} from './source-bundle.js';
 import {hashHex} from '../../lib/id.js';
 import {$,fmtClock as fmt,fmtMark,toast as _toast} from '../../lib/dom.js';
@@ -393,6 +393,17 @@ async function loadFiles(files){
     return;
   }
   const g=grouped.groups[0];
+  // One LISTEN load binds one recording. Refuse the loose name fallback.
+  if(grouped.groups.length!==1||grouped.unmatchedText.length||g.sidecars.length>1||
+     g.sidecars.some(t=>stemOf(t.name)!==stemOf(g.audio.name))){
+    status('CHECK FILES · SELECT ONE AUDIO AND AT MOST ONE SAME-NAME TEXT');
+    toast('Example: take.mp3 + take.lrc');return;
+  }
+  const claim=stemOf(g.audio.name);
+  if(pendingSource?.sunoId&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(claim)&&
+     claim!==String(pendingSource.sunoId).toLowerCase()){
+    status('CLIP ID CONFLICT · CHECK SOURCE');toast('Choose the matching Suno take');return;
+  }
   await loadFile(g.audio,{sidecars:g.sidecars,collection:playlistEvidence[0]||null});
 }
 async function loadFile(file,{sidecars=[],collection=null}={}){

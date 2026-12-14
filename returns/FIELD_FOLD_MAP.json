@@ -3023,31 +3023,31 @@
   }
  ],
  "routes": {
-  "routes_total": 222,
+  "routes_total": 225,
   "route_state_raw_distinct": 10,
   "route_state_folded_onto": 3,
   "route_state_dist": {
    "SOURCE": 42,
-   "HOLD": 45,
-   "RETURN": 135,
+   "HOLD": 47,
+   "RETURN": 136,
    "RESIDUE": 0
   },
   "route_state_residue": [],
-  "operation_distinct": 77,
-  "operation_compound_count": 25,
+  "operation_distinct": 78,
+  "operation_compound_count": 26,
   "operation_debt_sample": [
+   "READ / WALK / CHOOSE / RETURN",
    "ENTER / ROUTE",
    "REMEMBER / PATH",
    "VERIFY / CALCULATE",
    "VERIFY / PROJECT",
-   "PLAY / OBSERVE",
-   "DRAW / TRAIN"
+   "PLAY / OBSERVE"
   ],
   "operation_class_proposed": 6,
   "operation_class_dist": {
    "RECOVER": 11,
    "OPERATE": 6,
-   "SEE": 17,
+   "SEE": 18,
    "MAKE": 21,
    "WAYFIND": 7,
    "PLAY": 13,
@@ -3067,6 +3067,7 @@
    "REMEMBER": "MAKE",
    "CANONICALIZE": "MAKE",
    "TRANSFER": "OPERATE",
+   "READ / WALK / CHOOSE / RETURN": "SEE",
    "READ": "SEE",
    "VERIFY": "SEE",
    "ENTER / ROUTE": "WAYFIND",

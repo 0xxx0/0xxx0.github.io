@@ -1,8 +1,16 @@
 // CPU-only fallback for ordinary PCM16 WAV; PREVIEW evidence, never inferred tempo.
 // No WebAudio context, worker, provider or model needed.
 export function monoPcm16Wav(bytes,{targetRate=12000,maxSeconds=1200}={}){
-  const a=bytes instanceof ArrayBuffer?new Uint8Array(bytes):bytes;
-  if(!(a instanceof Uint8Array)||a.byteLength<44)return null;
+  // Files carried from another frame keep that realm's prototypes.
+  // Build a local view, preserving offsets on already-sliced inputs.
+  let a;
+  if(ArrayBuffer.isView(bytes)){
+    if(Object.prototype.toString.call(bytes)!=='[object Uint8Array]')return null;
+    a=new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  }else if(Object.prototype.toString.call(bytes)==='[object ArrayBuffer]'){
+    a=new Uint8Array(bytes);
+  }else return null;
+  if(a.byteLength<44)return null;
   const dv=new DataView(a.buffer,a.byteOffset,a.byteLength);
   const ascii=(i,n)=>Array.from(a.subarray(i,i+n),x=>String.fromCharCode(x)).join('');
   if(ascii(0,4)!=='RIFF'||ascii(8,4)!=='WAVE')return null;
