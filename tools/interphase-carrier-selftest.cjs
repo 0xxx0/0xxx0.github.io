@@ -56,6 +56,11 @@ assert(C.classifyAction({id:'FOCUS',label:'FOCUS',authority:'VIEW'})==='HOLD','F
 const witnessed=C.withWitness(round,{class:'EVIDENCE',summary:'real-world consequence observed'});
 assert(witnessed.lineage.parentFrameId===round.frameId,'witness lineage');
 assert(C.sameObject(round,witnessed),'witness does not replace object');
+const sent=C.make({...round,parentFrameId:'prior-frame',handoffId:'first-handoff'});
+const reopened=C.deserialize(C.serialize(sent));
+assert(reopened.lineage.parentFrameId==='prior-frame','parent frame survives re-entry');
+assert(reopened.lineage.handoffId==='first-handoff','handoff survives re-entry');
+assert(C.make({...reopened,handoffId:'second-handoff'}).lineage.handoffId==='second-handoff','new handoff wins');
 
 let threw=false;
 try{C.make({object:{id:'x',owner:'X',address:'x://1'},return:{address:''}})}catch(_){threw=true}

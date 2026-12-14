@@ -112,8 +112,8 @@ const S = {
 
 /* ---------- load ---------- */
 async function boot(){
-  const which = new URLSearchParams(location.search).get('c') === 'convo' ? 'convo' : 'book';
-  const file = which === 'convo' ? 'convo-reader.json' : 'dhamma-reader.json';
+  const which = 'book';
+  const file = 'dhamma-reader.json';
   const [c,g] = await Promise.all([
     fetch(file).then(r=>r.json()),
     fetch('gates.json').then(r=>r.ok?r.json():null).catch(()=>null)
@@ -121,8 +121,12 @@ async function boot(){
   S.which = which; S.corpus = c;
   S.gates = (which === 'book' && g) ? g : {count:0, gates:[], chapters:[]};
   for(const x of (S.gates.gates||[])) S.gateMap.set(x.ch+':'+x.i, x);
-  const saved = Number(localStorage.getItem('dhamma.pos.'+which+'.'+S.chId)||0);
-  setChapter(Number(localStorage.getItem('dhamma.ch.'+which)||(which==='convo'?1:8)), saved);
+  const selected=Number(localStorage.getItem('dhamma.ch.'+which) || 8);
+  const id=c.chapters.some(ch=>ch.id===selected)?selected:8;
+  const saved=Number(localStorage.getItem('dhamma.pos.'+which+'.'+id));
+  setChapter(id,Number.isSafeInteger(saved)?saved:0);
+  addEventListener('pagehide',rememberPosition);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden)rememberPosition(); });
   $('#wpm').textContent = S.wpm+' wpm'; $('#build').textContent = BUILD;
   requestAnimationFrame(frame);
 }
@@ -154,7 +158,13 @@ function flatten(ch){
   return {toks,edges};
 }
 
+function rememberPosition(){
+  if(!S.ch)return;
+  localStorage.setItem('dhamma.ch.'+S.which,S.chId);
+  localStorage.setItem('dhamma.pos.'+S.which+'.'+S.chId,S.pos);
+}
 function setChapter(id,pos=0){
+  if(S.ch && S.chId!==id)rememberPosition();
   const ch=S.corpus.chapters.find(c=>c.id===id) || S.corpus.chapters.find(c=>c.id===8);
   S.chId=ch.id; S.ch=ch;
   const f=flatten(ch); S.tokens=f.toks; S.edges=f.edges;
@@ -164,7 +174,7 @@ function setChapter(id,pos=0){
   skipHeadings();
   if(S.pos<((S.edges[0]&&S.edges[0].start)||0)) S.pos=(S.edges[0]&&S.edges[0].start)||0;
   skipHeadings();
-  localStorage.setItem('dhamma.ch',ch.id);
+  rememberPosition();
   S.posS=(S.lay.cum[S.pos]||0)+0.35;
   buildPainting();
   paintWord();
@@ -253,7 +263,7 @@ function tick(dt){
   while(S.acc>=iv && S.playing && !S.gate){
     S.acc-=iv;
     S.pos++;
-    skipHeadings();
+    while(S.tokens[S.pos]?.h) S.pos++;
     S.posS=(S.lay.cum[S.pos]||0)+0.35;
     if(S.pos>=S.tokens.length){ finishChapter(); return; }
     const nx=S.tokens[S.pos];
@@ -266,7 +276,7 @@ function tick(dt){
 }
 function finishChapter(){
   S.playing=false; setPlayIcon(false); $('#bar').classList.remove('playing');
-  localStorage.setItem('dhamma.pos.'+S.chId,0);
+  S.pos=0; skipHeadings(); rememberPosition(); paintWord();
   $('#strip').innerHTML='<span class="mag">chapter crossed</span> · '+esc(S.ch.title);
   showReturn();
 }
@@ -370,8 +380,8 @@ function setView(v){
   p.classList.add('on'); body.innerHTML=render(v);
   body.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{
     const [c,i]=el.dataset.jump.split(':').map(Number);
-    setChapter(c, i? (S.edges[i]?.start||0) : 0);
-    if(!i) S.pos=0;
+    setChapter(c);
+    if(i && S.edges[i]){ S.pos=S.edges[i].start; skipHeadings(); rememberPosition(); }
     setView('cross'); paintWord();
   });
 }
@@ -387,6 +397,7 @@ function renderStart(){
   const ch=S.corpus.chapters.find(c=>c.id===32);
   const ps=ch?ch.blocks.filter(b=>b[0]==='p').map(b=>'<p>'+esc(b[1])+'</p>').join(''):'';
   const h2=ch?ch.blocks.filter(b=>b[0]==='h2').map(b=>'<h3>'+esc(b[1])+'</h3>').join(''):'';
+  if(!ch)return '<h2>start here</h2><p class="big">Tap to read. Swipe sideways to move by word. Choose a section to jump to its opening.</p>'+renderPath();
   return '<h2>start here</h2><p class="big">The whole argument in ~2,250 words, then the book itself — one crossing at a time.</p>'
     + h2 + ps
     + '<button class="row" data-jump="8:0"><span class="t">Begin · Six Sense Spheres</span><span class="m">18,322 words</span></button>';
@@ -419,14 +430,9 @@ function renderSections(){
   }
   return '<h2>sections · '+esc(S.ch.title)+'</h2>'+out.join('');
 }
-function corpusSwitch(){
-  const mk=(k,label)=> '<a class="row" href="?c='+k+'"><span class="t">'+label+(S.which===k?' · reading':'')+'</span></a>';
-  return '<h2>corpora</h2><p class="big">One reader, two bodies of text.</p>'+mk('book','Buddhadhamma — the book')+mk('convo','Conversations — this machine\'s own backlog');
-}
 function renderText(){
-  const ps=S.ch.blocks.filter(b=>b[0]==='p').map(b=>'<p>'+esc(b[1])+'</p>').join('');
-  const hs=S.ch.blocks.filter(b=>b[0]==='h2').map(b=>'<h3>'+esc(b[1])+'</h3>').join('');
-  return '<h2>text · '+esc(S.ch.title)+'</h2>'+hs+ps+corpusSwitch();
+  const body=S.ch.blocks.map(([k,t])=>k==='p'?'<p>'+esc(t)+'</p>':k==='h2'||k==='h1'?'<h3>'+esc(t)+'</h3>':'').join('');
+  return '<h2>text · '+esc(S.ch.title)+'</h2>'+body;
 }
 function renderReturn(){
   const rows=[]; let ok=0,bad=0,passed=0,kept=S.keep.length;
