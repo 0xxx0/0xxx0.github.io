@@ -1268,7 +1268,7 @@ const CASES=[
   {
     name:'READFIELD',
     route:'/docs/',
-    check:dom=>/READFIELD/i.test(dom)&&/RSVP 0\.8\.5/.test(dom)&&dom.includes('id="docAperture"')&&dom.includes('reader')&&dom.includes('RAW SOURCE')&&dom.includes('id="readerUses"')&&dom.includes('id="workRail"')&&dom.includes('id="workModeStatus"')&&dom.includes('id="pulseState"')&&dom.includes('id="localFile"')&&/SKIM → REVIEW/.test(dom)
+    check:dom=>/READFIELD/i.test(dom)&&/RSVP 0\.8\.6/.test(dom)&&dom.includes('id="docAperture"')&&dom.includes('reader')&&dom.includes('RAW SOURCE')&&dom.includes('id="readerUses"')&&dom.includes('id="workRail"')&&dom.includes('id="workModeStatus"')&&dom.includes('id="pulseState"')&&dom.includes('id="localFile"')&&/SKIM → REVIEW/.test(dom)
   },
   {
     name:'READFIELD local file phone intake',

@@ -67,6 +67,12 @@ function loadProjection(value,opt){
  jsonMap=activeJson?FieldAperture.jsonSpans(activeRaw):[];
  JP.hidden=!activeJson;JP.textContent='JSON PATHS';JP.title='Navigate exact JSON paths without rewriting source text';
  if(activeJson){
+   // Explicit structural links resume in the tree. Ordinary JSON opens as exact text.
+   if(/^(ROOT|LEAF|L[1-9][0-9]*)$/.test(opt.scale||'')&&!jsonMap.some(n=>n.ambiguous)&&
+      (!opt.address||jsonMap.some(n=>n.path===opt.address))){
+     jsonTree=true;JP.textContent='READ TEXT';
+     A.load(activeRaw,{...opt,format:'AUTO'});return;
+   }
    const fmt={...opt,format:'TXT',scale:['WORD','SENT','PHRASE','PARA','DOC','GRAPHEME'].includes(String(opt.scale||'').toUpperCase())?opt.scale:'WORD'};
    const node=jsonMap.find(n=>!n.ambiguous&&n.path===opt.address);
    if(node)fmt.charIndex=node.contentStart;
@@ -352,7 +358,7 @@ function renderXrefs(snap){
 }
 function apertureOptions(label,value,format='AUTO'){
  const opt={label,format};if(typeof value==='string')opt.scale='PHRASE';
- const explicit=firstLoad&&(!!initialAperture.address||Number.isFinite(initialAperture.charIndex));
+ const explicit=firstLoad&&(!!initialAperture.address||Number.isFinite(initialAperture.index)||Number.isFinite(initialAperture.charIndex));
  if(firstLoad){for(const [k,v] of Object.entries(initialAperture))if(v!==undefined)opt[k]=v}
  if(!explicit){const saved=trailRestoreOption();if(saved?.address)opt.address=saved.address;else if(Number.isFinite(Number(saved?.charIndex)))opt.charIndex=Number(saved.charIndex);if(saved?.scale)opt.scale=saved.scale}
  return opt
