@@ -81,6 +81,16 @@ footer span{margin-right:auto}
   .refinery-actions{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#posters{scroll-margin-top:24px}
+.mk-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px;margin:22px 0}
+.mk-pair figure{margin:0}
+.mk-pair a{font:21px/1.2 Georgia,serif;color:var(--ink)}
+.mk-pair img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:var(--card);margin-bottom:10px}
+.mk-pair span,.mk-note{font:11px/1.5 monospace;color:var(--red)}
+.mk-pair figcaption,.mk-test p{font-size:15px;line-height:1.38;margin:6px 0;color:var(--muted)}
+.mk-test{border-left:3px solid var(--red);padding:12px 16px;background:var(--card);font-size:15px}
+.mk-test a{text-decoration:underline;display:inline-block;padding:9px 0}
+@media(max-width:540px){.mk-pair{grid-template-columns:1fr}.mk-pair img{aspect-ratio:auto}}
 </style>
 </head>
 <body>
@@ -92,7 +102,7 @@ footer span{margin-right:auto}
 <main>
   <p class="kicker">INK · ATTENTION · RETURN</p>
   <h1>Art Atlas</h1>
-  <p class="opening">Playable paintings, ink brushes, and tools for looking. Each instrument produces something you can keep.</p>
+  <p class="opening">Playable paintings, ink brushes, and tools for looking. Each instrument produces something you can keep. <a href="#posters">Eight MAKE posters &amp; a fold study ↓</a></p>
 
   <div class="family"><h2>Our instruments</h2></div>
 
@@ -187,6 +197,15 @@ footer span{margin-right:auto}
     </div>
   </div>
 
+  <section id="posters" aria-label="MAKE posters">
+    <div class="family"><h2>MAKE / From hand to horizon</h2></div>
+    <p class="opening">Eight studies of how a surface changes with the viewer. Select a plate for the full image.</p>
+    <div class="mk-pair"><figure><a href="plates/gesture.webp"><img loading="lazy" width="1448" height="1086" src="plates/gesture.webp" alt="Follow the hand down to the ripple. A few rings tell us where the body meets the surface."><span>01</span> Weight on water</a><figcaption>Follow the hand down to the ripple. A few rings tell us where the body meets the surface.</figcaption></figure><figure><a href="plates/fan.webp"><img loading="lazy" width="1375" height="1144" src="plates/fan.webp" alt="One pivot gathers a landscape. The lower view shows how little of the map remains visible when the ribs close."><span>02</span> A map on ribs</a><figcaption>One pivot gathers a landscape. The lower view shows how little of the map remains visible when the ribs close.</figcaption></figure><figure><a href="plates/pleat.webp"><img loading="lazy" width="1536" height="1024" src="plates/pleat.webp" alt="Follow the dark vein across the screen. Each crease can hide a different stretch of it."><span>03</span> The travelling seam</a><figcaption>Follow the dark vein across the screen. Each crease can hide a different stretch of it.</figcaption></figure><figure><a href="plates/light.webp"><img loading="lazy" width="1254" height="1254" src="plates/light.webp" alt="The blank span becomes a drawing surface when the light comes on. Compare the room before and after projection."><span>04</span> A wall for an hour</a><figcaption>The blank span becomes a drawing surface when the light comes on. Compare the room before and after projection.</figcaption></figure><figure><a href="plates/clay.webp"><img loading="lazy" width="1254" height="1254" src="plates/clay.webp" alt="The holes in a single block become a second pattern when the wall fills a window."><span>05</span> Air through clay</a><figcaption>The holes in a single block become a second pattern when the wall fills a window.</figcaption></figure><figure><a href="plates/garden.webp"><img loading="lazy" width="1254" height="1254" src="plates/garden.webp" alt="One face holds a field of leaves. Turn it around and the rhythm comes from the pipes."><span>06</span> The reverse of a garden</a><figcaption>One face holds a field of leaves. Turn it around and the rhythm comes from the pipes.</figcaption></figure><figure><a href="plates/city.webp"><img loading="lazy" width="1536" height="1024" src="plates/city.webp" alt="Read the eight panels as a walk. The small bends in a path grow into the sweep of a river."><span>07</span> A river draws the city</a><figcaption>Read the eight panels as a walk. The small bends in a path grow into the sweep of a river.</figcaption></figure><figure><a href="plates/night.webp"><img loading="lazy" width="1672" height="941" src="plates/night.webp" alt="A single thread of gold moves from pillar to trunk to labyrinth. Look for the tiny figure that sets the scale."><span>08</span> The last opening</a><figcaption>A single thread of gold moves from pillar to trunk to labyrinth. Look for the tiny figure that sets the scale.</figcaption></figure></div>
+    <p class="mk-note">AI-generated concept art. Treat small inscriptions as part of the image. Dimensions, assemblies and environmental performance are unverified.</p>
+    <div class="mk-test"><strong>Two currents &nbsp; / &nbsp; A4</strong>
+    <p>Fold a miniature screen from one sheet. Walk past it to switch between horizontal and vertical currents. Print at actual size and check the 100 mm line. Physical trial pending.</p>
+    <a href="plates/fold.pdf">Print the fold study ↗</a> &nbsp; · &nbsp; <a href="plates/master.svg" download>Get the source SVG ↓</a></div>
+  </section>
   <div class="family"><h2>Related surfaces</h2></div>
 
   <div class="card">
