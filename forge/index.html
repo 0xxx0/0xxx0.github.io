@@ -1,0 +1,47 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>FORGE / Below the Bell</title>
+<style>
+*{box-sizing:border-box}body{background:#131613;color:#e8e9df;margin:auto;padding:24px 5vw 70px;max-width:960px;font:16px/1.45 system-ui}nav,section,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav,small,button,summary,.tag{font:600 12px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}a{color:inherit;text-underline-offset:4px}nav{border-bottom:1px solid #53574f;padding-bottom:16px}h1{font:italic 500 clamp(44px,9vw,94px)/.95 Georgia;letter-spacing:-.05em;margin:.4em 0}b,.tag,small{color:#d3ed6c}p{color:#bbc1b6;max-width:60ch}article{border-top:1px solid #53574f;padding:22px 0;margin-top:24px}button,.pill{cursor:pointer;border:1px solid #65685e;background:transparent;color:inherit;padding:13px;border-radius:5px;min-height:48px;text-decoration:none;text-align:center;flex:1}button[aria-pressed=true],.green{background:#d3ed6c;color:#111;border-color:transparent}button:hover,a:hover{outline:1px solid #d3ed6c}#seq{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:24px 0}i{background:#2e322e;height:24px;border-radius:2px}i:nth-child(4n+1){border-left:1px solid #888}i.on{background:#d3ed6c}i.hit{background:#ff916c}i.lit{outline:2px solid white}details{padding:14px 0}summary{cursor:pointer}h2{font-size:22px;margin:6px 0}#info{min-height:3em}#log{white-space:pre-line;overflow-wrap:anywhere}section{gap:7px}#play{flex:none;min-width:84px}.pill{font-weight:600}footer{font-size:14px;color:#bbc1b6}a[hidden]{display:none}
+</style><nav><a href="/artifacts/">← Field / Artifacts</a><a href="wheel.html">FORGE Wheel ↗</a></nav>
+<header><h1>Below the Bell</h1><small>FORGE / 01</small></header>
+<section><a class="pill green" id=cut href="https://forge-pages.metaname.chatgpt.site/#tracks">Music · sign in ↗</a><a class=pill id=all hidden>All takes ↗</a></section>
+<article><small>Timing study · 90 BPM · 8 bars</small><h2>How long can the floor go missing?</h2><p>Three original drum and bass sketches. Same opening, same return. Only the length of the bass rest changes. Start quietly.</p>
+<section><button id=play class=green>Play A</button><button aria-pressed=true>A</button><button aria-pressed=false>B</button><button aria-pressed=false>C</button></section>
+<div id=seq aria-hidden=true></div>
+<section><small id=pos>Ready</small><span>Drums / <b>Bass</b></span></section>
+<p id=info>Pick a letter to play. Tap where you want to hear it again.</p>
+<section><button id=mark disabled>↺ Mark this beat</button><button id=copy>Copy marks</button></section><p id=log></p>
+<details><summary>Show the change</summary><p>A keeps the bass moving. B clears beat four. C clears two beats. Listen for the same low note at bar five. Which return makes you lean forward?</p><p>Marks record tap time, including your reaction delay. They stay in this browser until you copy or clear them.</p><button id=reset>Clear marks</button></details>
+</article>
+<footer><a href="https://forge-pages.metaname.chatgpt.site/#tracks">Private collection ↗</a> · <a href="wheel.html">Hand on the Thing ↗</a><p>Browser sketches and Suno recordings are separate. Opening a personal link stores its music shortcuts in this browser.</p><button id=forget>Forget shortcuts</button></footer>
+<script>
+const $=x=>document.getElementById(x), letters=[...document.querySelectorAll('[aria-pressed]')];
+let links=[],marks=[],ac,bus,frame,start,choice=0,run=false;
+const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch{$('info').textContent='Storage blocked. Copy marks before leaving.'}};
+try{links=JSON.parse(localStorage.getItem('bell-links')||'[]');marks=JSON.parse(localStorage.getItem('bell-marks')||'[]')}catch{}
+function valid(x){return Array.isArray(x)&&x.length===16&&x.every(v=>/^[a-f0-9-]{36}$/.test(v))}
+let incoming=location.hash.slice(1).split('.');
+if(valid(incoming)){links=incoming;save('bell-links',links);history.replaceState(null,'',location.pathname)}
+if(valid(links)){for(let [i,k] of ['cut','all'].entries()){$(k).href='https://suno.com/playlist/'+links[i];$(k).hidden=false}$('cut').textContent='Play six ↗'}
+$('forget').onclick=()=>{localStorage.removeItem('bell-links');location.reload()};
+const dt=60/90/4,pattern={0:55,3:82.41,6:65.41,8:55,10:49,12:55,15:49};
+function bass(j){return j>=64-[0,4,8][choice]&&j<64?0:pattern[j%16]}
+const cells=Array.from({length:32},()=>$('seq').appendChild(document.createElement('i')));
+function paint(j){cells.forEach((c,i)=>{let n=i%16;c.className=(i<16?([0,4,6,8,12].includes(n)?'hit':''):bass(Math.floor(j/16)*16+n)?'on':'')+(n===j%16?' lit':'')})}
+function note(t,f,len,v,end,type='sine'){
+let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+len*.68);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(bus);o.start(t);o.stop(t+len)}
+function stop(){cancelAnimationFrame(frame);if(bus)bus.disconnect();run=false;$('mark').disabled=true;$('play').textContent='Play '+'ABC'[choice];$('pos').textContent='Ready';paint(0)}
+async function play(i){
+stop();choice=i;letters.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));ac??=new AudioContext();await ac.resume();bus=ac.createGain();bus.connect(ac.destination);start=ac.currentTime+.09;
+for(let j=0;j<128;j++){let n=j%16,t=start+j*dt+(j%2?.022:0),f=bass(j);
+if([0,6,8].includes(n))note(t,136,.23,.36,44);
+if(n===4||n===12){note(t,285,.13,.16,146,'triangle');note(t,1630,.05,.04,810,'square')}
+if(!(n%2))note(t,4400,.036,.021,3150,'square');
+if(f)note(t,f*1.03,n===0?.46:n===15?.12:.245,.31,f,'triangle')}
+run=true;$('mark').disabled=false;$('play').textContent='Stop';$('info').textContent='Tap to mark a moment. Switching letters restarts from bar one.';
+function tick(){let j=Math.max(0,Math.floor((ac.currentTime-start)/dt));if(j>=128){stop();$('pos').textContent='Finished';return}paint(j);$('pos').textContent='ABC'[i]+' / Bar '+(1+Math.floor(j/16))+' · Beat '+(1+Math.floor(j%16/4));frame=requestAnimationFrame(tick)}tick()}
+letters.forEach((b,i)=>b.onclick=()=>play(i));$('play').onclick=()=>run?stop():play(choice);
+function show(){$('log').textContent=marks.slice(-6).join('\n')}
+$('mark').onclick=()=>{let t=Math.max(0,ac.currentTime-start);marks.push('FORGE '+'ABC'[choice]+' · '+t.toFixed(2)+'s · bar '+(1+Math.floor(t/dt/16))+' · beat '+(1+t/dt%16/4).toFixed(1));save('bell-marks',marks);show()};
+$('copy').onclick=async()=>{if(!marks.length)return;try{await navigator.clipboard.writeText(marks.join('\n'));$('info').textContent='Copied.'}catch{$('log').textContent=marks.join('\n')}};
+$('reset').onclick=()=>{marks=[];save('bell-marks',marks);show()};show();paint(0);onpagehide=stop;
+</script></html>

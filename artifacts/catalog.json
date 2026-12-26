@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-12-26T15:30:00+08:00",
+  "updated": "2026-12-26",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -10,11 +10,27 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 67,
+    "entries": 69,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
   "entries": [
+    {
+      "label": "FORGE / Below the Bell",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/forge/",
+      "note": "Compare three bass rests over the same eight bars. Mark the beat."
+    },
+    {
+      "label": "FORGE / Hand on the Thing",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/forge/wheel.html",
+      "note": "FORGE-wheel-v0.1.html · browser edition with local notes and JSON transfer."
+    },
     {
       "label": "PROJECTION BENCH 0.2",
       "kind": "measurement-surface",
