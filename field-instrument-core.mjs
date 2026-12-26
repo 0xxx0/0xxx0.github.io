@@ -343,7 +343,7 @@ export function markGlyph(g,ctx={}){
   const ordered=[...materials].sort(([a],[b])=>a.localeCompare(b)),unit=94/ordered.length;
   const defs=ordered.map(([m])=>`<pattern id="fiGrain${slot}${m}" width="${m==='hub'?20:16}" height="${m==='hub'?20:16}" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1.5">${MOTIFS[m]}</g></pattern>`).join('');
   const strips=ordered.map(([m,n],i)=>`<rect x="${(6+i*unit).toFixed(1)}" y="31" width="${Math.max(2,unit-2).toFixed(1)}" height="22" fill="url(#fiGrain${slot}${m})"/><path d="M${(6+i*unit).toFixed(1)} 57h${Math.max(1,(unit-2)*n/writable).toFixed(1)}" stroke="currentColor" fill="none" stroke-width="2"/>`).join('');
-  return `<svg viewBox="0 0 120 60" aria-hidden="true"><defs>${defs}</defs>${ticks}${strips}<path class="fiDepthBar" data-len="${depthBar.toFixed(1)}" d="M108 57V${(57-depthBar).toFixed(1)}" stroke="currentColor" fill="none" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 120 60" aria-hidden="true"><defs>${defs}</defs>${ticks}${strips}<path class="fiDepthBar" data-len="${depthBar}" d="M108 57V${(57-depthBar).toFixed(1)}" stroke="currentColor" fill="none" stroke-width="2"/></svg>`;
 }
 // A menu that would outgrow its surface FOLDS and prints the number it hides.
 // Hiding behind overflow is not folding.

@@ -94,9 +94,13 @@ need(html.includes('<a href="./field-play.html">PLAY THE FIELD →</a>')&&html.i
 need(!html.includes('headerPlay'),'header still competes with the identity block for the PLAY action');
 need(!html.includes('<nav>'),'duplicate top-level navigation rail survived');
 const depthStart=html.indexOf('<div class="reentryBody">'),depthEnd=html.indexOf('</details>',depthStart),depth=depthStart>=0&&depthEnd>depthStart?html.slice(depthStart,depthEnd):'';
-for(const href of ['./control/','./recovery/','./nexus/','./witness/','#traceFold','./lens-proof/','./house/','./control/confluence/','./foundry/','./migration/','./returns/','./control/FIELD_INDEX_CONTRACT.json']){
+for(const href of ['./control/','./recovery/','#convRead','./witness/','#traceFold','./lens-proof/','./house/','./control/confluence/','./foundry/','./migration/','./returns/','./control/FIELD_INDEX_CONTRACT.json']){
  need(depth.includes('href="'+href+'"'),'folded depth lost '+href);
 }
+// The root owns convergence. Legacy bookmarks must reach the same section.
+need(html.includes('id="convRead"'),'missing convergence target');
+const alias=fs.readFileSync('nexus/index.html','utf8');
+need(alias.includes('http-equiv="refresh" content="0;url=../#convRead"')&&alias.includes('rel="canonical" href="../#convRead"'),'Nexus compatibility redirect lost');
 need(!!contract.ui_contract?.root_depth_contraction,'root depth contraction contract missing');
 need((contract.laws||[]).some(x=>/^DEPTH FOLDS; ACTION STAYS SURFACED/.test(x)),'lossless depth-fold law missing');
 if(fail.length){console.error('FIELD action aperture FAIL · '+fail.join(' · '));process.exit(1)}
