@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<title>CODE//CITY — Reachable States</title>
+<style>
+:root{
+  --bg:#07090c;--panel:#0d1117;--panel2:#111722;--fg:#f6f7f9;--muted:#8b95a5;
+  --line:#28303b;--orange:#ff7a18;--blue:#54a9ff;--green:#71e5a2;--red:#ff6577;
+  --yellow:#ffd166;--cyan:#74e5e7;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Inter,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{overflow:hidden}
+button{font:inherit;color:inherit}
+#app{height:100%;display:grid;grid-template-rows:56px 1fr}
+header{
+ display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);
+ background:rgba(7,9,12,.86);backdrop-filter:blur(16px);z-index:20
+}
+.brand{font-weight:1000;letter-spacing:.14em}.brand i{font-style:normal;color:var(--orange)}
+.kicker{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
+.grow{flex:1}.hud{display:flex;gap:13px;font-size:11px;color:var(--muted)}.hud b{color:var(--fg)}
+main{position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none}.screen.active{display:block}
+
+#intro{
+ overflow:auto;padding:22px;
+ background:
+ radial-gradient(circle at 78% 18%,rgba(84,169,255,.11),transparent 33%),
+ radial-gradient(circle at 15% 80%,rgba(255,122,24,.09),transparent 36%);
+}
+.introWrap{max-width:1000px;margin:auto;min-height:100%;display:grid;align-content:center;gap:22px}
+.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--muted)}
+h1{font-size:clamp(43px,8vw,104px);line-height:.84;letter-spacing:-.075em;margin:0;max-width:900px}
+h1 em{font-style:normal;color:var(--orange)}
+.lede{font-size:clamp(14px,2vw,18px);max-width:760px;color:#abb5c3;line-height:1.55}
+.startRow{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#10151d;border-radius:11px;padding:10px 13px;cursor:pointer}
+.btn:hover{border-color:#5f6b7c}.primary{background:var(--fg);color:#07090c;border-color:var(--fg);font-weight:900}
+.miniGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mini{border:1px solid var(--line);border-radius:13px;padding:11px;background:rgba(255,255,255,.018)}
+.mini b{font-size:11px}.mini p{font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+
+#play{height:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.72fr)}
+.stage{position:relative;overflow:hidden;border-right:1px solid var(--line)}
+#world{width:100%;height:100%;display:block}
+.stageTop{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.mission{
+ max-width:520px;background:rgba(8,10,14,.81);backdrop-filter:blur(12px);border:1px solid var(--line);
+ border-radius:15px;padding:12px;pointer-events:auto
+}
+.mission .chapter{font-size:9px;color:var(--blue);letter-spacing:.16em}
+.mission h2{font-size:21px;margin:5px 0 7px;letter-spacing:-.025em}
+.mission p{font-size:11px;color:#9ea8b6;margin:0;line-height:1.45}
+.lenses{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+.lens{font-size:9px;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(9,12,17,.76);color:#8994a3;cursor:pointer}
+.lens.on{color:var(--fg);border-color:#718095}
+.lens.hdb.on{box-shadow:inset 0 -2px var(--orange)}
+.lens.ura.on{box-shadow:inset 0 -2px var(--blue)}
+.lens.time.on{box-shadow:inset 0 -2px var(--yellow)}
+.lens.data.on{box-shadow:inset 0 -2px var(--cyan)}
+.toast{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);
+ opacity:0;pointer-events:none;font-size:clamp(32px,8vw,88px);font-weight:1000;letter-spacing:-.06em;
+ text-align:center;z-index:10
+}
+.toast.show{animation:pop .85s ease}@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+
+aside{background:linear-gradient(180deg,#0b0f15,#090c11);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.panel{padding:13px;border-bottom:1px solid var(--line)}
+.panelTitle{font-size:9px;color:var(--muted);letter-spacing:.15em;margin-bottom:9px}
+.stateLine{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin:5px 0}
+.unknown{color:var(--yellow)}.known{color:var(--green)}.blocked{color:var(--red)}
+#moves{padding:11px;overflow:auto}
+.move{
+ width:100%;text-align:left;border:1px solid var(--line);background:#0f141c;border-radius:13px;padding:11px;margin:0 0 8px;
+ cursor:pointer;transition:.14s transform,.14s border-color
+}
+.move:hover{transform:translateX(-3px);border-color:#667486}
+.move:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.move .verb{font-size:9px;color:var(--orange);letter-spacing:.13em}.move .name{font-size:13px;margin:4px 0}
+.move .cost{font-size:9px;color:var(--muted)}
+.claimBar{padding:12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.claim{border:1px solid var(--line);border-radius:11px;padding:10px;background:#111720;cursor:pointer}
+.claim.open{border-color:rgba(113,229,162,.6)}.claim.no{border-color:rgba(255,101,119,.55)}
+.claim small{display:block;color:var(--muted);font-size:8px;margin-bottom:3px}
+.claim b{font-size:11px}
+
+#interlude{
+ padding:20px;overflow:auto;
+ background:
+ radial-gradient(circle at 50% 50%,rgba(84,169,255,.07),transparent 35%),
+ linear-gradient(#080a0d,#07090c)
+}
+.interWrap{max-width:1050px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;min-height:100%}
+.bigCard{border:1px solid var(--line);border-radius:21px;padding:20px;background:linear-gradient(145deg,rgba(255,255,255,.03),rgba(255,255,255,.006))}
+.bigCard h2{font-size:31px;margin:6px 0 10px;letter-spacing:-.04em}
+.bigCard p{color:#9ca7b5;line-height:1.5;font-size:12px}
+.proof{display:grid;gap:8px;margin:16px 0}
+.proofNode{border:1px solid var(--line);border-radius:11px;padding:10px;position:relative}
+.proofNode:after{content:"↓";position:absolute;left:50%;bottom:-17px;color:#55606e}
+.proofNode:last-child:after{display:none}
+.proofNode .t{font-size:8px;color:var(--blue);letter-spacing:.13em}.proofNode b{font-size:11px}
+.choiceRow{display:flex;gap:8px;flex-wrap:wrap}
+.map{
+ aspect-ratio:1/1;max-height:72vh;position:relative;border:1px solid var(--line);border-radius:50%;
+ background:
+ radial-gradient(circle,transparent 0 21%,rgba(255,255,255,.07) 21.3% 21.7%,transparent 22% 39%,rgba(255,255,255,.05) 39.3% 39.7%,transparent 40% 59%,rgba(255,255,255,.04) 59.3% 59.7%,transparent 60%);
+}
+.map:before,.map:after{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(255,255,255,.05)}
+.map:after{transform:rotate(90deg)}
+.orbit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;text-align:center}
+.node{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--line);background:#0d1219;border-radius:999px;padding:7px 9px;font-size:9px;white-space:nowrap}
+.node.act{border-color:var(--orange)}.node.agency{border-color:var(--blue)}.node.proofc{border-color:var(--green)}.node.clock{border-color:var(--yellow)}
+#sources{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}
+#sources a{color:#a9cfff;text-decoration:none}
+
+#city{padding:22px;overflow:auto}
+.cityWrap{max-width:1080px;margin:auto}
+.cityHead{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:16px}
+.cityHead h2{font-size:36px;margin:0;letter-spacing:-.045em}.cityHead p{max-width:530px;color:#9ba6b4;font-size:11px;line-height:1.5}
+.episodes{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.ep{border:1px solid var(--line);border-radius:16px;padding:15px;background:#0c1118;cursor:pointer;min-height:190px;position:relative;overflow:hidden}
+.ep:hover{border-color:#5e6a78}
+.ep .num{font-size:9px;color:var(--muted);letter-spacing:.12em}.ep h3{font-size:18px;margin:9px 0 8px}
+.ep p{font-size:10px;color:#8f9aa8;line-height:1.45}.ep .foot{position:absolute;bottom:12px;left:15px;right:15px;font-size:9px;color:#66717f}
+.ep.locked{opacity:.5;cursor:default}
+.ep.street:before,.ep.data:before,.ep.home:before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;filter:blur(42px);opacity:.12;right:-40px;bottom:-60px}
+.ep.home:before{background:var(--orange)}.ep.street:before{background:var(--yellow)}.ep.data:before{background:var(--cyan)}
+
+@media(max-width:860px){
+ body{overflow:auto}#app{height:auto;min-height:100vh}main{min-height:calc(100vh - 56px);overflow:visible}
+ .screen{position:relative;display:none;min-height:calc(100vh - 56px)}
+ #play{grid-template-columns:1fr;grid-template-rows:minmax(55vh,1fr) auto}
+ .stage{border-right:0;border-bottom:1px solid var(--line)}
+ aside{overflow:visible}.miniGrid,.episodes{grid-template-columns:1fr 1fr}
+ .interWrap{grid-template-columns:1fr}.map{max-height:none}.stageTop{flex-direction:column}.lenses{margin-left:0;justify-content:flex-start}
+}
+@media(max-width:540px){.miniGrid,.episodes{grid-template-columns:1fr}.kicker:nth-of-type(2){display:none}.hud{gap:7px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand">CODE<i>//</i>CITY</div><span class="kicker">REACHABLE STATES</span><span class="kicker">SG / PROTOTYPE 1</span>
+ <div class="grow"></div><div class="hud"><span>ATTN <b id="attnHud">—</b></span><span>TRUST <b id="trustHud">100</b></span></div>
+</header>
+<main>
+<section class="screen active" id="intro">
+ <div class="introWrap">
+  <div class="eyebrow">A CITY IS NOT ONE RULESET. IT IS MANY MACHINES OVERLAPPING.</div>
+  <h1>YOU WANT TO <em>CHANGE</em> SOMETHING.</h1>
+  <div class="lede">The game is simple: make a real-world state reachable. You may inspect facts, expose governing layers, or make a claim early. Every question costs attention. Every unjustified claim costs trust. The best solution is not the cleverest loophole—it is the smallest robust route.</div>
+  <div class="startRow"><button class="btn primary" id="start">START WITH A ROOM →</button><button class="btn" id="how">30-SECOND RULES</button></div>
+  <div class="miniGrid" id="howGrid" style="display:none">
+   <div class="mini"><b>1 // WANT</b><p>You are given a desired transformation, not a legal quiz.</p></div>
+   <div class="mini"><b>2 // PROBE</b><p>Ask only the facts that distinguish live routes. Questions are scarce.</p></div>
+   <div class="mini"><b>3 // COMPILE</b><p>Different authority layers light up only when they actually govern.</p></div>
+   <div class="mini"><b>4 // CLAIM</b><p>Say OPEN or BLOCKED whenever you think the evidence is enough.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="play">
+ <div class="stage">
+  <canvas id="world"></canvas>
+  <div class="stageTop">
+   <div class="mission"><div class="chapter" id="chapter">BEND // HOME 01</div><h2 id="missionTitle">MAKE A QUIET ROOM.</h2><p id="missionText">You want a lightweight internal partition. Do not “look up the answer.” Work out what facts change the route.</p></div>
+   <div class="lenses">
+    <button class="lens hdb" data-lens="hdb">HDB</button><button class="lens ura" data-lens="ura">PLANNING</button><button class="lens data" data-lens="data">DATA</button><button class="lens time" data-lens="time">TIME</button>
+   </div>
+  </div>
+  <div class="toast" id="toast">ROUTE OPEN</div>
+ </div>
+ <aside>
+  <div class="panel"><div class="panelTitle">WORLD STATE</div><div id="state"></div></div>
+  <div class="panel"><div class="panelTitle">LIVE ROUTES</div><div id="routes"></div></div>
+  <div id="moves"></div>
+  <div class="claimBar"><button class="claim open" id="claimOpen"><small>MAKE CLAIM</small><b>ROUTE OPEN</b></button><button class="claim no" id="claimBlocked"><small>MAKE CLAIM</small><b>BLOCKED / NOT YET</b></button></div>
+ </aside>
+</section>
+
+<section class="screen" id="interlude">
+ <div class="interWrap">
+  <div class="bigCard">
+   <div class="eyebrow">YOU DID NOT “ANSWER A LAW QUESTION.”</div>
+   <h2>You reduced uncertainty until one transformation became defensible.</h2>
+   <p>The law entered only where it altered reachability. “No permit” was not the conclusion; it was one edge in a proof. This is the kernel: possibility-space and proof-space are different graphs.</p>
+   <div class="proof" id="proofChain"></div>
+   <div class="choiceRow"><button class="btn primary" id="toCity">OPEN THE CITY →</button><button class="btn" id="replay">REPLAY / FEWER PROBES</button></div>
+   <div id="sources"></div>
+  </div>
+  <div class="map">
+   <div class="orbit"><b>CAN?</b><br><span style="color:var(--muted)">transform(world,time)</span></div>
+   <div class="node act" style="left:50%;top:9%">DESIRE</div><div class="node" style="left:80%;top:22%">OBJECT</div>
+   <div class="node agency" style="left:91%;top:51%">AUTHORITY</div><div class="node clock" style="left:78%;top:80%">TIME</div>
+   <div class="node proofc" style="left:49%;top:92%">PROOF</div><div class="node" style="left:19%;top:80%">EXCEPTION</div>
+   <div class="node" style="left:8%;top:50%">CONDITION</div><div class="node" style="left:21%;top:21%">ACTOR</div>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="city">
+ <div class="cityWrap">
+  <div class="cityHead"><div><div class="eyebrow">REGULATORY LANDSCAPE / NOT A TOPIC MENU</div><h2>THE SAME CITY. DIFFERENT PHYSICS.</h2></div><p>Each episode changes the mechanic because each regulatory domain structures possibility differently. Home is conditional geometry. Street is time/version. Data is purpose/consent/flow. Later episodes can add fire-safety, planning, procedure and amendment archaeology without turning into statute trivia.</p></div>
+  <div class="episodes">
+   <div class="ep home" id="epHome"><div class="num">01 / HOME</div><h3>QUIET ROOM</h3><p>Facts and conditions. Learn why “no permit” is not the same as “unregulated.”</p><div class="foot">HDB building-work conditions // playable now</div></div>
+   <div class="ep street" id="epStreet"><div class="num">02 / STREET</div><h3>DATE CHANGES THE MACHINE</h3><p>A route can be valid in June 2026 and acquire new gates in 2029. Time becomes a physical axis.</p><div class="foot">LTA PMA regulatory transition // short playable vignette</div></div>
+   <div class="ep data" id="epData"><div class="num">03 / DATA</div><h3>THE PURPOSE MAZE</h3><p>Information can move only through purpose, notice, consent and protection relationships. The object is a flow, not a wall.</p><div class="foot">PDPA obligation graph // short playable vignette</div></div>
+   <div class="ep locked"><div class="num">04 / FIRE</div><h3>EGRESS IS TOPOLOGY</h3><p>Paths, occupancy, alarms, approvals and qualified actors. Fire rules change the geometry of space.</p><div class="foot">SCDF Fire Code // next research slice</div></div>
+   <div class="ep locked"><div class="num">05 / PLANNING</div><h3>THREE DOORS</h3><p>Permission, exemption, lodgment. Same desired state; different authority routes and actor types.</p><div class="foot">URA // route compiler</div></div>
+   <div class="ep locked"><div class="num">06 / ARCHAEOLOGY</div><h3>WHAT REMAINS TRUE?</h3><p>Given an old screenshot, a new rule and a dated event, reconstruct the rule-state that actually governed.</p><div class="foot">SSO amendments + commencement // temporal proof</div></div>
+  </div>
+ </div>
+</section>
+</main>
+</div>
+<script>
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+let TRUST=100, ATTN=0, scenario="home", solved=false, probeCount=0;
+const scenarioDefs={
+ home:{
+  chapter:"BEND // HOME 01",title:"MAKE A QUIET ROOM.",
+  text:"You want a lightweight internal partition. Do not “look up the answer.” Work out what facts change the route.",
+  attn:4,
+  facts:[
+   ["place","HDB flat","known"],["work","erect internal partition","known"],["material","?","unknown"],
+   ["habitable room?","?","unknown"],["escape path direct?","?","unknown"],["fasteners within limit?","?","unknown"]
+  ],
+  moves:[
+   {id:"material",verb:"INSPECT",name:"What is the partition made of?",cost:1,reveal:["material","gypsum partition"],lens:"hdb"},
+   {id:"habit",verb:"CLASSIFY",name:"Does it create a habitable room?",cost:1,reveal:["habitable room?","no"],lens:"hdb"},
+   {id:"escape",verb:"TRACE",name:"Draw the route from bedroom door to main exit.",cost:1,reveal:["escape path direct?","yes"],lens:"hdb"},
+   {id:"fix",verb:"MEASURE",name:"Check connector diameter / penetration.",cost:1,reveal:["fasteners within limit?","yes"],lens:"hdb"},
+   {id:"planning",verb:"TEST LAYER",name:"Does this ordinary internal partition invoke a planning route here?",cost:1,reveal:["planning layer","not controlling this slice"],lens:"ura"}
+  ],
+  evaluate(s){
+   if(s["material"]==="gypsum partition" && s["escape path direct?"]==="yes" && s["fasteners within limit?"]==="yes"){
+    if(s["habitable room?"]==="no" || s["habitable room?"]==="yes") return "open";
+   }
+   return "unknown";
+  },
+  proof:[
+   ["FACT","Work classified as erection of gypsum partition in an HDB flat."],
+   ["SOURCE","HDB current building-work guideline: this erection category states no renovation permit."],
+   ["CONDITION","Direct fire escape route remains direct."],
+   ["CONDITION","Fasteners/connectors stay within the stated dimensional limits."],
+   ["RETURN","Route is provisionally reachable; 'no permit' does not erase conditions or other applicable requirements."]
+  ]
+ },
+ street:{
+  chapter:"PATH // STREET 02",title:"WHEN DOES THE RULE CHANGE?",
+  text:"A mobility-scooter rule-state is not timeless. Find the date that changes which gates exist.",
+  attn:3,
+  facts:[["object","mobility scooter","known"],["date","?","unknown"],["path speed gate","6 km/h from 1 Jun 2026","known"],["registration gate","?","unknown"],["medical-need gate","?","unknown"]],
+  moves:[
+   {id:"date26",verb:"SET CLOCK",name:"Test the world on 14 Sep 2026.",cost:1,reveal:["date","14 Sep 2026"],lens:"time"},
+   {id:"reg",verb:"LOOK AHEAD",name:"When does public-path registration begin?",cost:1,reveal:["registration gate","1 Jan 2029"],lens:"time"},
+   {id:"med",verb:"CLASSIFY",name:"Is there a medical-need gate in force?",cost:1,reveal:["medical-need gate","from 1 Jun 2026, with exemptions"],lens:"time"},
+   {id:"date29",verb:"FUTURE TEST",name:"Jump to 1 Jan 2029.",cost:1,reveal:["date","1 Jan 2029"],lens:"time"}
+  ],
+  evaluate(s){return s["date"]==="14 Sep 2026" && s["registration gate"]==="1 Jan 2029" ? "open" : s["date"]==="1 Jan 2029"&&s["registration gate"]==="1 Jan 2029" ? "open":"unknown"},
+  proof:[
+   ["TIME","Different effective dates create different rule-states."],
+   ["RULE","6 km/h public-path speed gate took effect 1 Jun 2026."],
+   ["RULE","Mobility-scooter registration is stated to begin 1 Jan 2029."],
+   ["RETURN","CAN(action, 2026) and CAN(action, 2029) are not the same query."]
+  ]
+ },
+ data:{
+  chapter:"GHOST // DATA 03",title:"MOVE DATA WITHOUT LOSING THE PURPOSE.",
+  text:"You run a tiny event signup. The challenge is not 'privacy good/bad'; it is keeping each data flow attached to an explicit purpose and obligation.",
+  attn:4,
+  facts:[["flow","collect attendee contact details","known"],["purpose notified?","?","unknown"],["consent / basis checked?","?","unknown"],["reasonable purpose?","?","unknown"],["protection arranged?","?","unknown"]],
+  moves:[
+   {id:"purpose",verb:"NAME",name:"State and notify the collection purpose.",cost:1,reveal:["purpose notified?","yes"],lens:"data"},
+   {id:"consent",verb:"CHECK",name:"Check consent / applicable basis before use.",cost:1,reveal:["consent / basis checked?","yes"],lens:"data"},
+   {id:"limit",verb:"BOUND",name:"Remove fields unrelated to the event.",cost:1,reveal:["reasonable purpose?","yes"],lens:"data"},
+   {id:"protect",verb:"GUARD",name:"Choose reasonable protection for stored data.",cost:1,reveal:["protection arranged?","yes"],lens:"data"}
+  ],
+  evaluate(s){return ["purpose notified?","consent / basis checked?","reasonable purpose?","protection arranged?"].every(k=>s[k]==="yes")?"open":"unknown"},
+  proof:[
+   ["PURPOSE","Collection/use is tied to a notified purpose."],
+   ["BASIS","Consent or another applicable basis is checked rather than assumed."],
+   ["LIMIT","Data fields are bounded to an appropriate purpose."],
+   ["PROTECTION","Reasonable security arrangements are part of the route."],
+   ["RETURN","The lawful object is a governed flow, not merely a pile of data."]
+  ]
+ }
+};
+let worldState={};
+
+function show(id){$$(".screen").forEach(s=>s.classList.remove("active"));$("#"+id).classList.add("active"); if(id==="play") draw();}
+$("#how").onclick=()=>$("#howGrid").style.display=$("#howGrid").style.display==="none"?"grid":"none";
+$("#start").onclick=()=>startScenario("home");
+$("#replay").onclick=()=>startScenario(scenario);
+$("#toCity").onclick=()=>show("city");
+$("#epHome").onclick=()=>startScenario("home");
+$("#epStreet").onclick=()=>startScenario("street");
+$("#epData").onclick=()=>startScenario("data");
+
+function startScenario(id){
+ scenario=id;solved=false;probeCount=0;TRUST=100;
+ const d=scenarioDefs[id];ATTN=d.attn;worldState={};d.facts.forEach(([k,v])=>worldState[k]=v);
+ $("#chapter").textContent=d.chapter;$("#missionTitle").textContent=d.title;$("#missionText").textContent=d.text;
+ $$(".lens").forEach(x=>x.classList.remove("on"));render();show("play");
+}
+function render(){
+ const d=scenarioDefs[scenario];
+ $("#attnHud").textContent=ATTN;$("#trustHud").textContent=TRUST;
+ $("#state").innerHTML=Object.entries(worldState).map(([k,v])=>`<div class="stateLine"><span>${k}</span><b class="${v==="?"?"unknown":v.includes?.("not controlling")?"blocked":"known"}">${v}</b></div>`).join("");
+ let ev=d.evaluate(worldState);
+ $("#routes").innerHTML=`<div class="stateLine"><span>candidate route</span><b class="${ev==="open"?"known":"unknown"}">${ev==="open"?"OPEN*":"UNRESOLVED"}</b></div><div style="font-size:9px;color:var(--muted);line-height:1.4">*prototype inference from the facts exposed in this scenario; not legal advice.</div>`;
+ $("#moves").innerHTML=d.moves.map(m=>`<button class="move" data-id="${m.id}" ${ATTN<m.cost||solved?"disabled":""}><div class="verb">${m.verb}</div><div class="name">${m.name}</div><div class="cost">cost ${m.cost} attention</div></button>`).join("");
+ $$("#moves .move").forEach(b=>b.onclick=()=>doMove(b.dataset.id));
+}
+function doMove(id){
+ const d=scenarioDefs[scenario],m=d.moves.find(x=>x.id===id);if(!m||ATTN<m.cost||solved)return;
+ ATTN-=m.cost;probeCount++;worldState[m.reveal[0]]=m.reveal[1];
+ $$(".lens").filter(x=>x.dataset.lens===m.lens).forEach(x=>x.classList.add("on"));
+ pulseNode(m.reveal[0]);render();
+}
+function claim(kind){
+ if(solved)return;const ev=scenarioDefs[scenario].evaluate(worldState);const correct=(kind==="open"&&ev==="open")||(kind==="blocked"&&ev==="blocked");
+ if(correct || (kind==="open"&&ev==="open")) win();
+ else{TRUST=Math.max(0,TRUST-22);toast("NOT PROVED",false);render();}
+}
+$("#claimOpen").onclick=()=>claim("open");
+$("#claimBlocked").onclick=()=>claim("blocked");
+
+function win(){
+ solved=true;let bonus=ATTN*35+Math.max(0,4-probeCount)*15;TRUST=Math.min(100,TRUST+5);toast(`ROUTE OPEN  +${bonus}`,true);
+ setTimeout(()=>{buildInterlude();show("interlude")},900)
+}
+function toast(t,good){
+ const e=$("#toast");e.textContent=t;e.style.color=good?"var(--green)":"var(--red)";e.classList.remove("show");void e.offsetWidth;e.classList.add("show");
+}
+function buildInterlude(){
+ const d=scenarioDefs[scenario];
+ $("#proofChain").innerHTML=d.proof.map(([t,x])=>`<div class="proofNode"><div class="t">${t}</div><b>${x}</b></div>`).join("");
+ const src={
+  home:`Sources behind this slice: <a href="https://www.hdb.gov.sg/managing-my-home/renovation-and-maintenance/renovation/renovation-guidelines/building-works" target="_blank">HDB Renovation Guidelines — Building Works</a>.`,
+  street:`Source behind this slice: <a href="https://www.lta.gov.sg/content/ltagov/en/getting_around/active_mobility/rules_and_public_education/rules_and_code_of_conduct/personal_mobility_aids.html" target="_blank">LTA — Personal Mobility Aid regulations</a>.`,
+  data:`Source behind this slice: <a href="https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act/data-protection-obligations" target="_blank">PDPC — Data Protection Obligations</a>.`
+ };
+ $("#sources").innerHTML=src[scenario]+`<br><span style="color:#697381">CODE//CITY deliberately distinguishes legislation, subsidiary legislation, agency requirements, codes, guidance and game inference instead of flattening them into one “law” type.</span>`;
+}
+
+const c=$("#world"),ctx=c.getContext("2d");
+let pulses=[];
+function pulseNode(label){pulses.push({label,t:0})}
+function fit(){
+ const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return {w:r.width,h:r.height}
+}
+function draw(){
+ if(!$("#play").classList.contains("active"))return;
+ const {w,h}=fit();ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#07090c";ctx.fillRect(0,0,w,h);
+ // field
+ for(let x=18;x<w;x+=32){ctx.strokeStyle="rgba(255,255,255,.018)";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+ for(let y=18;y<h;y+=32){ctx.strokeStyle="rgba(255,255,255,.018)";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ const cx=w*.47,cy=h*.57,base=Math.min(w,h)*.14;
+ // room / object depends on scenario
+ if(scenario==="home"){
+  ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=2;ctx.strokeRect(cx-base*1.6,cy-base,base*3.2,base*2);
+  ctx.strokeStyle="#ff7a18";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,cy-base);ctx.lineTo(cx,cy+base);ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.65)";ctx.font="11px ui-monospace";ctx.fillText("PROPOSED PARTITION",cx+10,cy-6);
+  ctx.strokeStyle="rgba(84,169,255,.65)";ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(cx-base*1.35,cy);ctx.lineTo(cx-base*.7,cy+base*.55);ctx.lineTo(cx+base*1.35,cy+base*.55);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="rgba(84,169,255,.8)";ctx.fillText("escape path",cx-base*1.35,cy-9);
+ }else if(scenario==="street"){
+  for(let i=-2;i<=2;i++){ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,base*(.65+i*.18+1),0,Math.PI*2);ctx.stroke()}
+  ctx.strokeStyle="#ffd166";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-base*2,cy);ctx.lineTo(cx+base*2,cy);ctx.stroke();
+  ["2026","2027","2028","2029"].forEach((x,i)=>{let px=cx-base*1.5+i*base;ctx.fillStyle=i===3?"#ffd166":"rgba(255,255,255,.65)";ctx.fillText(x,px,cy-12);ctx.fillRect(px,cy-4,2,8)});
+ }else{
+  let pts=[[cx-base*1.5,cy,"COLLECT"],[cx,cy-base,"PURPOSE"],[cx+base*1.5,cy,"USE"],[cx,cy+base,"STORE"]];
+  pts.forEach(([x,y,t],i)=>{ctx.strokeStyle=i===1?"#74e5e7":"rgba(255,255,255,.35)";ctx.beginPath();ctx.arc(x,y,26,0,Math.PI*2);ctx.stroke();ctx.fillStyle="rgba(255,255,255,.7)";ctx.fillText(t,x-22,y+4)});
+  for(let i=0;i<pts.length;i++){let a=pts[i],b=pts[(i+1)%pts.length];ctx.strokeStyle="rgba(116,229,231,.25)";ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+ }
+ // regulatory halos
+ const active=$$(".lens.on").map(x=>x.dataset.lens);
+ const halos=[["hdb","#ff7a18",base*2.4],["ura","#54a9ff",base*2.75],["data","#74e5e7",base*2.55],["time","#ffd166",base*3.05]];
+ halos.forEach(([id,col,r])=>{if(!active.includes(id))return;ctx.strokeStyle=col;ctx.globalAlpha=.22;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1});
+ pulses=pulses.filter(p=>p.t<1);pulses.forEach(p=>{p.t+=.025;ctx.strokeStyle=`rgba(113,229,162,${1-p.t})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,base*(1+p.t*2.4),0,Math.PI*2);ctx.stroke()});
+ requestAnimationFrame(draw);
+}
+addEventListener("resize",()=>{if($("#play").classList.contains("active"))draw()});
+$$(".lens").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+</script>
+</body>
+</html>

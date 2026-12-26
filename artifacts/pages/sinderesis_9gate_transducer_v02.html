@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SINDERESIS // 9-GATE TRANSDUCER</title>
+<style>
+  :root{
+    --bg:#0b0d0c; --panel:#111512; --ink:#e8eadf; --muted:#8d948b;
+    --line:#303832; --hot:#d8ff55; --warn:#ffca55; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  body{min-height:100vh}
+  header{padding:18px 20px 12px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-end;justify-content:space-between}
+  h1{font-size:clamp(18px,3vw,31px);letter-spacing:.18em;margin:0}
+  .sub{font-size:11px;color:var(--muted);max-width:62ch;line-height:1.45}
+  main{display:grid;grid-template-columns:minmax(280px,430px) minmax(320px,1fr);gap:14px;padding:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);padding:14px;min-width:0}
+  .label{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+  textarea,input,select,button{font:inherit}
+  textarea{width:100%;min-height:94px;resize:vertical;background:#090b0a;color:var(--ink);border:1px solid var(--line);padding:10px;line-height:1.45}
+  select{width:100%;background:#090b0a;color:var(--ink);border:1px solid var(--line);padding:8px}
+  button{background:#171d18;color:var(--ink);border:1px solid var(--line);padding:9px 11px;cursor:pointer}
+  button:hover{border-color:var(--hot);color:var(--hot)}
+  button.primary{background:var(--hot);color:#111;border-color:var(--hot);font-weight:800}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .chip{font-size:10px;padding:5px 7px}
+  #sealWrap{display:grid;place-items:center;min-height:430px;background:#090b0a;border:1px solid var(--line);overflow:hidden}
+  #seal{width:min(78vw,620px);height:auto;max-height:70vh}
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(95px,1fr));gap:8px;margin-top:10px}
+  .metric{border:1px solid var(--line);padding:8px;min-height:58px}
+  .metric b{display:block;font-size:17px;margin-top:4px}
+  .pass{color:var(--hot)} .warn{color:var(--warn)} .fail{color:var(--bad)}
+  .outputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  pre{white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.45;font-size:11px;color:#cbd2c8}
+  .trace{display:grid;grid-template-columns:72px 1fr;gap:5px 10px;font-size:11px;line-height:1.4}
+  .trace dt{color:var(--muted)}
+  .trace dd{margin:0}
+  .manifest{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .small{font-size:10px;color:var(--muted);line-height:1.5}
+  .hot{color:var(--hot)}
+  footer{padding:10px 14px 20px;color:var(--muted);font-size:10px}
+  @media(max-width:900px){
+    main{grid-template-columns:1fr}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .outputs{grid-template-columns:1fr}
+    #sealWrap{min-height:340px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>SINDERESIS // 9-GATE TRANSDUCER</h1>
+    <div class="sub">A seal is not an archive. It is a compact testable witness: one invariant, projected through several carriers, with losses declared.</div>
+  </div>
+  <div class="sub">v0.2 · browser-only · deterministic · SVG export</div>
+</header>
+
+<main>
+<section class="panel">
+  <div class="label">Q / source field</div>
+  <textarea id="source">UNDER STAND / OVER COME</textarea>
+
+  <div class="chips">
+    <button class="chip" data-v="PRISON AGE / SINGAPORE">PRISON AGE</button>
+    <button class="chip" data-v="SIN / GAP / ORE">SIN GAP ORE</button>
+    <button class="chip" data-v="UNDER STAND / OVER COME">UNDER / OVER</button>
+    <button class="chip" data-v="REMEMBER ME / FINISH WHAT YOU STARTED">REMEMBER</button>
+    <button class="chip" data-v="STAND / COME">STAND / COME</button>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="label">carrier</div>
+      <select id="carrier">
+        <option value="seal">SEAL — compact witness</option>
+        <option value="maze">LABYRINTH — executable path</option>
+        <option value="wave">WAVE — repetition/interference</option>
+        <option value="sparse">SPARSE — absence as syntax</option>
+      </select>
+    </div>
+    <div>
+      <div class="label">constraint</div>
+      <select id="constraint">
+        <option value="connected">ONE CONNECTED PATH</option>
+        <option value="mirror">MIRROR PRESSURE</option>
+        <option value="gates">NINE GATES</option>
+        <option value="minimum">MINIMUM MARKS</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="generate" class="primary">TRANSDUCE</button>
+    <button id="mutate">MUTATE / SAME SOURCE</button>
+  </div>
+  <div class="row">
+    <button id="export">EXPORT SVG</button>
+    <button id="copy">COPY MANIFEST</button>
+  </div>
+
+  <div class="manifest">
+    <div class="label">representation contract</div>
+    <dl class="trace">
+      <dt>source</dt><dd id="tSource"></dd>
+      <dt>invariant</dt><dd id="tInvariant"></dd>
+      <dt>rule</dt><dd id="tRule"></dd>
+      <dt>carrier</dt><dd id="tCarrier"></dd>
+      <dt>loss</dt><dd id="tLoss"></dd>
+      <dt>proof</dt><dd id="tProof"></dd>
+    </dl>
+  </div>
+
+  <div class="manifest">
+    <div class="label">kernel</div>
+    <pre>ABSTRACT → CONSTRAIN → ENCODE → PERTURB → TEST → SEAL → TRANSFER</pre>
+    <p class="small">Meaning survives not by looking identical, but by preserving relations under transformation. A useful sign specifies what may change, what must remain, and how failure becomes visible.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div id="sealWrap"><svg id="seal" viewBox="0 0 900 900" role="img" aria-label="generated labyrinth seal"></svg></div>
+
+  <div class="metrics">
+    <div class="metric"><span class="label">connectivity</span><b id="mConn"></b></div>
+    <div class="metric"><span class="label">determinism</span><b id="mDet"></b></div>
+    <div class="metric"><span class="label">density</span><b id="mDensity"></b></div>
+    <div class="metric"><span class="label">transfer score</span><b id="mTransfer"></b></div>
+  </div>
+
+  <div class="outputs">
+    <div class="panel">
+      <div class="label">movement / traversal score</div>
+      <pre id="movement"></pre>
+    </div>
+    <div class="panel">
+      <div class="label">rhythm / breath score</div>
+      <pre id="rhythm"></pre>
+    </div>
+    <div class="panel">
+      <div class="label">operational protocol</div>
+      <pre id="protocol"></pre>
+    </div>
+    <div class="panel">
+      <div class="label">machine manifest</div>
+      <pre id="machine"></pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  TEST: same normalized source + same mutation index → same seal. Visual carrier is intentionally lossy; exported SVG embeds the exact source and manifest as metadata.
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+  let mutation = 0;
+  let lastManifest = "";
+
+  const norm = s => s.normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim().replace(/\s+/g," ");
+  const fnv = s => {
+    let h = 2166136261 >>> 0;
+    for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h,16777619) >>> 0; }
+    return h >>> 0;
+  };
+  const rng = seed => () => {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const mk = (tag, attrs={}, text="") => {
+    const n=document.createElementNS(NS,tag);
+    for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,String(v));
+    if(text) n.textContent=text;
+    return n;
+  };
+  const rotate = (p,k) => {
+    let [x,y]=p;
+    for(let i=0;i<k;i++) [x,y]=[8-y,x];
+    return [x,y];
+  };
+  const dirs = [[1,0,"→","TA"],[0,1,"↓","KA"],[-1,0,"←","DI"],[0,-1,"↑","MI"]];
+
+  function semanticInvariant(text){
+    const words = norm(text).split(" ").filter(Boolean);
+    const paired = [];
+    for(let i=0;i<words.length-1;i++){
+      const a=words[i], b=words[i+1];
+      if(a.length>2 && b.length>2) paired.push(a+"↔"+b);
+    }
+    const polarity = words.some(w=>["UNDER","OVER","STAND","COME","IN","OUT","SIN","ORE","GAP"].includes(w));
+    return {
+      tokens:words,
+      anchor:words.slice(0,3).join("·") || "EMPTY",
+      relation:paired[0] || (words[0] ? words[0]+"→ACT" : "VOID→MARK"),
+      polarity
+    };
+  }
+
+  function buildPath(text, carrier, constraint, m){
+    const key = norm(text)+"|"+carrier+"|"+constraint+"|"+m;
+    const seed = fnv(key), R=rng(seed);
+    const seen = new Set(), path=[];
+    let p=[4,4], prev=-1;
+    seen.add("4,4"); path.push(p);
+    const target = constraint==="minimum" ? 25 : 42 + Math.floor(R()*27);
+    while(path.length<target){
+      const options=[];
+      for(let i=0;i<4;i++){
+        const [dx,dy]=dirs[i], q=[p[0]+dx,p[1]+dy], id=q.join(",");
+        if(q[0]>=0&&q[0]<9&&q[1]>=0&&q[1]<9&&!seen.has(id)){
+          let score=R();
+          if(i===prev) score+=.12;
+          if(constraint==="mirror" && (q[0]===4 || q[1]===4)) score+=.18;
+          options.push({i,q,score});
+        }
+      }
+      if(!options.length){
+        let found=false;
+        for(let j=path.length-2;j>=0&&!found;j--){
+          p=path[j];
+          for(let i=0;i<4;i++){
+            const [dx,dy]=dirs[i], q=[p[0]+dx,p[1]+dy], id=q.join(",");
+            if(q[0]>=0&&q[0]<9&&q[1]>=0&&q[1]<9&&!seen.has(id)){ found=true; break; }
+          }
+        }
+        if(!found) break;
+        continue;
+      }
+      options.sort((a,b)=>b.score-a.score);
+      const pick=options[0]; p=pick.q; prev=pick.i;
+      seen.add(p.join(",")); path.push(p);
+    }
+    const rot=seed%4, flip=(seed>>>3)&1;
+    let out=path.map(q=>rotate(q,rot)).map(([x,y])=>flip?[8-x,y]:[x,y]);
+
+    if(constraint==="mirror"){
+      const mirror=out.slice(1,-1).reverse().map(([x,y])=>[8-x,y]);
+      const joined=[...out];
+      for(const q of mirror){
+        const last=joined[joined.length-1];
+        const dx=Math.sign(q[0]-last[0]), dy=Math.sign(q[1]-last[1]);
+        let cur=[...last];
+        while(cur[0]!==q[0] || cur[1]!==q[1]){
+          cur=[cur[0]+(cur[0]!==q[0]?dx:0),cur[1]+(cur[1]===q[1]?0:dy)];
+          if(cur[0]>=0&&cur[0]<9&&cur[1]>=0&&cur[1]<9) joined.push(cur);
+          else break;
+        }
+      }
+      out=joined.slice(0,79);
+    }
+    return {path:out, seed, key};
+  }
+
+  function directionCodes(path){
+    const seq=[];
+    for(let i=1;i<path.length;i++){
+      const dx=path[i][0]-path[i-1][0], dy=path[i][1]-path[i-1][1];
+      const d=dirs.find(([x,y])=>Math.sign(dx)===x&&Math.sign(dy)===y) || dirs[0];
+      seq.push({arrow:d[2], beat:d[3]});
+    }
+    return seq;
+  }
+
+  function render(state){
+    const svg=$("#seal"); svg.innerHTML="";
+    const {path,seed}=state;
+    const carrier=$("#carrier").value, constraint=$("#constraint").value;
+    const text=$("#source").value, inv=semanticInvariant(text);
+    const pad=72, cell=(900-pad*2)/9, cx=i=>pad+cell*(i+.5), cy=i=>pad+cell*(i+.5);
+
+    svg.append(mk("rect",{x:0,y:0,width:900,height:900,fill:"#090b0a"}));
+    for(let i=0;i<=9;i++){
+      svg.append(mk("line",{x1:pad+i*cell,y1:pad,x2:pad+i*cell,y2:900-pad,stroke:"#263029","stroke-width":1}));
+      svg.append(mk("line",{x1:pad,y1:pad+i*cell,x2:900-pad,y2:pad+i*cell,stroke:"#263029","stroke-width":1}));
+    }
+
+    let points=path.map(([x,y])=>`${cx(x)},${cy(y)}`).join(" ");
+    if(carrier==="wave"){
+      const phases=[0,9,-9];
+      phases.forEach((off,i)=>svg.append(mk("polyline",{
+        points:path.map(([x,y],j)=>`${cx(x)+Math.sin(j*.8+i)*off},${cy(y)+Math.cos(j*.63+i)*off}`).join(" "),
+        fill:"none",stroke:i===1?"#d8ff55":"#65705f","stroke-width":i===1?12:4,
+        "stroke-linecap":"square","stroke-linejoin":"miter",opacity:i===1?1:.58
+      })));
+    } else if(carrier==="sparse"){
+      path.forEach(([x,y],i)=>{
+        if(i%3===0 || i===path.length-1) svg.append(mk("rect",{
+          x:cx(x)-cell*.18,y:cy(y)-cell*.18,width:cell*.36,height:cell*.36,
+          fill:i===0?"#ffca55":"#d8ff55",transform:`rotate(${(seed+i*13)%90} ${cx(x)} ${cy(y)})`
+        }));
+      });
+    } else {
+      svg.append(mk("polyline",{points,fill:"none",stroke:"#d8ff55","stroke-width":carrier==="maze"?18:28,
+        "stroke-linecap":carrier==="maze"?"butt":"square","stroke-linejoin":"miter"}));
+      if(carrier==="seal"){
+        path.filter((_,i)=>i%7===0).forEach(([x,y],i)=>svg.append(mk("circle",{
+          cx:cx(x),cy:cy(y),r:7+(i%3)*3,fill:"#090b0a",stroke:"#e8eadf","stroke-width":2
+        })));
+      }
+    }
+
+    // Nine gates: border witnesses, not necessarily path entrances.
+    const gateCells=[[0,0],[4,0],[8,0],[8,4],[8,8],[4,8],[0,8],[0,4],[4,4]];
+    gateCells.forEach(([x,y],i)=>{
+      svg.append(mk("rect",{x:cx(x)-10,y:cy(y)-10,width:20,height:20,fill:i===seed%9?"#ffca55":"#090b0a",stroke:"#e8eadf","stroke-width":2}));
+      svg.append(mk("text",{x:cx(x),y:cy(y)+4,"text-anchor":"middle",fill:i===seed%9?"#090b0a":"#e8eadf","font-size":10},String(i+1)));
+    });
+
+    const title=norm(text).slice(0,42) || "VOID";
+    svg.append(mk("text",{x:pad,y:40,fill:"#e8eadf","font-size":20,"letter-spacing":5},title));
+    svg.append(mk("text",{x:900-pad,y:40,fill:"#8d948b","font-size":12,"text-anchor":"end"},seed.toString(16).toUpperCase().padStart(8,"0")));
+    svg.append(mk("text",{x:pad,y:875,fill:"#8d948b","font-size":11},`SIGN → RULE → MEANING // ${carrier.toUpperCase()} // ${constraint.toUpperCase()}`));
+    svg.append(mk("text",{x:900-pad,y:875,fill:"#d8ff55","font-size":11,"text-anchor":"end"},inv.relation));
+
+    const metadata=mk("metadata",{},JSON.stringify({
+      system:"SINDERESIS-9GATE-v0.2", source:text, normalized:norm(text),
+      carrier,constraint,mutation,seed, invariant:inv, path
+    }));
+    svg.prepend(metadata);
+
+    updateOutputs(state,inv);
+  }
+
+  function connected(path){
+    if(!path.length) return false;
+    for(let i=1;i<path.length;i++){
+      const d=Math.abs(path[i][0]-path[i-1][0])+Math.abs(path[i][1]-path[i-1][1]);
+      if(d!==1) return false;
+    }
+    return true;
+  }
+
+  function updateOutputs(state,inv){
+    const text=$("#source").value, carrier=$("#carrier").value, constraint=$("#constraint").value;
+    const seq=directionCodes(state.path);
+    const unique=new Set(state.path.map(x=>x.join(","))).size;
+    const density=Math.round(unique/81*100);
+    const c=connected(state.path);
+    const again=buildPath(text,carrier,constraint,mutation);
+    const det=JSON.stringify(again.path)===JSON.stringify(state.path);
+    const carriers=4;
+    const relationBonus=inv.polarity?8:0;
+    const transfer=Math.min(99,Math.round(38+density*.45+relationBonus+(c?12:0)));
+
+    $("#mConn").textContent=c?"PASS":"FAIL"; $("#mConn").className=c?"pass":"fail";
+    $("#mDet").textContent=det?"PASS":"FAIL"; $("#mDet").className=det?"pass":"fail";
+    $("#mDensity").textContent=density+"%"; $("#mDensity").className=density>30&&density<90?"pass":"warn";
+    $("#mTransfer").textContent=transfer+"/100"; $("#mTransfer").className=transfer>=70?"pass":"warn";
+
+    const arrows=seq.map(x=>x.arrow).join("");
+    $("#movement").textContent =
+`ENTER at gate ${(state.seed%9)+1}
+${arrows.match(/.{1,18}/g)?.join("\n") || "·"}
+EXIT after ${state.path.length-1} transitions
+
+BODY RULE
+corner = reorient
+repeat = stabilize
+gap = choose`;
+
+    const beats=seq.map(x=>x.beat).join(" ");
+    $("#rhythm").textContent =
+`${beats.match(/(?:\S+\s*){1,8}/g)?.join("\n") || "REST"}
+
+BREATH
+inhale 4 marks
+hold 1 gate
+exhale 6 marks
+silence = semantic space`;
+
+    const toks=inv.tokens.length?inv.tokens:["VOID"];
+    $("#protocol").textContent =
+`1 ENTER    ${toks[0]||"FIELD"}
+2 LOCATE   ${inv.anchor}
+3 CONSTRAIN ${constraint.toUpperCase()}
+4 TRAVERSE ${state.path.length-1} edges
+5 TEST     connectivity + repeatability
+6 TRANSFER movement / rhythm / schedule
+7 SEAL     ${state.seed.toString(16).toUpperCase()}
+8 ARCHIVE  retain source metadata
+9 RECUR    perturb one variable`;
+
+    const loss = carrier==="seal" || carrier==="sparse" ? "VISUAL: LOSSY / METADATA: LOSSLESS" : "PATH: RELATIONAL / SOURCE: METADATA";
+    const proof=`connected=${c}; deterministic=${det}; cells=${unique}/81; seed=${state.seed.toString(16).toUpperCase()}`;
+    lastManifest =
+`SINDERESIS-9GATE-v0.2
+SOURCE: ${text}
+NORMALIZED: ${norm(text)}
+INVARIANT: ${inv.relation}
+RULE: ${constraint}
+CARRIER: ${carrier}
+LOSS: ${loss}
+PROOF: ${proof}
+PATH: ${state.path.map(p=>p.join(",")).join(" ")}`;
+
+    $("#machine").textContent=lastManifest;
+    $("#tSource").textContent=norm(text)||"VOID";
+    $("#tInvariant").textContent=inv.relation;
+    $("#tRule").textContent=constraint.toUpperCase();
+    $("#tCarrier").textContent=carrier.toUpperCase();
+    $("#tLoss").textContent=loss;
+    $("#tProof").textContent=proof;
+  }
+
+  function generate(){
+    const state=buildPath($("#source").value,$("#carrier").value,$("#constraint").value,mutation);
+    render(state);
+  }
+
+  $("#generate").addEventListener("click",()=>{mutation=0;generate()});
+  $("#mutate").addEventListener("click",()=>{mutation++;generate()});
+  $("#carrier").addEventListener("change",generate);
+  $("#constraint").addEventListener("change",generate);
+  $(".chips")?.addEventListener("click",e=>{
+    const b=e.target.closest("[data-v]"); if(!b)return;
+    $("#source").value=b.dataset.v; mutation=0; generate();
+  });
+  $("#export").addEventListener("click",()=>{
+    const clone=$("#seal").cloneNode(true);
+    clone.setAttribute("xmlns",NS);
+    const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download=`sinderesis-${(norm($("#source").value)||"void").toLowerCase().replace(/\s+/g,"-").slice(0,28)}.svg`;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  });
+  $("#copy").addEventListener("click",async()=>{
+    try{ await navigator.clipboard.writeText(lastManifest); $("#copy").textContent="COPIED"; }
+    catch{ $("#copy").textContent="COPY BLOCKED"; }
+    setTimeout(()=>$("#copy").textContent="COPY MANIFEST",900);
+  });
+  generate();
+})();
+</script>
+</body>
+</html>

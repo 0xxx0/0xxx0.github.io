@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-10-06T22:45:00+08:00",
+  "updated": "2026-12-26T15:30:00+08:00",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -10,7 +10,7 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 20,
+    "entries": 67,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
@@ -24,24 +24,533 @@
       "supersedes_label": "INTERFACE GENOME 0.1",
       "note": "Fetches real CURRENT + showcase-manifest data, renders one normalized FIELD record three deterministic ways, and records browser-observed retrieval correctness/latency. Synthetic fixtures, random breeding, and advice were removed."
     },
-    {"label":"APP FOUNDRY / APP ATLAS","kind":"interactive-route","state":"PUBLIC_ROUTE","basis":"ROUTE","location":"/app-atlas/","note":"Existing public route; no additional role claim made here."},
-    {"label":"HOUSE / FIELD BUILD PACK","kind":"source-pack","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Indexed Library source set; not exposed here as a public route."},
-    {"label":"ASCII SLEEPER","kind":"interactive-route","state":"PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE","basis":"ROUTE","location":"/sleeper/","note":"Existing public route; private/Library lineage remains separate."},
-    {"label":"LACONIC / ICONIC","kind":"text-route","state":"PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE","basis":"ROUTE","location":"/laconic/","note":"Existing public route; retained source distinctions remain outside this index."},
-    {"label":"SCALE LENS","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"TWO DIAL","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"ECOLOGY","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"VERSE ATLAS","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"AXIAL / STATE × TRANSFORM","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"FIELD INTAKE","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"ATLAS DAYLINE","kind":"interactive-route","state":"PUBLIC_ROUTE","basis":"ROUTE","location":"/atlas-dayline/","note":"Existing public route; no additional role claim made here."},
-    {"label":"FIELD / PROOF","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"HUMAN PORT","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"SEAM ENGINE","kind":"retained-family","state":"INDEXED_ONLY","basis":"RETAINED_NAME","location":null,"note":"Retained name; exact current route/file not asserted here."},
-    {"label":"FOUNDRY COMPONENTS","kind":"retained-family","state":"LIBRARY_OR_ROUTE_UNRESOLVED","basis":"RETAINED_NAME","location":null,"note":"Retained family name; current canonical location not asserted here."},
-    {"label":"GENERIC SHELL","kind":"quarantine","state":"QUARANTINED","basis":"QUARANTINE","location":null,"note":"Not promoted by this index."},
-    {"label":"FIELD VISUAL STUDIES · 2026-10-06","kind":"image-batch","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Generated image batch retained in Library; no symbolic interpretation asserted."},
-    {"label":"INK / MURAL STUDIES · 2026-10-06","kind":"image-batch","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Generated image batch retained in Library; no semantic interpretation asserted."},
-    {"label":"DEEP RESEARCH / INTERPHASE PACK","kind":"research-pack","state":"LIBRARY_ONLY","basis":"LIBRARY_INDEX","location":null,"note":"Research pack retained as source material; this index does not promote it to product/runtime authority."}
+    {
+      "label": "APP FOUNDRY / APP ATLAS",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/app-atlas/",
+      "note": "Existing public route; no additional role claim made here."
+    },
+    {
+      "label": "HOUSE / FIELD BUILD PACK",
+      "kind": "source-pack",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Indexed Library source set; not exposed here as a public route."
+    },
+    {
+      "label": "ASCII SLEEPER",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE",
+      "basis": "ROUTE",
+      "location": "/sleeper/",
+      "note": "Existing public route; private/Library lineage remains separate."
+    },
+    {
+      "label": "LACONIC / ICONIC",
+      "kind": "text-route",
+      "state": "PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE",
+      "basis": "ROUTE",
+      "location": "/laconic/",
+      "note": "Existing public route; retained source distinctions remain outside this index."
+    },
+    {
+      "label": "SCALE LENS",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "TWO DIAL",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "ECOLOGY",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "VERSE ATLAS",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "AXIAL / STATE × TRANSFORM",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "FIELD INTAKE",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "ATLAS DAYLINE",
+      "kind": "interactive-route",
+      "state": "PUBLIC_ROUTE",
+      "basis": "ROUTE",
+      "location": "/atlas-dayline/",
+      "note": "Existing public route; no additional role claim made here."
+    },
+    {
+      "label": "FIELD / PROOF",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "HUMAN PORT",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "SEAM ENGINE",
+      "kind": "retained-family",
+      "state": "INDEXED_ONLY",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained name; exact current route/file not asserted here."
+    },
+    {
+      "label": "FOUNDRY COMPONENTS",
+      "kind": "retained-family",
+      "state": "LIBRARY_OR_ROUTE_UNRESOLVED",
+      "basis": "RETAINED_NAME",
+      "location": null,
+      "note": "Retained family name; current canonical location not asserted here."
+    },
+    {
+      "label": "GENERIC SHELL",
+      "kind": "quarantine",
+      "state": "QUARANTINED",
+      "basis": "QUARANTINE",
+      "location": null,
+      "note": "Not promoted by this index."
+    },
+    {
+      "label": "FIELD VISUAL STUDIES · 2026-10-06",
+      "kind": "image-batch",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Generated image batch retained in Library; no symbolic interpretation asserted."
+    },
+    {
+      "label": "INK / MURAL STUDIES · 2026-10-06",
+      "kind": "image-batch",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Generated image batch retained in Library; no semantic interpretation asserted."
+    },
+    {
+      "label": "DEEP RESEARCH / INTERPHASE PACK",
+      "kind": "research-pack",
+      "state": "LIBRARY_ONLY",
+      "basis": "LIBRARY_INDEX",
+      "location": null,
+      "note": "Research pack retained as source material; this index does not promote it to product/runtime authority."
+    },
+    {
+      "label": "INITI8 / playable return",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/INITI8-playable-return.html",
+      "note": "INITI8-playable-return.html"
+    },
+    {
+      "label": "WIT / 02 — Sliding poem",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/WIT-02_optical-instrument.html",
+      "note": "WIT-02_optical-instrument.html"
+    },
+    {
+      "label": "WIT / WHAT IS THIS — instrument 01",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/WIT-instrument.html",
+      "note": "WIT-instrument.html"
+    },
+    {
+      "label": "VERSES / ONE MOMENT",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/VERSES-return-card.html",
+      "note": "VERSES-return-card.html"
+    },
+    {
+      "label": "FOLD//BLOOM — FOLD WEAVE 0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_fold_weave_01(1).html",
+      "note": "fold_bloom_fold_weave_01(1).html"
+    },
+    {
+      "label": "ASCII Sleeper — CUT v0.5",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/ascii_sleeper_cut_v0.5.html",
+      "note": "ascii_sleeper_cut_v0.5.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Ecology Instrument 0.2",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_ecology_instrument_02.html",
+      "note": "fold_bloom_ecology_instrument_02.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Critter Field 0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_critter_field_01.html",
+      "note": "fold_bloom_critter_field_01.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Critter Field",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_critter_field_focus.html",
+      "note": "fold_bloom_critter_field_focus.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_release_09.html",
+      "note": "fold_bloom_release_09.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_product_08.html",
+      "note": "fold_bloom_product_08.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_product_07.html",
+      "note": "fold_bloom_product_07.html"
+    },
+    {
+      "label": "FOLD//BLOOM — RC3 Aesthetic Field",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_rc3_repaired.html",
+      "note": "fold_bloom_rc3_repaired.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_product_06.html",
+      "note": "fold_bloom_product_06.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_product_05.html",
+      "note": "fold_bloom_product_05.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_product.html",
+      "note": "fold_bloom_product.html"
+    },
+    {
+      "label": "FOLD//BLOOM — RC2 Attractor Lab",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_rc2_attractor_lab.html",
+      "note": "fold_bloom_rc2_attractor_lab.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_composition_engine.html",
+      "note": "fold_bloom_composition_engine.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Law Zoo 01",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_law_zoo_archaeology_validated.html",
+      "note": "fold_bloom_law_zoo_archaeology_validated.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Instrument Field",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_major_leap_validated.html",
+      "note": "fold_bloom_major_leap_validated.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_phrase_duet.html",
+      "note": "fold_bloom_phrase_duet.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_two_dial_livefield.html",
+      "note": "fold_bloom_two_dial_livefield.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Instrument Field",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_instrument_field_validated.html",
+      "note": "fold_bloom_instrument_field_validated.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_two_dial_instrument.html",
+      "note": "fold_bloom_two_dial_instrument.html"
+    },
+    {
+      "label": "FOLD//BLOOM RETURN FIELD BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_return_field_validated.html",
+      "note": "fold_bloom_return_field_validated.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_two_dial_field.html",
+      "note": "fold_bloom_two_dial_field.html"
+    },
+    {
+      "label": "FOLD//BLOOM BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_sensory_safe.html",
+      "note": "fold_bloom_sensory_safe.html"
+    },
+    {
+      "label": "FOLD//BLOOM BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_synesthetic_generations.html",
+      "note": "fold_bloom_synesthetic_generations.html"
+    },
+    {
+      "label": "FOLD//BLOOM BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_progression_volume.html",
+      "note": "fold_bloom_progression_volume.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_two_dial_soundfix.html",
+      "note": "fold_bloom_two_dial_soundfix.html"
+    },
+    {
+      "label": "FOLD//BLOOM BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_sound_fixed.html",
+      "note": "fold_bloom_sound_fixed.html"
+    },
+    {
+      "label": "FOLD//BLOOM — TWO DIAL",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_two_dial.html",
+      "note": "fold_bloom_two_dial.html"
+    },
+    {
+      "label": "FOLD//BLOOM BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_repaired(1).html",
+      "note": "fold_bloom_repaired(1).html"
+    },
+    {
+      "label": "FOLD//BLOOM BREEDER LAB — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_breeder_lab.html",
+      "note": "fold_bloom_breeder_lab.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Harmonagon",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_harmonagon.html",
+      "note": "fold_bloom_harmonagon.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_push.html",
+      "note": "fold_bloom_push.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Living Ring",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_repaired.html",
+      "note": "fold_bloom_repaired.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Complete",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_complete.html",
+      "note": "fold_bloom_complete.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Living Ring",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_full_game.html",
+      "note": "fold_bloom_full_game.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Living Ring",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_progression.html",
+      "note": "fold_bloom_progression.html"
+    },
+    {
+      "label": "FOLD//BLOOM — Living Ring",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_living_ring.html",
+      "note": "fold_bloom_living_ring.html"
+    },
+    {
+      "label": "FOLD//BLOOM",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_game.html",
+      "note": "fold_bloom_game.html"
+    },
+    {
+      "label": "CODE//CITY — Reachable States",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/code_city_reachable_states.html",
+      "note": "code_city_reachable_states.html"
+    },
+    {
+      "label": "CODE//CITY — Experimental Rule Arcade",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/code_city_rule_arcade.html",
+      "note": "code_city_rule_arcade.html"
+    },
+    {
+      "label": "CODE//CITY — Singapore Executable Rule-Space",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/code_city_singapore_rule_space.html",
+      "note": "code_city_singapore_rule_space.html"
+    },
+    {
+      "label": "Capability Symbol Workbench v0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/capability_symbol_workbench_v0.1.html",
+      "note": "capability_symbol_workbench_v0.1.html"
+    },
+    {
+      "label": "SINDERESIS // 9-GATE TRANSDUCER",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/sinderesis_9gate_transducer_v02.html",
+      "note": "sinderesis_9gate_transducer_v02.html"
+    }
   ]
 }

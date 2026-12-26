@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<meta name="theme-color" content="#05070a"/>
+<title>FOLD//BLOOM</title>
+<style>
+:root{
+  --bg:#05070a;--fg:#f4f7fb;--muted:#8c97a7;--line:rgba(255,255,255,.12);
+  --glass:rgba(7,10,15,.66);--hot:#ff8a39;--cool:#63b7ff;--green:#6fe4ae;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Inter,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;touch-action:none}
+button{font:inherit;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden;background:#05070a}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+.top{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start}
+.brand{font-weight:1000;font-size:12px;letter-spacing:.16em;text-shadow:0 1px 12px #000}
+.brand em{font-style:normal;color:var(--hot)}
+.sub{font-size:8px;color:var(--muted);letter-spacing:.12em;margin-top:4px}
+.grow{flex:1}
+.stats{display:flex;gap:7px;pointer-events:auto}
+.pill{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);border-radius:999px;padding:6px 8px;font-size:9px;color:var(--muted)}
+.pill b{color:var(--fg)}
+.iconbtn{pointer-events:auto;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);border-radius:999px;width:30px;height:30px;padding:0;cursor:pointer}
+#hint{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.72);background:rgba(5,7,10,.45);padding:7px 11px;border-radius:999px;backdrop-filter:blur(8px);transition:.5s opacity;text-align:center;white-space:nowrap}
+#centerRead{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#centerRead .n{font-size:clamp(34px,10vw,72px);font-weight:1000;letter-spacing:-.07em;line-height:.8;text-shadow:0 0 30px rgba(255,255,255,.15)}
+#centerRead .k{font-size:8px;color:var(--muted);letter-spacing:.18em;margin-top:9px}
+#toast{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);font-weight:1000;font-size:clamp(28px,9vw,68px);letter-spacing:-.06em;opacity:0;text-align:center;pointer-events:none;text-shadow:0 4px 30px #000}
+#toast.go{animation:toast .9s ease}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}24%{opacity:1}64%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+
+#start,#breed,#pause{
+ position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:22px;
+ background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.025),rgba(4,6,9,.84) 60%,rgba(4,6,9,.97));
+ backdrop-filter:blur(5px);z-index:20;overflow:auto
+}
+#start.on,#breed.on,#pause.on{display:flex}
+.card{width:min(700px,100%);border:1px solid var(--line);border-radius:24px;background:rgba(7,10,15,.72);backdrop-filter:blur(18px);padding:20px;box-shadow:0 28px 90px rgba(0,0,0,.45)}
+.eyebrow{font-size:9px;letter-spacing:.17em;color:var(--muted)}
+h1{font-size:clamp(45px,12vw,92px);line-height:.84;letter-spacing:-.08em;margin:7px 0 14px}
+h1 span{color:var(--hot)}
+.lede{max-width:580px;color:#a9b2c0;font-size:12px;line-height:1.55}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.rule{border:1px solid var(--line);border-radius:14px;padding:10px;min-height:88px;background:rgba(255,255,255,.018)}
+.rule b{font-size:10px}.rule p{font-size:9px;line-height:1.4;color:var(--muted);margin:6px 0 0}
+.cta{border:0;border-radius:14px;padding:12px 16px;background:var(--fg);color:#05070a;font-weight:1000;cursor:pointer}
+.ghost{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:transparent;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.breedCard{width:min(920px,100%);padding:18px}
+.breedHead{display:flex;justify-content:space-between;gap:14px;align-items:end;margin-bottom:12px}
+.breedHead h2{font-size:clamp(27px,7vw,54px);letter-spacing:-.06em;margin:4px 0 0}
+.breedHead p{max-width:390px;color:var(--muted);font-size:10px;line-height:1.5;margin:0}
+.offspring{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.child{border:1px solid var(--line);border-radius:17px;background:#0a0e14;padding:8px;cursor:pointer;text-align:left;overflow:hidden;position:relative}
+.child:hover{border-color:rgba(255,255,255,.35)}
+.child canvas{position:relative;inset:auto;width:100%;aspect-ratio:1.2/1;border-radius:11px;background:#05070a}
+.child .tag{font-size:8px;color:var(--muted);letter-spacing:.14em;margin:9px 2px 4px}
+.child b{font-size:12px;margin:0 2px}.child p{font-size:9px;color:var(--muted);line-height:1.4;margin:5px 2px 3px}
+.lineage{margin-top:10px;font-size:8px;color:#647080;letter-spacing:.1em}
+
+#pause .card{max-width:420px;text-align:center}
+#pause h2{font-size:34px;letter-spacing:-.05em;margin:8px 0}
+.toggleRow{display:flex;justify-content:center;gap:7px;margin:14px 0}
+.small{font-size:9px;color:var(--muted);line-height:1.5}
+@media(max-width:640px){
+ .rules{grid-template-columns:1fr}.rule{min-height:auto}
+ .offspring{grid-template-columns:1fr}.child{display:grid;grid-template-columns:42% 1fr;gap:9px;align-items:center}
+ .child canvas{grid-row:1/4}.child .tag{margin-top:0}
+ .breedHead{align-items:start;flex-direction:column}
+ .pill.hideMob{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="field"></canvas>
+<div id="hud">
+ <div class="top">
+  <div><div class="brand">FOLD<em>//</em>BLOOM</div><div class="sub">BREED THE LAW YOU PLAY INSIDE</div></div>
+  <div class="grow"></div>
+  <div class="stats">
+   <div class="pill"><span>FLOW </span><b id="score">0</b></div>
+   <div class="pill hideMob"><span>LINEAGE </span><b id="gen">0</b></div>
+   <button class="iconbtn" id="sound" aria-label="sound">♪</button>
+   <button class="iconbtn" id="pauseBtn" aria-label="pause">Ⅱ</button>
+  </div>
+ </div>
+ <div id="centerRead"><div class="n" id="combo">1×</div><div class="k">RESONANCE</div></div>
+ <div id="hint">DRAG TO TURN THE FLOW · JOIN LIKE WITH LIKE</div>
+ <div id="toast"></div>
+</div>
+
+<div id="start" class="on">
+ <div class="card">
+  <div class="eyebrow">ONE THUMB · HEADPHONES OPTIONAL · NO ADS · NO TIMER</div>
+  <h1>TURN.<br><span>JOIN.</span><br>BREED.</h1>
+  <div class="lede">Seeds fall toward the ring. Drag anywhere to rotate the organism. Land a seed on its own kind to merge it upward. Every few blooms, choose one of three offspring; its tiny law becomes the physics, color and sound of the next generation.</div>
+  <div class="rules">
+   <div class="rule"><b>TURN</b><p>Drag left/right. The whole ring moves with your thumb.</p></div>
+   <div class="rule"><b>JOIN</b><p>Match the incoming glyph to the same glyph. Equal tiers fuse and intensify.</p></div>
+   <div class="rule"><b>BREED</b><p>Successful play gives you offspring. Pick what feels beautiful, strange, calm or alive.</p></div>
+  </div>
+  <div class="row"><button class="cta" id="begin">TOUCH THE FIELD →</button><button class="ghost" id="zenStart">ZEN / SLOW</button></div>
+ </div>
+</div>
+
+<div id="breed">
+ <div class="card breedCard">
+  <div class="breedHead"><div><div class="eyebrow">SELECTIVE PRESSURE = YOUR TASTE</div><h2>CHOOSE AN OFFSPRING.</h2></div><p>Each child changes exactly one high-leverage law. Nothing is “best.” You are breeding the game toward the sensation you want.</p></div>
+  <div class="offspring" id="offspring"></div>
+  <div class="lineage" id="lineage"></div>
+ </div>
+</div>
+
+<div id="pause">
+ <div class="card">
+  <div class="eyebrow">FIELD SUSPENDED</div><h2>PAUSED</h2>
+  <div class="small">Your lineage is stored on this device. There is deliberately no daily streak, loot box, ad break or punishment for leaving.</div>
+  <div class="toggleRow"><button class="ghost" id="zenToggle">ZEN: OFF</button><button class="ghost" id="reset">NEW LINEAGE</button></div>
+  <button class="cta" id="resume">RETURN →</button>
+ </div>
+</div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const TAU=Math.PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const canvas=document.getElementById("field"), ctx=canvas.getContext("2d",{alpha:false});
+const $=s=>document.querySelector(s);
+let W=0,H=0,D=1,CX=0,CY=0,R=0,last=performance.now(),playing=false,paused=false,zen=false,soundOn=true;
+let rotation=0,rotVel=0,drag=false,lastX=0,lastT=0;
+const N=12, TYPES=3;
+let cells=Array(N).fill(null), incoming=null, particles=[], ripples=[], stars=[], score=0,combo=1,blooms=0,generation=0,season=0;
+let nextAt=0,interval=2050;
+let audio=null,master=null;
+const names=["RING","WAVE","SCAR"];
+const glyphs=["○","≈","⋮"];
+const typeHue=[24,202,147];
+
+const defaultGene={
+ law:"FOLD",sym:6,warp:.32,trail:.12,phase:.55,grain:.08,pulse:.65,
+ hue:18,contrast:.72,speed:1,audio:0,seed:2718
+};
+let gene=loadGene()||{...defaultGene};
+let lineage=loadLineage()||[];
+
+function mulberry32(a){return()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+let rng=mulberry32(gene.seed);
+function rnd(a=1){return rng()*a}
+
+function save(){
+ try{localStorage.setItem("foldbloom-gene",JSON.stringify(gene));localStorage.setItem("foldbloom-lineage",JSON.stringify(lineage.slice(-32)))}catch(e){}
+}
+function loadGene(){try{return JSON.parse(localStorage.getItem("foldbloom-gene"))}catch(e){return null}}
+function loadLineage(){try{return JSON.parse(localStorage.getItem("foldbloom-lineage"))}catch(e){return null}}
+
+function resize(){
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ canvas.width=W*D;canvas.height=H*D;canvas.style.width=W+"px";canvas.style.height=H+"px";
+ ctx.setTransform(D,0,0,D,0,0);CX=W/2;CY=H/2+Math.min(30,H*.025);R=Math.min(W,H)*.31;
+}
+addEventListener("resize",resize);resize();
+
+function initAudio(){
+ if(audio)return;
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+ master=audio.createGain();master.gain.value=.11;master.connect(audio.destination);
+}
+function tone(freq,dur=.16,type="sine",vol=.12,delay=0){
+ if(!soundOn)return;initAudio();if(audio.state==="suspended")audio.resume();
+ let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(freq,t);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);
+}
+function chord(tier,type){
+ const scale=[[0,3,7,10],[0,4,7,11],[0,2,7,9]][gene.audio%3],base=[110,123.47,146.83][type];
+ let root=base*Math.pow(2,Math.min(tier,4)/12);
+ scale.slice(0,Math.min(2+tier,4)).forEach((s,i)=>tone(root*Math.pow(2,s/12),.18+.05*tier,i? "sine":"triangle",.08/(1+i*.25),i*.018));
+}
+
+function spawn(){
+ let type=Math.floor(rnd(TYPES)), tier=1;
+ // bias towards useful matches once board has population
+ if(rnd()<.58){
+   const live=cells.filter(Boolean);
+   if(live.length){const p=live[Math.floor(rnd(live.length))];type=p.type;tier=Math.min(p.tier,2)}
+ }
+ incoming={type,tier,p:0,spin:(rnd()-.5)*.28,glow:0};
+ nextAt=performance.now()+(zen?3000:Math.max(900,interval/gene.speed));
+}
+function slotAngle(i){return -Math.PI/2 + rotation + i*TAU/N}
+function hitIndex(){
+ // incoming approaches fixed top angle; find nearest rotated slot
+ let best=0,bd=99;
+ for(let i=0;i<N;i++){
+  let a=slotAngle(i),d=Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)));
+  if(d<bd){bd=d;best=i}
+ }
+ return best;
+}
+function land(){
+ if(!incoming)return;
+ const i=hitIndex(),cur=cells[i],seed=incoming;
+ if(!cur){
+   cells[i]={type:seed.type,tier:seed.tier,age:0};
+   tone([196,246.94,293.66][seed.type],.09,"sine",.045);
+ }else if(cur.type===seed.type && cur.tier===seed.tier){
+   cur.tier=Math.min(5,cur.tier+1);cur.age=0;
+   const gain=50*cur.tier*combo;score+=gain;combo=Math.min(9,combo+1);blooms++;
+   burst(slotAngle(i),cur.type,cur.tier);chord(cur.tier,cur.type);showToast(cur.tier>=4?"BLOOM":"+"+gain,true);
+   // high-tier blossom opens neighboring space and seeds memory
+   if(cur.tier>=4){
+     const left=(i+N-1)%N,right=(i+1)%N;
+     if(cells[left]&&cells[left].tier<cur.tier)cells[left]=null;
+     if(cells[right]&&cells[right].tier<cur.tier)cells[right]=null;
+     if(cur.tier>=5){cells[i]=null;score+=800*combo;showToast("RETURN",true)}
+   }
+   if(blooms>0 && blooms%7===0)setTimeout(openBreed,360);
+ }else{
+   // Cross-breed: higher tier survives, type shifts if equal-ish. Gentle penalty.
+   combo=1;
+   if(cur.tier>seed.tier){cur.tier=Math.max(1,cur.tier-1);showToast("DRIFT",false)}
+   else {cur.type=(cur.type+seed.type+1)%TYPES;cur.tier=1;showToast("CROSS",false)}
+   tone(82,.16,"triangle",.06);
+ }
+ incoming=null;
+ if(cells.every(Boolean))winter();
+ updateHUD();
+}
+function winter(){
+ season++;
+ // collapse weakest half instead of game over
+ let ranked=cells.map((c,i)=>({i,t:c.tier})).sort((a,b)=>a.t-b.t);
+ ranked.slice(0,6).forEach(x=>cells[x.i]=null);
+ combo=1;interval=Math.max(950,interval*.96);
+ ripples.push({r:R*.4,a:1,w:7});
+ showToast("WINTER → SPRING",true);
+ tone(73.42,.55,"sine",.05);tone(110,.6,"triangle",.035,.08);
+}
+function burst(a,type,tier){
+ const x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R;
+ for(let k=0;k<18+tier*5;k++){
+  let aa=a+(rnd()-.5)*1.6,s=25+rnd(95)+tier*8;
+  particles.push({x,y,vx:Math.cos(aa)*s,vy:Math.sin(aa)*s,life:1,h:typeHue[type]+(rnd()-.5)*18,size:1+rnd(2.8)});
+ }
+ ripples.push({r:R*.75,a:.75,w:2+tier});
+}
+
+function mutate(parent,idx){
+ const g={...parent};let labels=[];
+ const ops=[
+  ()=>{g.law=["FOLD","ORBIT","INTERFERENCE","MEMORY","XOR"][idx%5];labels.push(g.law)},
+  ()=>{g.sym=clamp(g.sym+[-1,1,2][idx],3,12);labels.push(g.sym+"-FOLD")},
+  ()=>{g.warp=clamp(g.warp+[-.09,.07,.15][idx],.08,.85);labels.push("WARP "+g.warp.toFixed(2))},
+  ()=>{g.trail=clamp(g.trail+[.05,-.035,.1][idx],.02,.36);labels.push("MEMORY "+g.trail.toFixed(2))},
+  ()=>{g.hue=(g.hue+[27,83,151][idx])%360;labels.push("HUE "+Math.round(g.hue))},
+  ()=>{g.audio=(g.audio+idx+1)%3;labels.push(["MINOR","LYDIAN","SUSPEND"][g.audio])},
+  ()=>{g.phase=clamp(g.phase+[.08,-.07,.14][idx],.1,.95);labels.push("PHASE "+g.phase.toFixed(2))}
+ ];
+ // each child changes exactly two coupled but interpretable levers
+ const a=(generation*2+idx)%ops.length,b=(a+2+idx)%ops.length;ops[a]();ops[b]();
+ g.seed=(parent.seed*1664525+1013904223+idx*9973)>>>0;
+ return {gene:g,label:labels.join(" × ")};
+}
+function openBreed(){
+ if(!playing||paused)return;
+ paused=true;generation++;
+ const choices=[0,1,2].map(i=>mutate(gene,i));
+ const box=$("#offspring");box.innerHTML="";
+ choices.forEach((c,i)=>{
+  const el=document.createElement("button");el.className="child";
+  const cv=document.createElement("canvas");cv.width=360;cv.height=250;
+  const tag=document.createElement("div");tag.className="tag";tag.textContent="OFFSPRING "+["A","B","C"][i];
+  const b=document.createElement("b");b.textContent=c.label;
+  const p=document.createElement("p");p.textContent=describeGene(c.gene);
+  el.append(cv,tag,b,p);box.appendChild(el);
+  drawPreview(cv,c.gene,performance.now()/1000);
+  el.onclick=()=>chooseChild(c);
+ });
+ $("#lineage").textContent=(lineage.slice(-5).map(x=>x.name).join("  →  ")||"SEED")+"  →  ?";
+ $("#breed").classList.add("on");
+ tone(220,.2,"sine",.04);tone(329.63,.35,"sine",.04,.08);
+}
+function chooseChild(c){
+ gene=c.gene;rng=mulberry32(gene.seed);lineage.push({gen:generation,name:c.label,law:gene.law,seed:gene.seed});
+ save();$("#breed").classList.remove("on");paused=false;
+ // keep state, but fold toward new organism
+ rotation+=Math.PI/N;ripples.push({r:R*.2,a:1,w:9});showToast("GEN "+generation,true);
+ updateHUD();last=performance.now();requestAnimationFrame(loop);
+}
+function describeGene(g){
+ const desc={
+  FOLD:"mirrored coordinates; symmetry from compression",
+  ORBIT:"ratio-locked arcs; closure that nearly slips",
+  INTERFERENCE:"two fields make a third pattern",
+  MEMORY:"the previous frame remains physically present",
+  XOR:"discrete textile logic; tiny changes jump scales"
+ };
+ return desc[g.law]+" · symmetry "+g.sym+" · memory "+g.trail.toFixed(2);
+}
+
+function drawPreview(cv,g,t){
+ const x=cv.getContext("2d"),w=cv.width,h=cv.height;
+ x.fillStyle="#05070a";x.fillRect(0,0,w,h);drawLaw(x,w/2,h/2,Math.min(w,h)*.38,g,t,1);
+}
+function drawLaw(x,cx,cy,r,g,t,alpha){
+ x.save();x.translate(cx,cy);
+ const sym=g.sym,pts=180;
+ x.globalCompositeOperation=g.law==="MEMORY"?"lighter":"source-over";
+ for(let layer=0;layer<3;layer++){
+  x.beginPath();
+  for(let k=0;k<=pts;k++){
+   let a=k/pts*TAU,rr=r*.35;
+   if(g.law==="FOLD"){
+    let q=Math.abs(((a*sym/TAU)%1)-.5)*2;
+    rr=r*(.24+.62*Math.abs(Math.sin(a*sym*.5+t*g.phase+layer*.7)))*(1-.3*q);
+   } else if(g.law==="ORBIT"){
+    rr=r*(.48+.22*Math.sin(a*(sym-1)+t*.9)+.1*Math.sin(a*(sym+2)-t*1.2));
+   } else if(g.law==="INTERFERENCE"){
+    rr=r*(.48+.2*Math.sin(a*sym+t)+.14*Math.sin(a*(sym+1)+t*1.37+layer));
+   } else if(g.law==="MEMORY"){
+    rr=r*(.25+.5*(.5+.5*Math.sin(a*sym+t*.75+layer*1.4)));
+   } else {
+    let bit=((Math.floor(a/TAU*64)<<layer)^Math.floor(t*8))&7;
+    rr=r*(.3+.08*bit);
+   }
+   let px=Math.cos(a+g.warp*Math.sin(a*2+t*.2))*rr,py=Math.sin(a)*rr;
+   if(k===0)x.moveTo(px,py);else x.lineTo(px,py);
+  }
+  x.closePath();
+  x.strokeStyle=`hsla(${(g.hue+layer*47)%360},85%,${64-layer*8}%,${(.27-layer*.05)*alpha})`;
+  x.lineWidth=1.2+layer*.5;x.stroke();
+ }
+ x.restore();
+}
+
+function background(t){
+ // controlled clear = visual memory gene
+ ctx.fillStyle=`rgba(5,7,10,${clamp(.20-gene.trail*.34,.035,.18)})`;ctx.fillRect(0,0,W,H);
+ drawLaw(ctx,CX,CY,R*1.75,gene,t*.45,.6);
+ // quiet star/sediment points
+ if(stars.length<90)for(let i=stars.length;i<90;i++)stars.push({a:Math.random()*TAU,r:Math.random(),s:.3+Math.random()*1.4,p:Math.random()*TAU});
+ stars.forEach(s=>{
+  let a=s.a+t*.006*(1+s.s),rr=(.3+s.r*1.9)*R;
+  ctx.fillStyle=`hsla(${(gene.hue+120*s.r)%360},70%,75%,${.08+.07*Math.sin(t*.5+s.p)})`;
+  ctx.fillRect(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr,s.s,s.s);
+ });
+}
+
+function drawRing(t){
+ // guide arcs
+ ctx.save();ctx.translate(CX,CY);
+ for(let ring=0;ring<3;ring++){
+  ctx.strokeStyle=`rgba(255,255,255,${.04-ring*.008})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,R*(.72+ring*.18),0,TAU);ctx.stroke();
+ }
+ for(let i=0;i<N;i++){
+  let a=slotAngle(i),x=Math.cos(a)*R,y=Math.sin(a)*R;
+  ctx.strokeStyle="rgba(255,255,255,.07)";ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.83,Math.sin(a)*R*.83);ctx.lineTo(Math.cos(a)*R*1.14,Math.sin(a)*R*1.14);ctx.stroke();
+  let c=cells[i];
+  if(c){
+   c.age=(c.age||0)+.01;
+   const hue=(typeHue[c.type]+gene.hue*.18)%360,rad=12+c.tier*4+Math.sin(t*2+c.age)*1.5;
+   ctx.shadowBlur=12+c.tier*5;ctx.shadowColor=`hsla(${hue},90%,65%,.7)`;
+   ctx.fillStyle=`hsla(${hue},84%,${55+c.tier*4}%,${.62+Math.min(.22,c.tier*.04)})`;
+   ctx.beginPath();ctx.arc(x,y,rad,0,TAU);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle="rgba(5,7,10,.82)";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`${10+c.tier*2}px ui-monospace`;
+   ctx.fillText(glyphs[c.type],x,y+1);
+   if(c.tier>1){ctx.fillStyle="rgba(255,255,255,.7)";ctx.font="8px ui-monospace";ctx.fillText(c.tier,x+rad*.8,y-rad*.7)}
+  } else {
+   ctx.fillStyle="rgba(255,255,255,.045)";ctx.beginPath();ctx.arc(x,y,7,0,TAU);ctx.fill()
+  }
+ }
+ ctx.restore();
+}
+function drawIncoming(t){
+ if(!incoming)return;
+ incoming.p=clamp(incoming.p+((zen?.00015:.00022)*gene.speed)*(performance.now()-last),0,1);
+ incoming.glow+=.04;
+ let ease=incoming.p*incoming.p*(3-2*incoming.p);
+ let a=-Math.PI/2+Math.sin(t*.7)*incoming.spin,rr=lerp(R*2.05,R,ease);
+ let x=CX+Math.cos(a)*rr,y=CY+Math.sin(a)*rr,h=(typeHue[incoming.type]+gene.hue*.18)%360;
+ ctx.strokeStyle=`hsla(${h},90%,70%,.18)`;ctx.beginPath();ctx.moveTo(CX+Math.cos(a)*R*2.1,CY+Math.sin(a)*R*2.1);ctx.lineTo(x,y);ctx.stroke();
+ ctx.shadowBlur=18;ctx.shadowColor=`hsla(${h},90%,65%,.9)`;ctx.fillStyle=`hsla(${h},90%,66%,.9)`;
+ ctx.beginPath();ctx.arc(x,y,10+2*Math.sin(incoming.glow),0,TAU);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle="#071016";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="12px ui-monospace";ctx.fillText(glyphs[incoming.type],x,y+1);
+ if(incoming.p>=1)land();
+}
+function drawFX(dt){
+ particles=particles.filter(p=>p.life>0);
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.life-=dt*.75;
+  ctx.fillStyle=`hsla(${p.h},90%,65%,${p.life*.6})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill()
+ });
+ ripples=ripples.filter(r=>r.a>0);
+ ripples.forEach(r=>{r.r+=dt*160;r.a-=dt*.55;ctx.strokeStyle=`rgba(255,255,255,${r.a*.25})`;ctx.lineWidth=r.w*r.a;ctx.beginPath();ctx.arc(CX,CY,r.r,0,TAU);ctx.stroke()});
+}
+function loop(now){
+ if(!playing||paused)return;
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ rotation+=rotVel*dt;rotVel*=Math.pow(.06,dt);
+ background(now/1000);drawRing(now/1000);drawIncoming(now/1000);drawFX(dt);
+ if(!incoming&&now>=nextAt)spawn();
+ requestAnimationFrame(loop);
+}
+
+function updateHUD(){
+ $("#score").textContent=Math.floor(score).toLocaleString();$("#gen").textContent=generation;$("#combo").textContent=combo+"×";
+}
+function showToast(text,good=true){
+ const e=$("#toast");e.textContent=text;e.style.color=good?"#dfffee":"#ffd4bc";e.classList.remove("go");void e.offsetWidth;e.classList.add("go");
+}
+function beginGame(z=false){
+ zen=z;$("#zenToggle").textContent="ZEN: "+(zen?"ON":"OFF");$("#start").classList.remove("on");
+ playing=true;paused=false;last=performance.now();nextAt=last+350;updateHUD();initAudio();requestAnimationFrame(loop);
+ setTimeout(()=>$("#hint").style.opacity=.22,6500);
+}
+$("#begin").onclick=()=>beginGame(false);$("#zenStart").onclick=()=>beginGame(true);
+$("#sound").onclick=()=>{soundOn=!soundOn;$("#sound").textContent=soundOn?"♪":"×";if(soundOn)initAudio()};
+$("#pauseBtn").onclick=()=>{if(!playing)return;paused=true;$("#pause").classList.add("on")};
+$("#resume").onclick=()=>{$("#pause").classList.remove("on");paused=false;last=performance.now();requestAnimationFrame(loop)};
+$("#zenToggle").onclick=()=>{zen=!zen;$("#zenToggle").textContent="ZEN: "+(zen?"ON":"OFF")};
+$("#reset").onclick=()=>{
+ if(confirm("Start a new lineage?")){
+  gene={...defaultGene,seed:(Math.random()*2**32)>>>0};lineage=[];generation=0;score=0;combo=1;blooms=0;cells=Array(N).fill(null);incoming=null;rng=mulberry32(gene.seed);save();updateHUD();
+ }
+};
+
+function moveRot(dx,dt){
+ const sens=TAU/(Math.max(W,320)*1.35);rotation+=dx*sens;rotVel=clamp(dx*sens/Math.max(dt,.008),-5,5);
+}
+canvas.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastT=performance.now();canvas.setPointerCapture?.(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!drag||paused||!playing)return;let n=performance.now(),dx=e.clientX-lastX;moveRot(dx,(n-lastT)/1000);lastX=e.clientX;lastT=n});
+canvas.addEventListener("pointerup",e=>{drag=false});
+canvas.addEventListener("pointercancel",()=>drag=false);
+addEventListener("keydown",e=>{
+ if(!playing||paused)return;
+ if(e.code==="ArrowLeft")rotVel-=1.7;
+ if(e.code==="ArrowRight")rotVel+=1.7;
+ if(e.code==="Space")rotation=Math.round(rotation/(TAU/N))*(TAU/N);
+});
+
+// paint start screen subtly
+function idle(now){
+ if(playing)return;
+ ctx.fillStyle="rgba(5,7,10,.22)";ctx.fillRect(0,0,W,H);drawLaw(ctx,CX,CY,R*1.5,gene,now/1400,.7);requestAnimationFrame(idle)
+}
+requestAnimationFrame(idle);
+})();
+</script>
+</body>
+</html>

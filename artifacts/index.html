@@ -11,16 +11,16 @@
 </head>
 <body>
 <main>
-<header><div><div class="ey">FIELD INDEX / RETAINED OUTPUTS</div><h1>ARTIFACTS</h1><div class="lede"><b>Index, not mythology.</b> Public routes are linkable. Library-only material remains Library-only. A retained name does not imply a current role, canonical status, or proven utility.</div></div><a class="back" href="/">← FIELD</a></header>
+<header><div><div class="ey">FIELD INDEX / RETAINED OUTPUTS</div><h1>ARTIFACTS</h1><div class="lede">Search by name or filename. Earlier versions keep their original names.</div></div><a class="back" href="/">← FIELD</a></header>
 <div class="status"><div><span>CATALOG</span><b id="catalogState">LOADING</b></div><div><span>ENTRIES</span><b id="entryCount">—</b></div><div><span>RULE</span><b>NO EVIDENCE → NO CLAIM</b></div></div>
-<div class="warn"><b>Correction:</b> the former “INTERFACE GENOME 0.1” synthetic breeding demo has been replaced in-place by PROJECTION BENCH 0.2: one real FIELD record, deterministic projections, actual browser-observed retrieval samples. No synthetic fixture fallback.</div>
+<nav style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0"><a class="back" href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer">PRIVATE ARTIFACTS ↗</a><a class="back" href="https://forge-pages.metaname.chatgpt.site/#tracks" rel="noreferrer">MUSIC · SIGN IN ↗</a><input id="findArt" type="search" aria-label="Find an artifact" placeholder="Find an artifact…" style="background:var(--panel);color:inherit;border:1px solid var(--line);padding:10px;flex:1;min-width:170px"></nav>
 <div id="groups"></div>
 </main>
 <script>
 (()=>{'use strict';const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ORDER=['ROUTE','LIBRARY_INDEX','RETAINED_NAME','QUARANTINE'];const TITLE={ROUTE:'PUBLIC / EXACT ROUTE',LIBRARY_INDEX:'LIBRARY / INDEXED SOURCE',RETAINED_NAME:'RETAINED NAME / LOCATION NOT ASSERTED',QUARANTINE:'QUARANTINE'};
 async function load(){try{const r=await fetch('./catalog.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=await r.json();$('#catalogState').textContent=c.schema||'OK';$('#entryCount').textContent=String(c.entries?.length||0);const root=$('#groups');root.innerHTML='';ORDER.forEach(basis=>{const rows=(c.entries||[]).filter(x=>x.basis===basis);if(!rows.length)return;const s=document.createElement('section');s.className='group';s.innerHTML=`<h2>${esc(TITLE[basis]||basis)}</h2><div class="grid"></div>`;const g=s.querySelector('.grid');rows.forEach(x=>{const a=document.createElement('article');a.innerHTML=`<div class="meta">${esc(x.state)} <span class="basis">${esc(x.basis)}</span></div><h3>${esc(x.label)}</h3><p>${esc(x.note||'')}</p>${x.location?`<a class="open" href="${esc(x.location)}">OPEN EXACT ROUTE →</a>`:'<div class="open">NO PUBLIC LOCATION ASSERTED</div>'}`;g.appendChild(a)});root.appendChild(s)});}catch(e){$('#catalogState').textContent='FAILED';$('#groups').innerHTML=`<div class="error">catalog load failed · ${esc(e?.message||e)} · no synthetic fallback</div>`}}
-load();})();
+const find=$('#findArt');function filter(){let count=0;document.querySelectorAll('.group').forEach(g=>{let shown=0;g.querySelectorAll('article').forEach(a=>{let match=a.textContent.toLowerCase().includes(find.value.trim().toLowerCase());a.style.display=match?'':'none';if(match)shown++});g.hidden=!shown;count+=shown});$('#entryCount').textContent=count}find.oninput=filter;load().then(filter);})();
 </script>
 </body>
 </html>

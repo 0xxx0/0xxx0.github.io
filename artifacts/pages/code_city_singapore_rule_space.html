@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CODE//CITY — Singapore Executable Rule-Space</title>
+<style>
+:root{
+  --bg:#0a0b0d;--panel:#111318;--line:#2b3038;--fg:#f3f4f6;--muted:#8e96a3;
+  --accent:#ff7a18;--blue:#4aa3ff;--good:#79e19b;--warn:#ffd166;--bad:#ff6b6b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button,input,select{font:inherit}
+header{display:flex;align-items:center;gap:18px;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0a0b0df2;backdrop-filter:blur(10px);z-index:5}
+.brand{font-weight:900;letter-spacing:.08em}.brand b{color:var(--accent)}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:3px 7px;border-radius:999px}
+main{display:grid;grid-template-columns:320px 1fr 360px;min-height:calc(100vh - 62px)}
+.col{padding:16px;border-right:1px solid var(--line);min-width:0}.col:last-child{border-right:0}
+h2{font-size:12px;letter-spacing:.16em;color:var(--muted);margin:2px 0 12px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;margin:0 0 10px}
+.case{cursor:pointer}.case:hover,.case.active{border-color:#66707f}.case.active{box-shadow:inset 3px 0 var(--accent)}
+.k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+.v{margin-top:4px}
+.fact{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dotted #2b3038}.fact:last-child{border-bottom:0}
+select{background:#0b0d11;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+button{background:#171a20;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+button:hover{border-color:#606979}.primary{background:var(--fg);color:#0b0c0e;border-color:var(--fg);font-weight:800}
+.route{position:relative;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#0e1014}
+.route.pass{border-left:4px solid var(--good)}.route.cond{border-left:4px solid var(--warn)}.route.fail{border-left:4px solid var(--bad)}
+.status{float:right;font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px}
+.pass .status{color:var(--good);background:#79e19b15}.cond .status{color:var(--warn);background:#ffd16615}.fail .status{color:var(--bad);background:#ff6b6b15}
+.ruleline{margin-top:9px;padding:8px;background:#090a0d;border-radius:8px;color:#cbd0d8}
+.meter{height:5px;background:#23272f;border-radius:999px;overflow:hidden;margin:8px 0}.meter>i{display:block;height:100%;background:var(--blue)}
+.src{display:block;color:#aeb7c4;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:9px;margin:7px 0}.src:hover{border-color:var(--blue)}
+.badge{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 6px;margin-right:5px;color:var(--muted)}
+.badge.guide{color:var(--blue)}.badge.infer{color:var(--warn)}.badge.law{color:var(--good)}
+#graph{min-height:220px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:radial-gradient(circle at center,#151922 0,#0c0e12 55%)}
+.ring{position:relative;width:205px;height:205px;border:1px solid #333943;border-radius:50%}
+.ring:before,.ring:after{content:"";position:absolute;inset:30px;border:1px solid #2a2f38;border-radius:50%}.ring:after{inset:62px}
+.node{position:absolute;transform:translate(-50%,-50%);border:1px solid #4a525e;background:#101319;border-radius:999px;padding:5px 7px;font-size:10px;white-space:nowrap}
+.center{left:50%;top:50%;color:var(--accent);border-color:var(--accent)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.small{font-size:11px;color:var(--muted)}
+pre{white-space:pre-wrap;color:#cbd0d8;background:#090a0d;padding:10px;border-radius:8px;border:1px solid #1e2229}
+footer{grid-column:1/-1;border-top:1px solid var(--line);padding:10px 16px;color:var(--muted);font-size:11px}
+@media(max-width:980px){main{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--line)}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">CODE<b>//</b>CITY</div>
+  <div class="tag">SG RULE-SPACE / PROTOTYPE 0</div>
+  <div class="tag">CAN(transform, world, time)</div>
+</header>
+<main>
+<section class="col">
+  <h2>WORLD / CAMPAIGN</h2>
+  <div id="cases"></div>
+  <h2>KNOWN FACTS</h2>
+  <div class="card" id="facts"></div>
+  <button class="primary" id="solve" style="width:100%">COMPILE ROUTES</button>
+  <p class="small">Unknown is a valid state. The engine prefers a missing-fact request over invented certainty.</p>
+</section>
+
+<section class="col">
+  <h2>TRANSFORM / ROUTES</h2>
+  <div id="graph"></div>
+  <div class="legend">
+    <span class="badge">FACT</span><span class="badge guide">AGENCY REQUIREMENT</span>
+    <span class="badge infer">GAME INFERENCE</span><span class="badge law">AUTHORITY LAYER</span>
+  </div>
+  <div id="routes"></div>
+</section>
+
+<section class="col">
+  <h2>PROOF / SOURCE LEDGER</h2>
+  <div class="card">
+    <div class="k">Selected transformation</div><div class="v" id="target"></div>
+    <div class="k" style="margin-top:10px">Compilation time</div><div class="v" id="date"></div>
+  </div>
+  <div id="ledger"></div>
+  <h2>IR / REUSABLE PRIMITIVE</h2>
+  <pre>CAN(transform, world, time)
+→ classify actor/object/place/time
+→ resolve source + version
+→ evaluate scope
+→ evaluate conditions
+→ enumerate exceptions/routes
+→ request missing facts
+→ attach proof + provenance
+→ return reachable states</pre>
+</section>
+
+<footer>
+Decision-support prototype, not legal advice. Agency guidance and source text can change. Always verify consequential decisions against the linked official source and, where appropriate, the competent authority or qualified professional.
+</footer>
+</main>
+
+<script>
+const SOURCES = {
+  hdbWalls:{
+    title:"HDB — Renovation Guidelines for Building Works / Walls",
+    type:"AGENCY REQUIREMENT",
+    url:"https://www.hdb.gov.sg/managing-my-home/renovation-and-maintenance/renovation/renovation-guidelines/building-works",
+    note:"Current HDB page: gypsum partition erection does not require an HDB renovation permit, but conditions include lighting/ventilation for a habitable room, a direct fire escape route, and fastener limits."
+  },
+  uraPermission:{
+    title:"URA — Planning Permission",
+    type:"AGENCY REQUIREMENT",
+    url:"https://www.ura.gov.sg/guidelines/development-control/planning-permission/",
+    note:"Planning permission is generally required for development/building works including change of use; exemptions and plan-lodgment routes exist."
+  },
+  uraLodgment:{
+    title:"URA — Plan Lodgment",
+    type:"AGENCY REQUIREMENT",
+    url:"https://www.ura.gov.sg/guidelines/development-control/planning-permission/plan-lodgment-application/",
+    note:"Qualifying works may be deemed authorised on proper QP declaration; authorisation is generally valid for two years and may be extended up to twice."
+  },
+  sso:{
+    title:"Singapore Statutes Online",
+    type:"AUTHORITY LAYER",
+    url:"https://sso.agc.gov.sg/",
+    note:"Official legislation corpus with current, repealed/spent, uncommenced and as-published views. Prototype uses this as the canonical legislation/version anchor."
+  }
+};
+
+const CASES = [
+{
+ id:"partition",
+ name:"BEND//01 — ERECT PARTITION",
+ target:"ERECT gypsum partition inside HDB flat",
+ facts:{
+   tenure:["HDB flat"],
+   material:["gypsum","unknown"],
+   createsHabitableRoom:["unknown","yes","no"],
+   naturalLightVent:["unknown","adequate","inadequate"],
+   directEscape:["unknown","yes","no"],
+   fastenerWithinLimit:["unknown","yes","no"]
+ },
+ routes:[
+  {name:"HDB gypsum-partition route", source:"hdbWalls",
+   checks:[
+    ["material","gypsum","Confirm partition material."],
+    ["createsHabitableRoom","no|yes","State whether a habitable room is being created."],
+    ["naturalLightVent","SKIP_IF:createsHabitableRoom=no|adequate","If creating a habitable room, verify adequate natural lighting and ventilation."],
+    ["directEscape","yes","Verify bedroom-to-main-exit route does not pass through another room."],
+    ["fastenerWithinLimit","yes","Verify connectors stay within HDB's stated diameter/penetration limits."]
+   ],
+   result:"Potentially reachable without HDB renovation permit, subject to the listed conditions and any other applicable requirements.",
+   permit:"HDB renovation permit: page marks this erection work as NO."
+  }
+ ]
+},
+{
+ id:"remove",
+ name:"BEND//02 — REMOVE WALL",
+ target:"DEMOLISH / ALTER internal partition wall",
+ facts:{
+   tenure:["HDB flat"],
+   wallType:["unknown","lightweight non-structural","RC / uncertain"],
+   hdbApproval:["unknown","obtained","not obtained"],
+   steelBarsFound:["no","yes","unknown"]
+ },
+ routes:[
+  {name:"Internal lightweight-wall demolition",source:"hdbWalls",
+   checks:[
+    ["wallType","lightweight non-structural","Classify the wall before committing to demolition."],
+    ["hdbApproval","obtained","HDB approval is required for the demolition/alteration category shown on the source page."],
+    ["steelBarsFound","no","If steel bars are discovered, the HDB guidance says works must stop and HDB must be informed."]
+   ],
+   result:"Reachable only after the wall is correctly classified and required HDB approval is obtained.",
+   permit:"HDB renovation permit/approval route required for this demolition category."
+  }
+ ]
+},
+{
+ id:"changeuse",
+ name:"CITY//03 — CHANGE USE",
+ target:"CHANGE approved use of premises",
+ facts:{
+   useChanges:["unknown","yes","no"],
+   exempt:["unknown","yes","no"],
+   planLodgmentEligible:["unknown","yes","no"],
+   qpDeclaration:["unknown","complete","not complete"]
+ },
+ routes:[
+   {name:"Exemption route",source:"uraPermission",
+    checks:[
+      ["useChanges","yes","Confirm that the proposal actually changes use."],
+      ["exempt","yes","Check the current URA exemption list for the exact proposal."]
+    ],
+    result:"If the proposal falls within a current exemption, normal planning-permission application may not be required.",
+    permit:"Depends on exact exemption."
+   },
+   {name:"Plan-lodgment route",source:"uraLodgment",
+    checks:[
+      ["useChanges","yes","Confirm proposal scope."],
+      ["planLodgmentEligible","yes","Check whether the specific development/work type qualifies."],
+      ["qpDeclaration","complete","Qualifying lodgment relies on a proper Qualified Person declaration."]
+    ],
+    result:"Potentially authorised through qualifying plan lodgment if all applicable criteria are satisfied.",
+    permit:"Lodgment route; not a blanket exemption."
+   },
+   {name:"Planning-permission route",source:"uraPermission",
+    checks:[
+      ["useChanges","yes","Confirm proposal scope."],
+      ["exempt","no","If not exempt, assess normal planning-permission route."]
+    ],
+    result:"Proceed through the applicable URA planning-permission process.",
+    permit:"Planning permission generally required unless another valid route applies."
+   }
+ ]
+}
+];
+
+let current=CASES[0];
+
+function renderCases(){
+ const el=document.querySelector("#cases"); el.innerHTML="";
+ CASES.forEach(c=>{
+  const d=document.createElement("div");
+  d.className="card case"+(c.id===current.id?" active":"");
+  d.innerHTML=`<div class="k">${c.id}</div><div class="v">${c.name}</div>`;
+  d.onclick=()=>{current=c;renderAll()};
+  el.appendChild(d);
+ });
+}
+function renderFacts(){
+ const el=document.querySelector("#facts");el.innerHTML="";
+ Object.entries(current.facts).forEach(([k,vals])=>{
+  const row=document.createElement("div");row.className="fact";
+  const lab=document.createElement("div");lab.textContent=k;
+  const sel=document.createElement("select");sel.dataset.key=k;
+  vals.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)});
+  row.append(lab,sel);el.appendChild(row);
+ });
+}
+function values(){return Object.fromEntries([...document.querySelectorAll("#facts select")].map(s=>[s.dataset.key,s.value]))}
+function evalCheck(check, vals){
+ let [k,expected,msg]=check;
+ if(expected.startsWith("SKIP_IF:")){
+   const spec=expected.slice(8); const [cond,need]=spec.split("|");
+   const [ck,cv]=cond.split("=");
+   if(vals[ck]===cv) return {state:"pass",msg:"Not applicable on current facts."};
+   if(vals[k]==="unknown") return {state:"cond",msg};
+   return {state:vals[k]===need?"pass":"fail",msg};
+ }
+ if(vals[k]==="unknown") return {state:"cond",msg};
+ const ok=expected.split("|").includes(vals[k]);
+ return {state:ok?"pass":"fail",msg};
+}
+function compile(){
+ const vals=values(), box=document.querySelector("#routes");box.innerHTML="";
+ current.routes.forEach(r=>{
+  const cs=r.checks.map(c=>evalCheck(c,vals));
+  let state=cs.some(x=>x.state==="fail")?"fail":cs.some(x=>x.state==="cond")?"cond":"pass";
+  let pct=Math.round(100*cs.filter(x=>x.state==="pass").length/cs.length);
+  let status=state==="pass"?"ROUTE OPEN":state==="cond"?"FACTS REQUIRED":"ROUTE BLOCKED";
+  const d=document.createElement("div");d.className=`route ${state}`;
+  d.innerHTML=`<span class="status">${status}</span><b>${r.name}</b>
+   <div class="meter"><i style="width:${pct}%"></i></div>
+   <div class="small">${pct}% of current checks resolved as passing</div>
+   ${cs.map((x,i)=>`<div class="ruleline">${x.state==="pass"?"✓":x.state==="cond"?"?":"×"} ${r.checks[i][0]} — ${x.msg}</div>`).join("")}
+   <p>${r.result}</p><div class="small">${r.permit}</div>`;
+  box.appendChild(d);
+ });
+ renderGraph(vals);
+}
+function renderGraph(vals){
+ const g=document.querySelector("#graph");
+ const labels=["WHO","WHAT","WHERE","WHEN","SOURCE","CONDITIONS","EXCEPTION","PROOF"];
+ const pos=[[50,7],[79,18],[94,50],[79,82],[50,93],[21,82],[6,50],[21,18]];
+ g.innerHTML=`<div class="ring"><span class="node center">CAN?</span>${labels.map((x,i)=>`<span class="node" style="left:${pos[i][0]}%;top:${pos[i][1]}%">${x}</span>`).join("")}</div>`;
+}
+function renderLedger(){
+ const ids=[...new Set(current.routes.map(r=>r.source)),"sso"];
+ const el=document.querySelector("#ledger");el.innerHTML="";
+ ids.forEach(id=>{
+   const s=SOURCES[id],a=document.createElement("a");a.className="src";a.href=s.url;a.target="_blank";a.rel="noopener";
+   a.innerHTML=`<span class="badge ${s.type==="AUTHORITY LAYER"?"law":"guide"}">${s.type}</span><br><b>${s.title}</b><div class="small" style="margin-top:5px">${s.note}</div>`;
+   el.appendChild(a);
+ });
+}
+function renderAll(){
+ renderCases();renderFacts();document.querySelector("#target").textContent=current.target;
+ document.querySelector("#date").textContent=new Date().toLocaleString();
+ renderLedger();compile();
+}
+document.querySelector("#solve").onclick=compile;
+renderAll();
+</script>
+</body>
+</html>
