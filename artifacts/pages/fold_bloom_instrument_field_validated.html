@@ -529,9 +529,9 @@ function openBreed(){
  if(audio){osc(220,audio.currentTime,.18,.03);osc(329.6,audio.currentTime+.08,.3,.026)}
  emitSemantic("BREED_OPEN",{options:opts.map(o=>o.kind)});
  if(garden){
-  const token=++breedToken,ix=autoBreedIndex(opts);
-  opts.forEach((o,k)=>setTimeout(()=>{if(garden&&token===breedToken&&$("#breed").classList.contains("on"))previewGenerationSound(o.g)},350+k*480));
-  setTimeout(()=>{if(garden&&token===breedToken&&$("#breed").classList.contains("on"))choose(opts[ix])},2050)
+  const previewGeneration=++breedToken,ix=autoBreedIndex(opts);
+  opts.forEach((o,k)=>setTimeout(()=>{if(garden&&previewGeneration===breedToken&&$("#breed").classList.contains("on"))previewGenerationSound(o.g)},350+k*480));
+  setTimeout(()=>{if(garden&&previewGeneration===breedToken&&$("#breed").classList.contains("on"))choose(opts[ix])},2050)
  }
 }
 function choose(o){
