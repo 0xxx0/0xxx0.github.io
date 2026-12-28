@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eae6d8">
 <title>Art Atlas — instruments for looking and making</title>
-<meta name="description" content="A small library of art instruments: playable paintings, ink brushes, and tools for attention.">
+<meta name="description" content="Find a FIELD instrument, compare its source or refine a plate and save your own version.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--paper:#eeeade;--ink:#243d38;--muted:#65766b;--red:#a84232;--line:#bfc4b5;--card:#f5f1e4;--focus:#315c56}
@@ -91,6 +91,41 @@ footer span{margin-right:auto}
 .mk-test{border-left:3px solid var(--red);padding:12px 16px;background:var(--card);font-size:15px}
 .mk-test a{text-decoration:underline;display:inline-block;padding:9px 0}
 @media(max-width:540px){.mk-pair{grid-template-columns:1fr}.mk-pair img{aspect-ratio:auto}}
+main{max-width:1100px;padding-inline:4%}
+#studio{margin:18px 0 34px;scroll-margin:12px}
+#studio [hidden]{display:none!important}
+#studio :is(button,select,input,textarea){font:14px/1.25 system-ui;min-height:44px;border-radius:0;border:1px solid var(--line);background:transparent;padding:8px;min-width:0}
+#studio :is(button,select,summary){cursor:pointer}
+#studio button:hover,#studio button[aria-current=true],#studio #aopen{background:var(--ink);color:var(--paper)}
+#studio button:disabled{opacity:.5;cursor:default}
+.atlas-find,.atlas-bar,#apicks{display:flex;align-items:center;gap:6px}
+#aq{flex:1;background:var(--card)!important}
+#apicks{overflow:auto;margin:5px 0 12px}
+#apicks button{white-space:nowrap;font:12px monospace;border:0;min-height:38px}
+.atlas-grid{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);gap:22px;border-block:1px solid var(--ink);padding:12px 0}
+.atlas-menu,#held{min-width:0}
+#alist{max-height:64vh;overflow:auto;scrollbar-width:thin}
+#alist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font:16px/1.2 Georgia;padding:11px 8px}
+#alist button small{font:10px monospace;display:block;opacity:.8;margin-bottom:4px}
+#alist img{float:left;width:52px;height:42px;object-fit:cover;margin-right:10px}
+.atlas-bar{justify-content:space-between}
+.atlas-bar h2{margin:0;overflow-wrap:anywhere;line-height:1.12}
+#studio #aprev,#studio #anext{min-width:44px;font:20px Georgia}
+#held>.atlas-bar:first-child{text-align:center}
+#astage{margin:12px 0;display:grid;place-items:center;background:var(--card)}
+#astage canvas{display:block;max-width:100%;max-height:50vh}
+#astage iframe{width:100%;height:60vh;border:0;background:white}
+#anote,#studio small{font-size:14px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+#alist button[aria-current=true] small,#alist button:hover small{color:inherit}
+#studio #aops>*{flex:1;font:14px system-ui;text-align:center;padding:12px 6px;min-height:45px;border:1px solid var(--line)}
+#studio details{margin:8px 0;border-top:1px solid var(--line);padding:9px 0;font:14px/1.55 system-ui;overflow-wrap:anywhere}
+#studio summary{padding:7px 0}
+#studio code,#studio textarea{display:block;width:100%;font:12px/1.45 monospace;margin:8px 0}
+#aknobs label{display:grid;grid-template-columns:90px 1fr 46px;align-items:center;font:14px system-ui}
+#aknobs input{width:100%;accent-color:var(--red)}
+#studio output{text-align:right}
+#aload{margin-top:10px;letter-spacing:.5px}
+@media(max-width:670px){.atlas-grid{display:block}.atlas-menu{margin-bottom:14px}#alist{display:flex;max-height:none;scroll-snap-type:x proximity}#alist button{flex:0 0 156px;scroll-snap-align:start;font-size:14px;border-right:1px solid var(--line)}#alist img{width:38px;height:38px}#studio #alist small{font-size:10px}#astage canvas{max-height:39vh}#studio .atlas-find input{font-size:16px}#apicks{margin-bottom:4px}#studio .atlas-bar h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -102,9 +137,32 @@ footer span{margin-right:auto}
 <main>
   <p class="kicker">INK · ATTENTION · RETURN</p>
   <h1>Art Atlas</h1>
-  <p class="opening">Playable paintings, ink brushes, and tools for looking. Each instrument produces something you can keep. <a href="#posters">Eight MAKE posters &amp; a fold study ↓</a></p>
+  <p class="opening">Choose a plate to refine and print, or open a working instrument. <a href="#posters">Eight MAKE posters &amp; a fold study ↓</a></p>
 
-  <div class="family"><h2>Our instruments</h2></div>
+  <script src="/lib/path.js"></script>
+<script type="module" src="./atlas.mjs"></script>
+<section id="studio" aria-label="Art Atlas workbench">
+ <div class="atlas-find"><input type="search" id="aq" placeholder="Find a work, route or technique" aria-label="Find a work"><select id="ak" aria-label="Collection"><option>All</option><option>Plates</option><option>Draw</option><option>Sound</option><option>Read</option><option>Play</option><option>Review</option><option>Artifacts</option><option>FIELD</option></select></div>
+ <div id="apicks"><button data-pick="field_instrument">Visual grammar</button><button data-pick="DataDisc">DataDisc</button><button data-pick="FIELD-review">PR review</button><button data-pick="interphase_executable_map">Interphase map</button></div>
+ <div class="atlas-grid">
+ <div class="atlas-menu"><div class="kicker" id="acount" role="status">Loading works…</div><div id="alist" aria-label="Works"></div></div>
+ <div id="held">
+ <div class="atlas-bar"><button id="aprev" aria-label="Previous work">←</button><div><div class="kicker" id="atag"></div><h2 id="atitle" aria-live="polite">Weight on water</h2></div><button id="anext" aria-label="Next work">→</button></div>
+ <div id="astage"></div>
+ <p id="anote"></p>
+ <div class="atlas-bar" id="aops"><a id="aopen">Open</a><button id="apreview">Preview</button><button id="aedit">Refine</button><a id="adisc">Map</a></div>
+ <div id="aform" hidden>
+ <div id="aknobs"></div>
+ <div class="atlas-bar"><button id="aundo">Undo</button><button id="areset">Reset</button><button id="apng">Save PNG</button></div>
+ <details><summary>Editable settings · JSON</summary><textarea rows="8" spellcheck="false" aria-label="Plate settings" id="arecipe"></textarea><button id="aapply">Apply settings</button><button id="asave">Save JSON</button></details>
+ <small id="amsg" role="status"></small></div>
+ <details id="asource"><summary>Source &amp; handoff</summary><code id="aaddr"></code>
+ <div><a id="agit">View file ↗</a> · <a id="apatch">Edit on GitHub ↗</a> · <button id="asend">Use in Media Refinery</button></div>
+ <small>GitHub edits require repository access. Plate adjustments stay in this tab. Save settings before leaving.</small></details>
+ </div></div>
+ <div class="kicker" id="aload" role="status"></div>
+</section>
+<div class="family"><h2>Our instruments</h2></div>
 
   <details class="refinery" id="refinery">
     <summary><span><strong class="refinery-title">Media Refinery</strong>SOURCE → HOLD → TURN → RETURN · EFFECT NONE</span></summary>

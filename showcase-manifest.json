@@ -11,6 +11,266 @@
   ],
   "routes": [
     {
+      "href": "/artifacts/pages/field_instrument.html",
+      "title": "Visual grammar",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Change one source and export its geometry in different readings.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/DataDisc.html",
+      "title": "DataDisc",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Find a work, mark a word and connect two records. Save the result as an SVG or an interactive HTML file.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/FIELD-review.html",
+      "title": "FIELD review",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare 1,049 PRs through #1070. Record decisions in a local copy.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/interphase_executable_map.html",
+      "title": "Interphase · executable map",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Keep one object selected as you switch between structure, leverage and failure. Scores are hypothetical.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/interphase-executable-difference.html",
+      "title": "Interphase · executable difference",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare two interventions against a fixed constraint. This is a simulation.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/field_grammar.html",
+      "title": "One path, three readings",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Follow the same path through terrain, inscription and orbit.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/field_study.html",
+      "title": "Aperiodic flow",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare flow, vorticity and defects in a five-wave field.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/threshold_atlas.html",
+      "title": "Threshold atlas",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Change the drawing while keeping the same topology.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/atlas_specimen.html",
+      "title": "The same path, two worlds",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare two engravings of one network.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/glyph-composer.html",
+      "title": "Glyph foundry",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Change a glyph and inspect its geometry.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/driftloom.html",
+      "title": "Drift loom",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Bend a field of letters, tie a knot and save a PNG.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/silt.html",
+      "title": "Silt",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Drag to leave a trace and watch the field respond.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/palimpsest.html",
+      "title": "Palimpsest",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Render type, sample it and choose its next alphabet.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/error_garden.html",
+      "title": "Error garden",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Explore how numerical errors alter a species.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/law_districts.html",
+      "title": "Law districts",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Walk between four rule sets with arrow keys.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/threadcutter.html",
+      "title": "Threadcutter",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Choose a branch as the seed for another generation.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/one_law_two_senses.html",
+      "title": "One law, two senses",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Watch and hear two readings of one recurrence.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/PARALLAX.html",
+      "title": "Parallax",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Rotate the sample line and compare complementary masks.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/attractor_instrument.html",
+      "title": "Attractor",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Drag to bend an orbit and its pitch together.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/lens_focus_ring_v0_1_specimen.html",
+      "title": "Focus ring",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare a preview with a committed focus.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/state_transform_instrument_v0_3.html",
+      "title": "State × transform",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Try the semantic rings and inspect a transformation.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/grid_path_compiler.html",
+      "title": "Grid path compiler",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Trace a reading through the verse matrix. Compare routes.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/projection_contract_harness.html",
+      "title": "Projection checks",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Inspect what stays fixed across Foundry views.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/anthropy_pathweaver.html",
+      "title": "Anthropy pathweaver",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Trace an addressed path and inspect the reading.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/foundry_federation.html",
+      "title": "Foundry federation",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare the retained map packs.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/fold_bloom_field_sigil_portrait_donor_2026-09-28.html",
+      "title": "Fold / Bloom · field sigil",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Explore the portrait ecology study.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
       "href": "/20261007-art-atlas/",
       "title": "ART ATLAS — instruments for looking and making",
       "kind": "index",
@@ -20,7 +280,7 @@
       "versionless": true,
       "showcase_card": true,
       "family": "FIELD / ART",
-      "role": "Library of art instruments: Borrowed River (playable ink), Painting/Path (recovery), Atlas Dayline (radial planning), Dayline Confluence (mobile cockpit), and external links (InkPainting, inkField, Pure Ink, Google Arts & Culture). Each entry shows source, play path, and return type.",
+      "role": "Search FIELD routes and retained artifacts, compare works in DataDisc, edit a plate and export a PNG or reusable settings. Includes the original ink and painting instruments.",
       "index": {
         "updated_at": "2026-10-07T07:07:41+08:00",
         "work_modes": [

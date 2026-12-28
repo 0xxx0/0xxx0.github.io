@@ -1,0 +1,141 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>INTERPHASE // EXECUTABLE DIFFERENCE</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d0f;--fg:#eef1f3;--mut:#7f8992;--line:#2b3137;--hot:#ff7a18;--cold:#3aa7ff;--ok:#93d58b;--bad:#e96b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace}
+button{font:inherit;color:inherit;background:#11151a;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+button:active{transform:translateY(1px)}button[disabled]{opacity:.35}
+#app{max-width:980px;margin:auto;min-height:100dvh;padding:12px;display:grid;gap:10px}
+header{display:flex;gap:8px;align-items:center;position:sticky;top:0;background:#0b0d0fee;backdrop-filter:blur(12px);z-index:5;padding:5px 0}
+.brand{font-weight:800;letter-spacing:.08em}.spacer{flex:1}.mode button.on{border-color:var(--cold);box-shadow:inset 0 -2px var(--cold)}
+.panel{border:1px solid var(--line);border-radius:12px;background:#0e1115;padding:12px}.eyebrow{color:var(--mut);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.target{font-size:18px;margin-top:3px}.metrics{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{border:1px solid var(--line);border-radius:99px;padding:3px 7px;color:#c9d0d6}
+#field{position:relative;height:430px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#151b21 0,#0e1115 46%,#0b0d0f 100%)}
+svg{width:100%;height:100%;display:block}.edge{stroke:var(--line);stroke-width:2}.edge.selected{stroke:var(--hot);stroke-width:3}.edge.blocked{stroke:var(--bad);stroke-dasharray:5 5}.node{cursor:pointer}.node circle{fill:#11161b;stroke:#69747d;stroke-width:2}.node.selected circle{stroke:var(--hot);stroke-width:4}.node.blocked circle{stroke:var(--bad)}.node text{fill:var(--fg);font-size:11px;text-anchor:middle}.tiny{fill:var(--mut)!important;font-size:9px!important}
+.center circle{fill:#151b21;stroke:var(--cold);stroke-width:3}
+#plain{display:none}.route{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1px solid var(--line);padding:10px 0}.route:first-child{border-top:0}.route b{display:block}.route small{color:var(--mut)}
+#inspect{display:grid;grid-template-columns:1fr 1fr;gap:10px}.delta{min-height:170px}.delta ul{padding-left:18px;margin:8px 0}.add{color:var(--ok)}.remove{color:var(--bad)}.same{color:var(--mut)}.change{color:var(--cold)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.primary{border-color:var(--hot)}.proof{border-color:var(--cold)}
+#ledger{max-height:210px;overflow:auto}.receipt{border-top:1px solid var(--line);padding:9px 0}.receipt:first-child{border-top:0}.receipt code{color:var(--hot)}
+footer{color:var(--mut);font-size:10px;text-align:center;padding:5px}
+@media(max-width:650px){#app{padding:8px}#field{height:390px}#inspect{grid-template-columns:1fr}.delta{min-height:0}}
+</style>
+<div id="app">
+<header><div class="brand">INTERPHASE</div><span class="eyebrow">EXECUTABLE DIFFERENCE</span><div class="spacer"></div><div class="mode"><button id="fieldBtn" class="on">FIELD</button><button id="plainBtn">PLAIN</button></div></header>
+<section class="panel"><div class="eyebrow">TARGET // HOUSE-OS PROOF 01</div><div class="target">Reduce litter tracking without moving the box.</div><div class="metrics" id="facts"></div></section>
+<section class="panel" id="field"></section>
+<section class="panel" id="plain"></section>
+<section id="inspect">
+  <div class="panel delta"><div class="eyebrow">Δ // CANDIDATE</div><div id="delta"></div></div>
+  <div class="panel"><div class="eyebrow">GATES // TEST → RETURN</div><div id="gate" style="margin:8px 0 12px"></div><div class="actions">
+    <button id="test" class="proof">TEST</button><button id="commit" class="primary" disabled>COMMIT</button><button id="revert" disabled>REVERT</button>
+  </div></div>
+</section>
+<section class="panel"><div class="eyebrow">LEDGER // APPEND ONLY</div><div id="ledger"></div></section>
+<footer>FORK ≠ COMMIT · UNDO STATE, PRESERVE EVIDENCE · FIELD MUST EARN ITS KEEP</footer>
+</div>
+<script>
+const clone=x=>structuredClone(x);
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const event=(type,payload={})=>({id:crypto.randomUUID(),type,payload,at:new Date().toISOString()});
+const route=x=>({guard:_=>true,cost:{},proof:[],...x});
+
+const initial={
+  target:"reduce litter tracking",
+  facts:{boxPosition:"window-side",cats:2,floor:"hard",sprayRisk:"present",drilling:false},
+  layers:[],tracking:"high",cleaningSeconds:0,accepted:null
+};
+
+const routes=[
+ route({id:"capture",name:"REMOVABLE CAPTURE LAYER",cost:{reversibility:"high",effort:"low"},
+  apply:s=>({...s,layers:[...s.layers,"low-profile capture layer"],tracking:"medium",cleaningSeconds:18})}),
+ route({id:"ramp",name:"SHALLOW EXIT RAMP",cost:{reversibility:"high",effort:"medium"},
+  apply:s=>({...s,layers:[...s.layers,"shallow ramp"],tracking:"low",cleaningSeconds:28})}),
+ route({id:"move",name:"RELOCATE BOX",cost:{reversibility:"medium",effort:"medium"},
+  guard:s=>s.facts.boxPosition!=="window-side",
+  blocked:"Target requires box position invariant.",
+  apply:s=>({...s,facts:{...s.facts,boxPosition:"corridor"}})})
+];
+
+const diff=(a,b)=>{
+ const out={added:[],removed:[],changed:[],invariant:[]};
+ const walk=(x,y,p="")=>{
+   const keys=new Set([...Object.keys(x||{}),...Object.keys(y||{})]);
+   for(const k of keys){const q=p?`${p}.${k}`:k,A=x?.[k],B=y?.[k];
+     if(A===undefined)out.added.push(`${q} = ${JSON.stringify(B)}`);
+     else if(B===undefined)out.removed.push(q);
+     else if(A&&B&&typeof A==="object"&&typeof B==="object"&&!Array.isArray(A)&&!Array.isArray(B))walk(A,B,q);
+     else if(eq(A,B))out.invariant.push(`${q} = ${JSON.stringify(A)}`);
+     else out.changed.push(`${q}: ${JSON.stringify(A)} → ${JSON.stringify(B)}`);
+   }
+ }; walk(a,b); return out;
+};
+const applyEvent=(s,e)=>{
+ if(e.type==="COMMIT") return clone(e.payload.after);
+ if(e.type==="REVERT") return clone(e.payload.after);
+ return s;
+};
+const replay=(seed,log)=>log.reduce(applyEvent,clone(seed));
+
+let log=[], current=clone(initial), selected=routes[0], candidate=null, tested=false;
+
+const fork=r=>r.guard(current)?{route:r,before:clone(current),after:r.apply(clone(current)),status:"possible"}:{route:r,before:clone(current),status:"blocked"};
+const candidates=()=>routes.map(fork);
+const $=s=>document.querySelector(s);
+
+function renderFacts(){
+ $("#facts").innerHTML=Object.entries(current.facts).map(([k,v])=>`<span class=chip>${k}:${v}</span>`).join("")+
+ `<span class=chip>tracking:${current.tracking}</span><span class=chip>clean:${current.cleaningSeconds}s</span>`;
+}
+function renderField(){
+ const cs=candidates(), pos=[[180,100],[500,92],[340,315]], center=[340,205];
+ $("#field").innerHTML=`<svg viewBox="0 0 680 400" role="img" aria-label="Counterfactual route field">
+ ${cs.map((c,i)=>`<line class="edge ${c.route.id===selected?.id?"selected":""} ${c.status==="blocked"?"blocked":""}" x1="${center[0]}" y1="${center[1]}" x2="${pos[i][0]}" y2="${pos[i][1]}"/>`).join("")}
+ <g class="node center" transform="translate(${center})"><circle r="47"/><text y="-4">CURRENT</text><text class="tiny" y="13">${current.tracking.toUpperCase()} TRACK</text></g>
+ ${cs.map((c,i)=>`<g class="node ${c.route.id===selected?.id?"selected":""} ${c.status==="blocked"?"blocked":""}" data-route="${c.route.id}" transform="translate(${pos[i]})"><circle r="61"/><text y="-5">${c.route.name.split(" ").slice(0,2).join(" ")}</text><text class="tiny" y="13">${c.status==="blocked"?"BLOCKED":c.route.cost.reversibility+" REV"}</text></g>`).join("")}
+ </svg>`;
+ document.querySelectorAll("[data-route]").forEach(n=>n.onclick=()=>select(n.dataset.route));
+}
+function renderPlain(){
+ $("#plain").innerHTML=candidates().map(c=>`<div class=route><div><b>${c.route.name}</b><small>${c.status==="blocked"?c.route.blocked:`reversibility ${c.route.cost.reversibility} · effort ${c.route.cost.effort}`}</small></div><button data-p="${c.route.id}">SELECT</button></div>`).join("");
+ document.querySelectorAll("[data-p]").forEach(n=>n.onclick=()=>select(n.dataset.p));
+}
+function renderInspect(){
+ candidate=selected?fork(selected):null;
+ if(!candidate){$("#delta").textContent="Select a route.";return}
+ if(candidate.status==="blocked"){
+   $("#delta").innerHTML=`<p class=remove>BLOCKED</p><p>${selected.blocked}</p>`;
+   $("#gate").textContent="G0/FIT failed. No simulation.";
+   $("#test").disabled=$("#commit").disabled=true; $("#revert").disabled=true; return;
+ }
+ const d=diff(candidate.before,candidate.after);
+ const group=(name,cls,x)=>x.length?`<div class="${cls}">${name}</div><ul>${x.map(v=>`<li>${v}</li>`).join("")}</ul>`:"";
+ $("#delta").innerHTML=group("+", "add",d.added)+group("±","change",d.changed)+group("−","remove",d.removed)+group("=","same",d.invariant.slice(0,5));
+ $("#gate").innerHTML=tested?`PROOF recorded locally.<br><span class=add>COMMIT authorized.</span>`:"Possible ≠ accepted.<br>Run one physical/observational TEST.";
+ $("#test").disabled=false; $("#commit").disabled=!tested; $("#revert").disabled=!current.accepted;
+}
+function renderLedger(){
+ $("#ledger").innerHTML=log.length?[...log].reverse().map(e=>`<div class=receipt><code>${e.type}</code> · ${new Date(e.at).toLocaleTimeString()}<br>${e.payload.route||""} ${e.payload.evidence?`· ${e.payload.evidence}`:""}</div>`).join(""):"<span class=eyebrow>NO RETURNS YET</span>";
+}
+function render(){renderFacts();renderField();renderPlain();renderInspect();renderLedger()}
+function select(id){selected=routes.find(r=>r.id===id);tested=false;render()}
+$("#test").onclick=()=>{if(candidate?.status!=="possible")return; tested=true; renderInspect()};
+$("#commit").onclick=()=>{
+ if(!tested||candidate?.status!=="possible")return;
+ const after={...candidate.after,accepted:selected.id};
+ log.push(event("COMMIT",{route:selected.id,before:candidate.before,after,evidence:"manual test ✓"}));
+ current=replay(initial,log); tested=false; render();
+};
+$("#revert").onclick=()=>{
+ const prior=current.accepted;
+ if(!prior)return;
+ const after={...clone(initial),accepted:null};
+ log.push(event("REVERT",{route:prior,before:clone(current),after,evidence:"state undone; prior evidence retained"}));
+ current=replay(initial,log); tested=false; render();
+};
+$("#fieldBtn").onclick=()=>{$("#field").style.display="block";$("#plain").style.display="none";$("#fieldBtn").classList.add("on");$("#plainBtn").classList.remove("on")};
+$("#plainBtn").onclick=()=>{$("#field").style.display="none";$("#plain").style.display="block";$("#plainBtn").classList.add("on");$("#fieldBtn").classList.remove("on")};
+render();
+</script>

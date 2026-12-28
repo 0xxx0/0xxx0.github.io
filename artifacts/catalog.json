@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -10,7 +10,7 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 69,
+    "entries": 95,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
@@ -567,6 +567,266 @@
       "state": "RETAINED",
       "location": "/artifacts/pages/sinderesis_9gate_transducer_v02.html",
       "note": "sinderesis_9gate_transducer_v02.html"
+    },
+    {
+      "label": "Visual grammar",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/field_instrument.html",
+      "note": "Change one source and export its geometry in different readings.",
+      "action": "Draw",
+      "sha256": "b08d827ef9ec7beac0672df677064995ed34bb47722dd94b22038e4e918893ab"
+    },
+    {
+      "label": "DataDisc",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/DataDisc.html",
+      "note": "Find a work, mark a word and connect two records. Save the result as an SVG or an interactive HTML file.",
+      "action": "Read",
+      "sha256": "c2926ab3f1156e31d86ba6d2cd3ecd9bd1886d07a9e266e9a321739ccabcf863"
+    },
+    {
+      "label": "FIELD review",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/FIELD-review.html",
+      "note": "Compare 1,049 PRs through #1070. Record decisions in a local copy.",
+      "action": "Review",
+      "sha256": "30f5908ec01085ff8b4476c7f669c565ff46349c86c7a2175f40470646d32b21"
+    },
+    {
+      "label": "Interphase · executable map",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/interphase_executable_map.html",
+      "note": "Keep one object selected as you switch between structure, leverage and failure. Scores are hypothetical.",
+      "action": "Review",
+      "sha256": "87e3d36ae44baa0bbcdec71c58b18750edc686b1deb3ee77e55dfb70e1cd0bb0"
+    },
+    {
+      "label": "Interphase · executable difference",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/interphase-executable-difference.html",
+      "note": "Compare two interventions against a fixed constraint. This is a simulation.",
+      "action": "Review",
+      "sha256": "dde6f28eddcd2b8a5802ebb82cfa0e7125963593452c3bb7da8653ce39c3df66"
+    },
+    {
+      "label": "One path, three readings",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/field_grammar.html",
+      "note": "Follow the same path through terrain, inscription and orbit.",
+      "action": "Draw",
+      "sha256": "2009b05ad19b5eb03462c66124cd12935eab9b60919b61e00815f98c6170b1f4"
+    },
+    {
+      "label": "Aperiodic flow",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/field_study.html",
+      "note": "Compare flow, vorticity and defects in a five-wave field.",
+      "action": "Draw",
+      "sha256": "07e2c899dc23313bc62ac488e73ff247abfbfc4962a0f32724926540b1350c13"
+    },
+    {
+      "label": "Threshold atlas",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/threshold_atlas.html",
+      "note": "Change the drawing while keeping the same topology.",
+      "action": "Draw",
+      "sha256": "7caa33d237997450993dfd0ed66ab2b0761dddb324fd1827241eede15ef58a18"
+    },
+    {
+      "label": "The same path, two worlds",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/atlas_specimen.html",
+      "note": "Compare two engravings of one network.",
+      "action": "Draw",
+      "sha256": "4f840e5c7b3810ed0eaa26cab60c7b303bb6fa48ad04ba628f63043e8f22b86e"
+    },
+    {
+      "label": "Glyph foundry",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/glyph-composer.html",
+      "note": "Change a glyph and inspect its geometry.",
+      "action": "Draw",
+      "sha256": "4f4bb81f0c8d4e1b250e39678eafb5e4043919a6645277a676ada614c7a84327"
+    },
+    {
+      "label": "Drift loom",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/driftloom.html",
+      "note": "Bend a field of letters, tie a knot and save a PNG.",
+      "action": "Draw",
+      "sha256": "2033e4bb8d29e5d26a9234778a09f3c6c766b1da6b3eb0da47efc254bea963f3"
+    },
+    {
+      "label": "Silt",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/silt.html",
+      "note": "Drag to leave a trace and watch the field respond.",
+      "action": "Play",
+      "sha256": "e8cedd4484ddb113e37be1a28127c469d43348b809f52d363e791ad51f9840e6"
+    },
+    {
+      "label": "Palimpsest",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/palimpsest.html",
+      "note": "Render type, sample it and choose its next alphabet.",
+      "action": "Draw",
+      "sha256": "31ae9c9cc3dbf47403b83b5f7958db16fd85b73dcec542b9ee2538cbb8ac4873"
+    },
+    {
+      "label": "Error garden",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/error_garden.html",
+      "note": "Explore how numerical errors alter a species.",
+      "action": "Play",
+      "sha256": "6c7e7817a07debb2e91b1bf3821b0516caabced54ea6ef517c48dcce38273d14"
+    },
+    {
+      "label": "Law districts",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/law_districts.html",
+      "note": "Walk between four rule sets with arrow keys.",
+      "action": "Play",
+      "sha256": "aeb99455792a2a9e3a562d3c69f00a77cab1f654a20cdc77369af9484094f988"
+    },
+    {
+      "label": "Threadcutter",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/threadcutter.html",
+      "note": "Choose a branch as the seed for another generation.",
+      "action": "Play",
+      "sha256": "9d717b6af8640bbb6b1df1ed4e8f6c52a705f0eeddecb2cc80ddc1c7353a7870"
+    },
+    {
+      "label": "One law, two senses",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/one_law_two_senses.html",
+      "note": "Watch and hear two readings of one recurrence.",
+      "action": "Sound",
+      "sha256": "4ee3f8d93cb7e89cf381e7da448d7865b4cb957f845acd597645e731e06d6196"
+    },
+    {
+      "label": "Parallax",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/PARALLAX.html",
+      "note": "Rotate the sample line and compare complementary masks.",
+      "action": "Sound",
+      "sha256": "d9021eba5e470f938f8c6d8eaf4ce59486de6459274b50987ce11c3bbac3babe"
+    },
+    {
+      "label": "Attractor",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/attractor_instrument.html",
+      "note": "Drag to bend an orbit and its pitch together.",
+      "action": "Sound",
+      "sha256": "50c80a1ac12775518dbb30598d2822d742b580342ab508b83d171a436e15b6a5"
+    },
+    {
+      "label": "Focus ring",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/lens_focus_ring_v0_1_specimen.html",
+      "note": "Compare a preview with a committed focus.",
+      "action": "Read",
+      "sha256": "a1a31d1d064b3e9ca3c759c3fc767706392d931dac204292502752d923e2f5e8"
+    },
+    {
+      "label": "State × transform",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/state_transform_instrument_v0_3.html",
+      "note": "Try the semantic rings and inspect a transformation.",
+      "action": "Play",
+      "sha256": "32a965e4c010d35fa85cdf0190f831fb82bda2395524b06385a2a3260638a677"
+    },
+    {
+      "label": "Grid path compiler",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/grid_path_compiler.html",
+      "note": "Trace a reading through the verse matrix. Compare routes.",
+      "action": "Read",
+      "sha256": "c4e95fa5e5458f8165869a10a4df3a4129e532e77e7fa8f4478f3a00e0be92a5"
+    },
+    {
+      "label": "Projection checks",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/projection_contract_harness.html",
+      "note": "Inspect what stays fixed across Foundry views.",
+      "action": "Review",
+      "sha256": "edc2e5f92e5bd928b75526543f607e46596f7e511b2cd7b87d00b918c7eb8485"
+    },
+    {
+      "label": "Anthropy pathweaver",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/anthropy_pathweaver.html",
+      "note": "Trace an addressed path and inspect the reading.",
+      "action": "Read",
+      "sha256": "5135baf40876a0550a8c24c0227832c8a3b951d3dd27020b7efb5d89738bd396"
+    },
+    {
+      "label": "Foundry federation",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/foundry_federation.html",
+      "note": "Compare the retained map packs.",
+      "action": "Read",
+      "sha256": "d773d4876ca12164708755def7775084c945bb304c0690ef12aac5c09d818820"
+    },
+    {
+      "label": "Fold / Bloom · field sigil",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/pages/fold_bloom_field_sigil_portrait_donor_2026-09-28.html",
+      "note": "Explore the portrait ecology study.",
+      "action": "Play",
+      "sha256": "15ab3266980b5a3997a7a75c620d270fe1d03c417c41081fc65319834ed54e21"
     }
   ]
 }
