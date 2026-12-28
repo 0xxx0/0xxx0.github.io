@@ -127,7 +127,25 @@ main{max-width:1100px;padding-inline:4%}
 #aload{margin-top:10px;letter-spacing:.5px}
 @media(max-width:670px){.atlas-grid{display:block}.atlas-menu{margin-bottom:14px}#alist{display:flex;max-height:none;scroll-snap-type:x proximity}#alist button{flex:0 0 156px;scroll-snap-align:start;font-size:14px;border-right:1px solid var(--line)}#alist img{width:38px;height:38px}#studio #alist small{font-size:10px}#astage canvas{max-height:39vh}#studio .atlas-find input{font-size:16px}#apicks{margin-bottom:4px}#studio .atlas-bar h2{font-size:19px}}
 </style>
-</head>
+<style>
+#streetTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0 14px}
+#streetTools strong{font:normal clamp(23px,3.2vw,36px)/1.1 Georgia,serif;letter-spacing:-.04em}
+#streetTools div{display:flex;align-items:center;gap:16px;font:15px system-ui}
+#streetTools a{text-decoration:underline;text-underline-offset:4px}
+#apicks #astreet{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#storyPrint{display:none}
+@media print{
+ body:has(#storyPrint.ready)>*:not(#storyPrint){display:none!important}
+ #storyPrint.ready{display:block;background:white;color:#111;padding:3mm;margin:0;break-inside:avoid}
+ #storyPrint h1{font:24pt Georgia;margin:0 0 5mm}
+ #storyPrint section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #888}
+ #storyPrint article{padding:2.5mm;border-right:1px dashed #888}
+ #storyPrint article:last-child{border:0}
+ #storyPrint img{display:block;width:100%;height:82mm;object-fit:cover}
+ #storyPrint h2{font:17pt Georgia;margin:4mm 0 2mm}
+ #storyPrint p{font:11pt/1.3 Georgia;margin:0 0 4mm}
+}
+</style></head>
 <body>
 <header>
   <a href="/" class="home">FIELD INDEX <span>↖</span></a>
@@ -140,10 +158,11 @@ main{max-width:1100px;padding-inline:4%}
   <p class="opening">Choose a plate to refine and print, or open a working instrument. <a href="#posters">Eight MAKE posters &amp; a fold study ↓</a></p>
 
   <script src="/lib/path.js"></script>
-<script type="module" src="./atlas.mjs"></script>
+<script type="module" src="./atlas.mjs?v=street1"></script>
 <section id="studio" aria-label="Art Atlas workbench">
- <div class="atlas-find"><input type="search" id="aq" placeholder="Find a work, route or technique" aria-label="Find a work"><select id="ak" aria-label="Collection"><option>All</option><option>Plates</option><option>Draw</option><option>Sound</option><option>Read</option><option>Play</option><option>Review</option><option>Artifacts</option><option>FIELD</option></select></div>
- <div id="apicks"><button data-pick="field_instrument">Visual grammar</button><button data-pick="DataDisc">DataDisc</button><button data-pick="FIELD-review">PR review</button><button data-pick="interphase_executable_map">Interphase map</button></div>
+ <div class="atlas-find"><input type="search" id="aq" placeholder="Find a work, route or technique" aria-label="Find a work"><select id="ak" aria-label="Collection"><option>All</option><option>Plates</option><option>Street</option><option>Draw</option><option>Sound</option><option>Read</option><option>Play</option><option>Review</option><option>Artifacts</option><option>FIELD</option></select></div>
+ <div id="apicks"><button id="astreet" type="button">Five plates</button><button data-pick="field_instrument">Visual grammar</button><button data-pick="DataDisc">DataDisc</button><button data-pick="FIELD-review">PR review</button><button data-pick="interphase_executable_map">Interphase map</button></div>
+ <div id="streetTools" hidden><strong>The crack becomes a street</strong><div><a href="/interphase/?src=%2F20261007-art-atlas%2Fstreet.txt">Read in Interphase</a><button type="button" id="streetPrint">Print foldout</button></div></div>
  <div class="atlas-grid">
  <div class="atlas-menu"><div class="kicker" id="acount" role="status">Loading works…</div><div id="alist" aria-label="Works"></div></div>
  <div id="held">

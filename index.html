@@ -428,6 +428,12 @@ html[data-instrument="1"] #fieldWords{display:none!important;}
 <link rel="stylesheet" href="./field-bar-landing.css?v=0.3">
 
 <link rel="stylesheet" href="./tower/tower-section.css?v=0.2-circuit">
+<style>
+#axialLatest > #fieldStreet{display:none}
+html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) main #axialLatest > #fieldStreet{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;min-height:48px;border-block:1px solid var(--line,#666);font:600 14px/1.24 system-ui;color:inherit;text-decoration:none}
+#fieldStreet span{display:flex;gap:2px}#fieldStreet img{width:clamp(26px,6vw,54px);height:36px;object-fit:cover}
+#fieldStreet:hover,#fieldStreet:focus-visible{color:var(--cool);outline:1px solid currentColor;outline-offset:3px}
+</style>
 </head>
 <body><main>
 <header>
@@ -623,6 +629,7 @@ html[data-instrument="1"] #fieldWords{display:none!important;}
     <div class="workDepthBody" id="workDepthBody"><div class="workEmpty">Held work and exact evidence remain source-owned.</div></div>
   </details>
     <div class="feedRail" id="feedRail" aria-label="Addressed field"></div>
+    <a href="./20261007-art-atlas/?series=street#studio" id="fieldStreet"><b>Art Atlas · Five plates</b><span aria-hidden="true"><img alt="" width="48" height="36" loading="lazy" src="/20261007-art-atlas/plates/crack.webp"><img alt="" width="48" height="36" loading="lazy" src="/20261007-art-atlas/plates/span.webp"><img alt="" width="48" height="36" loading="lazy" src="/20261007-art-atlas/plates/glyph.webp"><img alt="" width="48" height="36" loading="lazy" src="/20261007-art-atlas/plates/gate.webp"><img alt="" width="48" height="36" loading="lazy" src="/20261007-art-atlas/plates/fold-book.webp"></span></a>
   <div class="fieldGesture"><span id="feedInstruction">CURRENT HEADS · choose one to hold; held head opens on second tap</span><div class="fieldGestureActions"><button id="feedScope" title="Show recently touched routes; recency is not priority">RECENT</button><button id="moreLatest">ALL</button></div></div>
 
   <details class="focusDepth" id="refineFold">
