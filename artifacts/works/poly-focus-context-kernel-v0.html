@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>POLY // Focus-Context Kernel v0</title>
+<style>
+:root{--paper:#f6f3ec;--ink:#161616;--muted:#77756e;--line:#cbc7bd;--red:#d34b32;--soft:#ebe7dc;--blue:#2b5d91;--gold:#9b7b3e}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{background-image:linear-gradient(rgba(0,0,0,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.012) 1px,transparent 1px);background-size:24px 24px}
+button,input,textarea,select{font:inherit;color:inherit}button{background:transparent;border:1px solid var(--line);padding:.48rem .62rem;cursor:pointer}button:hover,button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.app{max-width:1180px;margin:auto;min-height:100vh;padding:14px}.top{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;border-bottom:2px solid var(--ink);padding:8px 0 10px}.brand{font:700 20px Georgia,serif;letter-spacing:.06em}.brand b{color:var(--red)}.sub{font-size:10px;color:var(--muted);margin-top:3px}.modebar{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.status{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px}.cursor{font-weight:800}.loss{color:var(--muted)}.controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.controls input[type=range]{width:110px}.shell{display:grid;grid-template-columns:1fr 260px;gap:12px;margin-top:12px}.stage{min-height:620px;border:1px solid var(--line);background:rgba(255,255,255,.35);position:relative;overflow:hidden}.side{border:1px solid var(--line);background:rgba(255,255,255,.28);padding:10px;display:flex;flex-direction:column;gap:10px}.label{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.side textarea{width:100%;min-height:180px;resize:vertical;background:transparent;border:1px solid var(--line);padding:8px;line-height:1.45}.mini{font-size:10px;color:var(--muted);line-height:1.45}.ledger{display:grid;gap:5px}.ledger div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:2px 0;font-size:10px}.view{display:none;width:100%;height:100%;min-height:620px}.view.on{display:block}
+/* overview */
+.overview{padding:24px 28px 70px;position:relative}.overview:before{content:"ONE VIEW / source preserved";position:absolute;top:9px;right:12px;font-size:9px;color:var(--muted);letter-spacing:.11em}.overview .unit{padding:8px 10px;margin:2px 0;border-left:2px solid transparent;line-height:1.5;cursor:pointer;transition:.12s}.overview .unit:hover{background:rgba(0,0,0,.03)}.overview .unit.current{border-left-color:var(--red);background:rgba(211,75,50,.075)}.overview .unit.seen:not(.current){opacity:.62}.overview .unit.marked{box-shadow:inset 0 -1px var(--gold)}.overview .idx{font-size:9px;color:var(--muted);margin-right:8px}.overview .word.current-word{background:var(--red);color:#fff;padding:0 2px}
+/* RSVP */
+.rsvp{display:grid!important;grid-template-rows:1fr auto auto;min-height:620px}.rsvp:not(.on){display:none!important}.rsvpFocus{display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}.rsvpNow{font:700 clamp(28px,6vw,72px)/1.08 Georgia,serif;max-width:850px}.rsvpRail{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:0;min-height:90px}.rsvpRail>div{padding:12px;border-right:1px solid var(--line);font-size:11px}.rsvpRail>div:last-child{border-right:0}.rsvpRail .mid{background:rgba(211,75,50,.055)}.rsvpRail .k{font-size:8px;letter-spacing:.14em;color:var(--muted);display:block;margin-bottom:5px}.rsvpFoot{padding:10px 14px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:12px}
+/* disc */
+.discWrap{width:100%;height:620px}.discWrap svg{width:100%;height:100%;display:block}.discLabel{font-family:ui-monospace,monospace;font-size:9px;fill:var(--muted)}
+/* glyph */
+.glyphGrid{padding:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}.glyphCard{border:1px solid var(--line);min-height:130px;padding:8px;cursor:pointer;position:relative;background:rgba(255,255,255,.22)}.glyphCard.current{border:2px solid var(--red);padding:7px}.glyphCard.marked:after{content:"MARK";position:absolute;top:6px;right:6px;font-size:8px;color:var(--gold)}.glyphCard svg{width:100%;height:80px}.glyphTitle{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glyphMeta{font-size:8px;color:var(--muted);margin-top:3px}
+/* small screen */
+@media(max-width:780px){.app{padding:8px}.top{grid-template-columns:1fr}.modebar{justify-content:flex-start}.shell{grid-template-columns:1fr}.side{order:-1}.stage,.view{min-height:520px}.rsvp{min-height:520px}.discWrap{height:520px}.overview{padding:20px 14px 60px}.status{grid-template-columns:1fr}.loss{text-align:left}.controls{justify-content:flex-start}.side textarea{min-height:120px}.glyphGrid{grid-template-columns:repeat(2,1fr);padding:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div><div class="brand">POLY // FOCUS·CONTEXT <b>v0</b></div><div class="sub">one canonical stream · four projections · stable cursor · reversible traversal</div></div>
+    <div class="modebar">
+      <button data-view="overview" class="on">ONE VIEW</button>
+      <button data-view="rsvp">RSVP</button>
+      <button data-view="disc">DATADISC</button>
+      <button data-view="glyph">GLYPH</button>
+    </div>
+  </div>
+  <div class="status">
+    <div class="cursor" id="cursorLabel">0 / 0</div>
+    <div class="loss" id="lossLabel">THIS VIEW HIDES: —</div>
+    <div class="controls">
+      <button id="prev">←</button><button id="next">→</button><button id="back3">↶3</button><button id="mark">MARK</button><button id="play">PLAY</button>
+      <input id="rate" type="range" min="180" max="1400" step="20" value="520" title="RSVP interval">
+    </div>
+  </div>
+  <div class="shell">
+    <section class="stage">
+      <div id="overview" class="view overview on"></div>
+      <div id="rsvp" class="view rsvp"><div class="rsvpFocus"><div id="rsvpNow" class="rsvpNow"></div></div><div id="rsvpRail" class="rsvpRail"></div><div class="rsvpFoot"><span>←/→ regress or advance · space play/pause</span><span id="rsvpMeta"></span></div></div>
+      <div id="disc" class="view discWrap"><svg id="discSvg" viewBox="0 0 700 700"></svg></div>
+      <div id="glyph" class="view glyphGrid"></div>
+    </section>
+    <aside class="side">
+      <div><div class="label">Source</div><textarea id="source"></textarea></div>
+      <div class="controls"><button id="apply">REBUILD STREAM</button><button id="export">EXPORT STATE</button></div>
+      <div><div class="label">Projection contract</div><div class="mini" id="contract"></div></div>
+      <div><div class="label">State ledger</div><div class="ledger"><div><span>units</span><b id="unitsN">0</b></div><div><span>seen</span><b id="seenN">0</b></div><div><span>marked</span><b id="markedN">0</b></div><div><span>cursor</span><b id="cursorN">—</b></div></div></div>
+      <div class="mini">Research guardrail: RSVP is treated as a temporal focus lens, not a speed-reading claim. Previous context and backward traversal stay available.</div>
+    </aside>
+  </div>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const STORE='poly-focus-context-v0';
+const sample=`A useful interface does not need to show everything at equal strength.\nIt needs to preserve identity while attention moves.\nOverview gives position and return paths.\nRSVP gives temporal focus but must not destroy regression.\nDataDisc gives one-view multichannel context.\nGlyphs compress attributes into discriminable form.\nThe same cursor should survive every projection.\nA projection may hide information, but it must declare the loss.\nReturn means the focused thing can be found again after transformation.`;
+const contracts={
+  overview:'fine temporal pacing · multichannel density',
+  rsvp:'simultaneous layout · distant context · free scanning',
+  disc:'exact prose continuity · comfortable long-form reading',
+  glyph:'literal wording · sequential rhetoric · precise syntax'
+};
+let state={view:'overview',cursor:0,playing:false,marked:[],seen:[],source:sample};
+try{Object.assign(state,JSON.parse(localStorage.getItem(STORE)||'{}'))}catch{}
+$('#source').value=state.source||sample;
+let units=[];let timer=null;
+function stableHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+function splitUnits(text){return text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/).map(x=>x.trim()).filter(Boolean).map((text,i)=>({id:'u:'+stableHash(text).toString(36),text,index:i,words:text.split(/\s+/),weight:Math.min(5,1+Math.round(text.length/45)),punct:(text.match(/[,:;!?—-]/g)||[]).length}))}
+function save(){state.source=$('#source').value;localStorage.setItem(STORE,JSON.stringify(state))}
+function rebuild(){units=splitUnits($('#source').value);state.cursor=Math.max(0,Math.min(state.cursor,units.length-1));save();render()}
+function current(){return units[state.cursor]||null}
+function move(d){if(!units.length)return;state.cursor=Math.max(0,Math.min(units.length-1,state.cursor+d));const id=current()?.id;if(id&&!state.seen.includes(id))state.seen.push(id);save();render()}
+function setCursor(i){state.cursor=Math.max(0,Math.min(units.length-1,i));const id=current()?.id;if(id&&!state.seen.includes(id))state.seen.push(id);save();render()}
+function toggleMark(){const id=current()?.id;if(!id)return;state.marked=state.marked.includes(id)?state.marked.filter(x=>x!==id):[...state.marked,id];save();render()}
+function setView(v){state.view=v;$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));save();render()}
+function start(){if(timer)clearInterval(timer);if(!state.playing)return;timer=setInterval(()=>{if(state.cursor>=units.length-1){state.playing=false;clearInterval(timer);timer=null;render();return}move(1)},+$('#rate').value)}
+function renderOverview(){const box=$('#overview');box.innerHTML=units.map((u,i)=>`<div class="unit ${i===state.cursor?'current':''} ${state.seen.includes(u.id)?'seen':''} ${state.marked.includes(u.id)?'marked':''}" data-i="${i}"><span class="idx">${String(i+1).padStart(2,'0')}</span>${escapeHtml(u.text)}</div>`).join('');$$('#overview .unit').forEach(el=>el.onclick=()=>setCursor(+el.dataset.i))}
+function renderRSVP(){const u=current();$('#rsvpNow').textContent=u?.text||'—';const prev=units[state.cursor-1],next=units[state.cursor+1];$('#rsvpRail').innerHTML=`<div><span class="k">PREVIOUS</span>${escapeHtml(prev?.text||'—')}</div><div class="mid"><span class="k">CURRENT / ${state.cursor+1}</span>${escapeHtml(u?.text||'—')}</div><div><span class="k">NEXT</span>${escapeHtml(next?.text||'—')}</div>`;$('#rsvpMeta').textContent=`${u?.words.length||0} words · ${$('#rate').value} ms`}
+function polar(cx,cy,r,a){return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]}
+function svgEl(t,a={},txt=''){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);if(txt)e.textContent=txt;return e}
+function renderDisc(){const svg=$('#discSvg');svg.replaceChildren();const cx=350,cy=350,inner=96,outer=286;[inner,150,210,outer].forEach((r,i)=>svg.appendChild(svgEl('circle',{cx,cy,r,fill:'none',stroke:i===3?'#161616':'#cbc7bd','stroke-width':i===3?1.5:1,'stroke-dasharray':i===3?'':'3 6'})));svg.appendChild(svgEl('text',{x:350,y:344,'text-anchor':'middle','font-family':'Georgia,serif','font-size':16,fill:'#161616'},'DATADISC'));svg.appendChild(svgEl('text',{x:350,y:361,'text-anchor':'middle','font-size':9,fill:'#77756e'},'stable order · multichannel context'));
+  const n=Math.max(1,units.length);units.forEach((u,i)=>{const a=-Math.PI/2+(i/n)*Math.PI*2,r=145+((stableHash(u.id)%100)/100)*105,[x,y]=polar(cx,cy,r,a),cur=i===state.cursor,marked=state.marked.includes(u.id),seen=state.seen.includes(u.id),rr=7+u.weight*2;const g=svgEl('g',{style:'cursor:pointer'});g.appendChild(svgEl('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:cur?'#d34b32':'#cbc7bd','stroke-width':cur?1.7:.8,'stroke-opacity':cur?1:.5}));g.appendChild(svgEl('circle',{cx:x,cy:y,r:rr,fill:cur?'#d34b32':seen?'#161616':'#f6f3ec',stroke:marked?'#9b7b3e':'#161616','stroke-width':marked?2:1}));for(let k=0;k<u.punct;k++){const aa=a+(k-u.punct/2)*.11,p1=polar(x,y,rr+2,aa),p2=polar(x,y,rr+7,aa);g.appendChild(svgEl('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:'#161616','stroke-width':1}))}g.appendChild(svgEl('title',{},u.text));g.onclick=()=>setCursor(i);svg.appendChild(g);if(cur){const lp=polar(cx,cy,r+28,a);svg.appendChild(svgEl('text',{x:lp[0],y:lp[1],class:'discLabel','text-anchor':lp[0]<cx?'end':'start'},u.text.slice(0,42)+(u.text.length>42?'…':'')))}})}
+function renderGlyph(){const box=$('#glyph');box.innerHTML='';units.forEach((u,i)=>{const card=document.createElement('div');card.className=`glyphCard ${i===state.cursor?'current':''} ${state.marked.includes(u.id)?'marked':''}`;const h=stableHash(u.id),spokes=3+(h%6),ring=18+(u.weight*4),bars=Math.min(6,u.words.length%7),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 80');svg.appendChild(svgEl('circle',{cx:50,cy:40,r:ring,fill:'none',stroke:i===state.cursor?'#d34b32':'#161616','stroke-width':i===state.cursor?2:1}));for(let k=0;k<spokes;k++){const a=(k/spokes)*Math.PI*2,p1=polar(50,40,6,a),p2=polar(50,40,ring,a);svg.appendChild(svgEl('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:'#161616','stroke-width':1}))}for(let k=0;k<bars;k++){svg.appendChild(svgEl('line',{x1:32+k*6,y1:62,x2:32+k*6,y2:68-(k%2)*5,stroke:'#9b7b3e','stroke-width':2}))}if(state.seen.includes(u.id))svg.appendChild(svgEl('circle',{cx:50,cy:40,r:4,fill:'#161616'}));card.appendChild(svg);const t=document.createElement('div');t.className='glyphTitle';t.textContent=u.text;card.appendChild(t);const m=document.createElement('div');m.className='glyphMeta';m.textContent=`${u.words.length}w · ${u.punct} punct · w${u.weight}`;card.appendChild(m);card.onclick=()=>setCursor(i);box.appendChild(card)})}
+function render(){const u=current();$('#cursorLabel').textContent=`${units.length?state.cursor+1:0} / ${units.length}`;$('#lossLabel').textContent=`THIS VIEW HIDES: ${contracts[state.view]||'—'}`;$('#contract').textContent=`${state.view.toUpperCase()}: focus=${u?.id||'—'} · identity survives projection · navigation is reversible · hidden information is declared.`;$('#unitsN').textContent=units.length;$('#seenN').textContent=state.seen.filter(id=>units.some(u=>u.id===id)).length;$('#markedN').textContent=state.marked.filter(id=>units.some(u=>u.id===id)).length;$('#cursorN').textContent=u?.id||'—';$('#play').textContent=state.playing?'PAUSE':'PLAY';renderOverview();renderRSVP();renderDisc();renderGlyph()}
+function escapeHtml(s){return String(s??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#back3').onclick=()=>move(-3);$('#mark').onclick=toggleMark;$('#apply').onclick=()=>{state.cursor=0;state.seen=[];state.marked=[];rebuild()};$('#play').onclick=()=>{state.playing=!state.playing;save();start();render()};$('#rate').oninput=()=>{if(state.playing)start();renderRSVP()};$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));$('#export').onclick=()=>{const payload={schema:'poly.focus-context.v0',source:$('#source').value,units,focus:current()?.id||null,state};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='poly-focus-context-state.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+window.addEventListener('keydown',e=>{if(document.activeElement.matches('textarea,input'))return;if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}if(e.key==='ArrowRight'){e.preventDefault();move(1)}if(e.key===' '){e.preventDefault();$('#play').click()}if(e.key.toLowerCase()==='m')toggleMark();if(e.key>='1'&&e.key<='4')setView(['overview','rsvp','disc','glyph'][+e.key-1])});
+rebuild();setView(state.view||'overview');start();
+})();
+</script>
+</body></html>

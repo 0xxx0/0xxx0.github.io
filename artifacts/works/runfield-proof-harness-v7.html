@@ -1,0 +1,589 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>RUNFIELD // Proof Harness v7</title>
+<style>
+:root{
+  --bg:#0b0d10;--panel:#12161c;--panel2:#181e27;--ink:#f3efe7;--muted:#9e988d;
+  --line:#2d3541;--line2:#4a5668;--gold:#cda04b;--blue:#8aa9ff;--green:#8fc0a0;--red:#d28d8d;
+  --shadow:0 18px 42px rgba(0,0,0,.30);--r:18px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.paper{
+  --bg:#efe9de;--panel:#fbf7ef;--panel2:#f4eee4;--ink:#171613;--muted:#6e675d;
+  --line:#d7cdbd;--line2:#b6a893;--gold:#9e7420;--blue:#244aa7;--green:#557a60;--red:#9d5a5a;
+  --shadow:0 12px 28px rgba(38,30,20,.10)
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+body{
+  background:
+    radial-gradient(900px 360px at 82% -10%,rgba(138,169,255,.12),transparent 60%),
+    radial-gradient(860px 320px at -8% 2%,rgba(205,160,75,.09),transparent 60%),
+    var(--bg)
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr}
+.top{
+  padding:10px 12px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);z-index:20
+}
+.brand .k{font:10px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.brand .t{font-size:17px;font-weight:700;margin-top:2px}
+.views{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
+.viewBtn{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.viewBtn.on{background:var(--ink);color:var(--bg)}
+.topActions{justify-self:end;display:flex;gap:7px}
+.icon{width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);color:var(--ink)}
+
+.main{min-height:0;position:relative}
+.view{display:none;height:100%;overflow:auto;padding:12px}
+.view.show{display:block}
+.card{
+  border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:var(--shadow)
+}
+.label{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 11px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+.btn.ghost{background:transparent}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 9px;font:10px var(--mono);color:var(--muted)}
+.pill.hot{color:var(--ink);border-color:var(--line2)}
+.pill.user{color:var(--gold);border-color:var(--gold)}
+
+.workGrid{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+@media(max-width:900px){.workGrid{grid-template-columns:1fr}.side{display:none}}
+.workCard{display:flex;flex-direction:column;min-height:calc(100vh - 86px);overflow:hidden}
+.workHead{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.workMeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.workBody{flex:1;display:grid;place-items:center;padding:22px;overflow:auto}
+.workText{max-width:860px;font-size:clamp(22px,3vw,42px);line-height:1.08;letter-spacing:-.02em}
+.workText small{display:block;font-size:12px;color:var(--muted);font-family:var(--mono);line-height:1.5;margin-top:18px;letter-spacing:.04em}
+.workDock{padding:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:7px}
+.workDock input{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 11px;outline:none}
+.side{overflow:auto}
+.side .inner{padding:13px}
+.stat{padding:10px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.02);margin-top:9px}
+.stat b{display:block;font-size:13px}
+.stat span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+
+.trialShell{max-width:1080px;margin:0 auto;display:grid;gap:12px}
+.trialHero{padding:16px}
+.trialHero h1{font-size:24px;margin:3px 0 0}
+.trialHero p{font-size:13px;color:var(--muted);line-height:1.45;margin:7px 0 0}
+.trialStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media(max-width:720px){.trialStats{grid-template-columns:1fr 1fr}}
+.metric{border:1px solid var(--line);border-radius:13px;padding:10px;background:rgba(255,255,255,.02)}
+.metric b{display:block;font-size:22px}
+.metric span{display:block;font:10px var(--mono);color:var(--muted);margin-top:4px}
+.trialPanel{padding:14px}
+.trialTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.trialTitle{font-size:20px;font-weight:700}
+.condition{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 10px;font:10px var(--mono);letter-spacing:.08em
+}
+.condition.run{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.condition.plain{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.trialBody{margin-top:12px}
+.runProjection{
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.02)
+}
+.runProjection .focus{padding:18px;font-size:24px;line-height:1.12}
+.runProjection .rail{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-top:1px solid var(--line)}
+.runProjection .rail span{border:1px solid var(--line);border-radius:10px;padding:7px 6px;text-align:center;font:9px var(--mono);color:var(--muted)}
+.plainProjection{
+  border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.02)
+}
+.plainProjection h3{margin:0;font-size:16px}
+.plainProjection .line{font-size:14px;line-height:1.45;margin-top:10px}
+.sourceBox{margin-top:10px;padding:10px;border:1px dashed var(--line2);border-radius:12px;font:12px/1.5 var(--mono);display:none}
+.sourceBox.show{display:block}
+.routeRow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.routeBtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 9px;font:10px var(--mono)}
+.routeBtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.receipt{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.receipt .full{grid-column:1/-1}
+@media(max-width:700px){.receipt{grid-template-columns:1fr}.receipt .full{grid-column:auto}}
+textarea{
+  width:100%;min-height:78px;border:1px solid var(--line);background:rgba(0,0,0,.12);color:var(--ink);border-radius:12px;padding:10px 11px;resize:vertical;outline:none
+}
+body.paper textarea{background:rgba(255,255,255,.45)}
+.fieldLabel{display:block;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.ratingRow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+@media(max-width:650px){.ratingRow{grid-template-columns:1fr}}
+.rating{border:1px solid var(--line);border-radius:12px;padding:10px}
+.rating select{width:100%;margin-top:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px}
+.trialActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.compare{grid-template-columns:1fr}}
+.compareCard{border:1px solid var(--line);border-radius:15px;padding:12px}
+.compareCard h3{margin:0 0 8px}
+.compareGrid{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;font-size:13px}
+.compareGrid .k{font:10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.compareReceipt{margin-top:10px;padding:10px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;line-height:1.4}
+.winnerRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.fieldWrap{height:calc(100vh - 90px);position:relative}
+.fieldWrap svg{width:100%;height:100%;display:block}
+.emptyField{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:24px;pointer-events:none}
+.emptyField b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.ledgerList{max-width:980px;margin:0 auto;display:grid;gap:8px}
+.event{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));padding:11px 12px}
+.event .meta{font:10px var(--mono);color:var(--muted);margin-top:5px}
+
+.drawer{
+  position:fixed;right:10px;top:58px;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 120px);overflow:auto;z-index:70;
+  display:none;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--shadow)
+}
+.drawer.show{display:block}
+.drawer .inner{padding:13px}
+.drawer .sec{padding:10px 0;border-top:1px solid var(--line)}
+.drawer .sec:first-child{border-top:0;padding-top:0}
+.drawer .buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.small{font-size:12px;color:var(--muted);line-height:1.4}
+.hidden{display:none!important}
+.toast{
+  position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:100;opacity:0;pointer-events:none;transition:.15s;
+  padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);box-shadow:var(--shadow);font:10px var(--mono)
+}
+.toast.show{opacity:1}
+
+@media(max-width:640px){
+  .top{grid-template-columns:1fr auto}
+  .views{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:30}
+  .main{padding-top:42px}
+  .brand .t{font-size:15px}
+  .viewBtn{padding:7px 8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="k">RUNFIELD // PROOF HARNESS V7</div>
+      <div class="t">Same task. Alternate projection. Measured Return.</div>
+    </div>
+    <nav class="views">
+      <button class="viewBtn on" data-view="work">WORK</button>
+      <button class="viewBtn" data-view="trial">TRIAL</button>
+      <button class="viewBtn" data-view="field">FIELD</button>
+      <button class="viewBtn" data-view="ledger">LEDGER</button>
+    </nav>
+    <div class="topActions">
+      <button class="icon" id="themeBtn">◐</button>
+      <button class="icon" id="settingsBtn">⋯</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="view show" id="view-work">
+      <div class="workGrid">
+        <article class="card workCard">
+          <div class="workHead">
+            <div>
+              <div class="label">Canonical work queue</div>
+              <div id="workId" style="font:12px var(--mono);margin-top:4px"></div>
+              <div id="workMeta" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"></div>
+            </div>
+            <button class="btn" id="workSource">Source</button>
+          </div>
+          <div class="workBody"><div class="workText" id="workText"></div></div>
+          <div class="workDock">
+            <button class="btn" id="workNext">Next</button>
+            <input id="workDelta" placeholder="visible delta / result"/>
+            <button class="btn gold" id="workReturn">Return</button>
+          </div>
+        </article>
+        <aside class="card side"><div class="inner">
+          <div class="label">Canon</div>
+          <div class="stat"><b id="canonReturned">0 returned</b><span id="canonStats">No promoted experiment receipts yet.</span></div>
+          <div class="stat"><b>Next experiment</b><span>Run paired RUN vs PLAIN trials on frozen copies. Promote only after comparison.</span></div>
+          <div class="stat"><b>FIELD rule</b><span>FIELD renders promoted Returns and accepted relations only. Trial artifacts do not leak into canon.</span></div>
+        </div></aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-trial">
+      <div class="trialShell">
+        <article class="card trialHero">
+          <div class="label">E-WF01 + E-WF02</div>
+          <h1>Paired projection trial</h1>
+          <p>Take one frozen unit. Produce the same Return receipt once in RUN and once in PLAIN. Order is randomized. Trial events stay sandboxed until you explicitly promote one receipt.</p>
+          <div class="trialStats">
+            <div class="metric"><b id="trialCount">0</b><span>paired trials</span></div>
+            <div class="metric"><b id="runMedian">—</b><span>RUN median time</span></div>
+            <div class="metric"><b id="plainMedian">—</b><span>PLAIN median time</span></div>
+            <div class="metric"><b id="reuseDelta">—</b><span>reuse-rating Δ</span></div>
+          </div>
+          <div class="trialActions">
+            <button class="btn gold" id="startTrial">Start paired trial</button>
+            <button class="btn" id="chooseUnit">Choose unit</button>
+          </div>
+        </article>
+
+        <article class="card trialPanel" id="trialPanel"></article>
+      </div>
+    </section>
+
+    <section class="view" id="view-field">
+      <div class="fieldWrap">
+        <svg id="fieldSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="emptyField" id="emptyField"><div><b>Nothing earned yet.</b>Promote Returns or accept canonical relations before FIELD gets marks.</div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-ledger"><div class="ledgerList" id="ledgerList"></div></section>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer">
+  <div class="inner">
+    <div class="sec">
+      <div class="label">Protocol</div>
+      <div class="small">Trial copies are non-canonical. Paired order is randomized. Same unit + same output fields. Compare time, source opens, interactions, clarity, confidence, reuse intent, and actual receipts.</div>
+    </div>
+    <div class="sec">
+      <div class="label">Actions</div>
+      <div class="buttons">
+        <button class="btn" id="exportMd">Export report</button>
+        <button class="btn" id="exportJson">Export JSON</button>
+        <button class="btn" id="importBtn">Import JSON</button>
+        <input class="hidden" id="importFile" type="file" accept=".json,application/json"/>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const KEY = "runfield-proof-harness-v7";
+
+  const units = [
+    {
+      id:"u:user-sync", sourceClass:"USER", q:"Q0 PURPOSE", op:"DESIGN", priority:5,
+      text:"Synchronize this thread with concurrent projects and recent discussions, refine the forward plan, then pursue the vision with a working artifact.",
+      exact:"Synchronize and update this thread bearing in mind all the concurrent threads, separate projects, and recent discussions; review and refine forward plans; pursue the vision and build after relevant contemplations.",
+      routes:["Real Return Run","Plain List Ablation","Ω Bridge after proof"]
+    },
+    {
+      id:"u:field-earned", sourceClass:"DECISION", q:"Q6 PERCEPTION", op:"DESIGN", priority:4,
+      text:"FIELD becomes meaningful only after accepted relations and Returns accumulate; visual structure must be generated by real structure.",
+      exact:"If actual accepted relations accumulate, FIELD/BRUSH becomes meaningful. Beauty should be generated by real accepted paths, alternatives, convergence, seams, and Returns.",
+      routes:["Preserve as constraint","Falsify with ablation","Promote if measured"]
+    },
+    {
+      id:"u:run-spine", sourceClass:"CANON", q:"Q2 STRUCTURE", op:"COMPOSE", priority:4,
+      text:"Keep research coordinates separate from the work cycle. RUN is OBSERVE → TARGET → ROUTES → TEST → RESULT → RETURN.",
+      exact:"Research coordinate Q0–Q8 × OPERATOR answers what kind of unresolved distinction this is. Work cycle OBSERVE → TARGET → ROUTES → TEST → RESULT → RETURN answers what we are doing now.",
+      routes:["Preserve as constraint","Test against real work","Bridge to Ω events"]
+    },
+    {
+      id:"u:play-relay", sourceClass:"PROJECT_ATLAS", q:"Q7 FALSIFY", op:"TEST", priority:3,
+      text:"Game kernels enter Atlas only if they pass pleasure, causality, replay, transfer, return, and consent.",
+      exact:"Integrate only kernels that pass PLEASURE + CAUSALITY + REPLAY + TRANSFER + RETURN + CONSENT. Atlas routes provenance rather than forcing one genre.",
+      routes:["Cross-surface relay","Hold integration","Run playable micro-test"]
+    }
+  ];
+
+  const defaults = {
+    paper:false, view:"work", selected:"u:user-sync",
+    canon:{events:[],relations:[]},
+    trials:[],
+    activeTrial:null
+  };
+  let app = structuredClone(defaults);
+
+  function storageGet(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(app))}catch(e){}}
+  function mergeDeep(t,s){for(const[k,v]of Object.entries(s||{})){if(v&&typeof v==="object"&&!Array.isArray(v))t[k]=mergeDeep(t[k]||{},v);else t[k]=v}return t}
+  function load(){const raw=storageGet();if(raw){try{app=mergeDeep(structuredClone(defaults),JSON.parse(raw))}catch(e){}}render()}
+
+  function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1300)}
+  function unitById(id){return units.find(u=>u.id===id)||units[0]}
+  function setView(v){app.view=v;save();render()}
+
+  function canonWorld(){
+    const state=Object.fromEntries(units.map(u=>[u.id,{...u,returned:null}]));
+    for(const e of app.canon.events){
+      if(e.type==="RETURN"&&state[e.unitId])state[e.unitId].returned=e.receipt;
+    }
+    return state;
+  }
+
+  function render(){
+    document.body.classList.toggle("paper",app.paper);
+    $$(".viewBtn").forEach(b=>b.classList.toggle("on",b.dataset.view===app.view));
+    ["work","trial","field","ledger"].forEach(v=>$("#view-"+v).classList.toggle("show",app.view===v));
+    renderWork();renderTrial();renderField();renderLedger();renderTrialStats();
+  }
+
+  function renderWork(){
+    const u=unitById(app.selected), cw=canonWorld();
+    $("#workId").textContent=u.id;
+    $("#workMeta").innerHTML=`<span class="pill ${u.sourceClass==="USER"?"user":""}">${u.sourceClass}</span><span class="pill hot">${u.q}</span><span class="pill">${u.op}</span>${cw[u.id].returned?'<span class="pill" style="color:var(--green)">returned</span>':""}`;
+    $("#workText").innerHTML=`${esc(u.text)}<small>${esc(u.exact)}</small>`;
+    const ret=Object.values(cw).filter(x=>x.returned).length;
+    $("#canonReturned").textContent=`${ret}/${units.length} returned`;
+    $("#canonStats").textContent=ret?`${app.canon.events.length} canonical events.`:"No promoted experiment receipts yet.";
+  }
+
+  function trialTemplate(){
+    return {
+      id:"t:"+Date.now().toString(36),
+      unitId:app.selected,
+      order:Math.random()<.5?["run","plain"]:["plain","run"],
+      index:0,
+      startedAt:new Date().toISOString(),
+      passStartedAt:Date.now(),
+      passes:{run:null,plain:null},
+      draft:{route:null,delta:"",residue:"",next:"",clarity:3,confidence:3,reuse:3,sourceOpens:0,actions:0},
+      complete:false,promoted:null
+    };
+  }
+
+  function startTrial(){
+    if(app.activeTrial && !app.activeTrial.complete){
+      if(!confirm("Replace the unfinished trial?"))return;
+    }
+    app.activeTrial=trialTemplate();
+    save();setView("trial");
+  }
+
+  function currentCondition(){return app.activeTrial?app.activeTrial.order[app.activeTrial.index]:null}
+
+  function renderTrial(){
+    const p=$("#trialPanel");
+    if(!app.activeTrial){
+      p.innerHTML=`<div class="label">No active trial</div><div style="font-size:20px;font-weight:700;margin-top:5px">Start with the currently selected canonical unit.</div><p class="muted" style="line-height:1.45">The harness will randomize whether RUN or PLAIN comes first. Neither pass mutates canon.</p>`;
+      return;
+    }
+    const t=app.activeTrial,u=unitById(t.unitId);
+    if(t.complete){renderComparison(p,t,u);return}
+    const cond=currentCondition(), d=t.draft;
+    const header=`<div class="trialTop"><div><div class="label">Pass ${t.index+1}/2 · frozen unit ${esc(u.id)}</div><div class="trialTitle">${cond==="run"?"RUN projection":"PLAIN control"}</div></div><span class="condition ${cond}">${cond.toUpperCase()}</span></div>`;
+    const projection=cond==="run"?runProjection(u,d):plainProjection(u,d);
+    p.innerHTML=header+`<div class="trialBody">${projection}${receiptForm(d)}${ratings(d)}<div class="trialActions"><button class="btn primary" id="finishPass">Finish pass</button><button class="btn" id="cancelTrial">Cancel trial</button></div></div>`;
+    bindTrialControls();
+  }
+
+  function runProjection(u,d){
+    return `<div class="runProjection">
+      <div class="focus"><div class="label">Target identity</div><div style="margin-top:7px">${esc(u.text)}</div></div>
+      <div style="padding:10px;border-top:1px solid var(--line)">
+        <button class="btn" id="trialSourceBtn">Exact source</button>
+        <div class="sourceBox" id="trialSourceBox">${esc(u.exact)}</div>
+        <div class="routeRow">${u.routes.map(r=>`<button class="routeBtn ${d.route===r?"on":""}" data-route="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+      </div>
+      <div class="rail"><span>OBSERVE</span><span>ROUTES</span><span>RESULT</span><span>RETURN</span></div>
+    </div>`;
+  }
+  function plainProjection(u,d){
+    return `<div class="plainProjection">
+      <h3>${esc(u.id)}</h3>
+      <div class="line"><b>Task:</b> ${esc(u.text)}</div>
+      <div class="line"><b>Class:</b> ${esc(u.sourceClass)} · <b>Q:</b> ${esc(u.q)} · <b>OP:</b> ${esc(u.op)}</div>
+      <div class="line"><button class="btn" id="trialSourceBtn">Show exact source</button></div>
+      <div class="sourceBox" id="trialSourceBox">${esc(u.exact)}</div>
+      <div class="line"><b>Routes:</b></div>
+      <div class="routeRow">${u.routes.map(r=>`<button class="routeBtn ${d.route===r?"on":""}" data-route="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+    </div>`;
+  }
+  function receiptForm(d){
+    return `<div class="receipt">
+      <div class="full"><label class="fieldLabel">Visible delta</label><textarea data-draft="delta">${esc(d.delta)}</textarea></div>
+      <div><label class="fieldLabel">Residue</label><textarea data-draft="residue">${esc(d.residue)}</textarea></div>
+      <div><label class="fieldLabel">Next</label><textarea data-draft="next">${esc(d.next)}</textarea></div>
+    </div>`;
+  }
+  function ratings(d){
+    const opts=v=>[1,2,3,4,5].map(n=>`<option value="${n}" ${n==v?"selected":""}>${n}</option>`).join("");
+    return `<div class="ratingRow">
+      <div class="rating"><label class="fieldLabel">Clarity 1–5</label><select data-rating="clarity">${opts(d.clarity)}</select></div>
+      <div class="rating"><label class="fieldLabel">Confidence 1–5</label><select data-rating="confidence">${opts(d.confidence)}</select></div>
+      <div class="rating"><label class="fieldLabel">Would reuse 1–5</label><select data-rating="reuse">${opts(d.reuse)}</select></div>
+    </div>`;
+  }
+
+  function bindTrialControls(){
+    const t=app.activeTrial,d=t.draft;
+    $("#trialSourceBtn").onclick=()=>{
+      const box=$("#trialSourceBox");box.classList.toggle("show");d.sourceOpens++;d.actions++;save()
+    };
+    $$("[data-route]").forEach(b=>b.onclick=()=>{d.route=b.dataset.route;d.actions++;save();renderTrial()});
+    $$("[data-draft]").forEach(el=>el.oninput=()=>{d[el.dataset.draft]=el.value;save()});
+    $$("[data-rating]").forEach(el=>el.onchange=()=>{d[el.dataset.rating]=Number(el.value);save()});
+    $("#finishPass").onclick=finishPass;
+    $("#cancelTrial").onclick=()=>{if(confirm("Cancel this paired trial?")){app.activeTrial=null;save();render()}};
+  }
+
+  function finishPass(){
+    const t=app.activeTrial,d=t.draft;
+    if(!d.delta.trim()||!d.next.trim()){toast("Delta and Next are required");return}
+    const cond=currentCondition();
+    t.passes[cond]={
+      condition:cond,
+      durationMs:Date.now()-t.passStartedAt,
+      route:d.route,
+      delta:d.delta.trim(),
+      residue:d.residue.trim(),
+      next:d.next.trim(),
+      clarity:d.clarity,confidence:d.confidence,reuse:d.reuse,
+      sourceOpens:d.sourceOpens,actions:d.actions,
+      finishedAt:new Date().toISOString()
+    };
+    if(t.index===0){
+      t.index=1;t.passStartedAt=Date.now();
+      t.draft={route:null,delta:"",residue:"",next:"",clarity:3,confidence:3,reuse:3,sourceOpens:0,actions:0};
+    }else{
+      t.complete=true;
+      app.trials.push(JSON.parse(JSON.stringify(t)));
+    }
+    save();render();
+  }
+
+  function renderComparison(p,t,u){
+    const r=t.passes.run, q=t.passes.plain;
+    const card=x=>`<div class="compareCard"><h3>${x.condition.toUpperCase()}</h3>
+      <div class="compareGrid">
+        <div class="k">time</div><div>${fmtMs(x.durationMs)}</div>
+        <div class="k">source opens</div><div>${x.sourceOpens}</div>
+        <div class="k">actions</div><div>${x.actions}</div>
+        <div class="k">clarity</div><div>${x.clarity}/5</div>
+        <div class="k">confidence</div><div>${x.confidence}/5</div>
+        <div class="k">reuse</div><div>${x.reuse}/5</div>
+        <div class="k">route</div><div>${esc(x.route||"—")}</div>
+      </div>
+      <div class="compareReceipt"><b>Δ</b> ${esc(x.delta)}<br><b>Residue</b> ${esc(x.residue||"—")}<br><b>Next</b> ${esc(x.next)}</div>
+    </div>`;
+    p.innerHTML=`<div class="trialTop"><div><div class="label">Paired trial complete</div><div class="trialTitle">${esc(u.id)}</div></div><span class="condition">ORDER ${t.order.join(" → ").toUpperCase()}</span></div>
+      <div class="compare" style="margin-top:12px">${card(r)}${card(q)}</div>
+      <div class="winnerRow">
+        <button class="btn gold" data-promote="run">Promote RUN receipt</button>
+        <button class="btn gold" data-promote="plain">Promote PLAIN receipt</button>
+        <button class="btn" id="archiveTrial">Archive without promotion</button>
+        <button class="btn" id="newTrial">New paired trial</button>
+      </div>`;
+    $$("[data-promote]").forEach(b=>b.onclick=()=>promoteTrial(b.dataset.promote));
+    $("#archiveTrial").onclick=()=>{app.activeTrial=null;save();render()};
+    $("#newTrial").onclick=()=>{app.activeTrial=trialTemplate();save();render()};
+  }
+
+  function promoteTrial(cond){
+    const t=app.activeTrial, pass=t.passes[cond];
+    app.canon.events.push({
+      id:"e:"+Date.now().toString(36),type:"RETURN",unitId:t.unitId,
+      receipt:{delta:pass.delta,residue:pass.residue,next:pass.next,fromTrial:t.id,condition:cond},
+      at:new Date().toISOString()
+    });
+    t.promoted=cond;
+    const last=app.trials.find(x=>x.id===t.id);if(last)last.promoted=cond;
+    app.activeTrial=null;
+    save();setView("work");toast(`${cond.toUpperCase()} receipt promoted`);
+  }
+
+  function renderTrialStats(){
+    $("#trialCount").textContent=app.trials.length;
+    const run=app.trials.map(t=>t.passes.run?.durationMs).filter(Boolean);
+    const plain=app.trials.map(t=>t.passes.plain?.durationMs).filter(Boolean);
+    $("#runMedian").textContent=run.length?fmtMs(median(run)):"—";
+    $("#plainMedian").textContent=plain.length?fmtMs(median(plain)):"—";
+    const deltas=app.trials.map(t=>(t.passes.run?.reuse||0)-(t.passes.plain?.reuse||0));
+    $("#reuseDelta").textContent=deltas.length?(avg(deltas)>=0?"+":"")+avg(deltas).toFixed(1):"—";
+  }
+  function median(a){const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+  function avg(a){return a.reduce((x,y)=>x+y,0)/a.length}
+  function fmtMs(ms){const s=ms/1000;return s<60?s.toFixed(1)+"s":(s/60).toFixed(1)+"m"}
+
+  function renderField(){
+    const svg=$("#fieldSvg"), cw=canonWorld(), returned=Object.values(cw).filter(u=>u.returned);
+    const pos={};
+    units.forEach((u,i)=>pos[u.id]={x:180+(i%2)*520,y:170+Math.floor(i/2)*240});
+    let out="";
+    for(const r of app.canon.relations){
+      const a=pos[r.from],b=pos[r.to];if(!a||!b)continue;
+      out+=`<path d="M${a.x} ${a.y} Q${(a.x+b.x)/2} ${(a.y+b.y)/2-60} ${b.x} ${b.y}" fill="none" stroke="var(--blue)" stroke-width="3" opacity=".55"/>`;
+    }
+    for(const u of units){
+      const p=pos[u.id],ret=cw[u.id].returned;
+      out+=`<g data-field="${esc(u.id)}" style="cursor:pointer">
+        ${ret?`<circle cx="${p.x}" cy="${p.y}" r="38" fill="none" stroke="var(--gold)" stroke-width="2"/>`:""}
+        <circle cx="${p.x}" cy="${p.y}" r="24" fill="var(--panel2)" stroke="var(--line2)"/>
+        <circle cx="${p.x}" cy="${p.y}" r="5" fill="${ret?"var(--gold)":"var(--muted)"}"/>
+        <text x="${p.x}" y="${p.y+48}" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="var(--mono)">${esc(u.id.replace("u:",""))}</text>
+      </g>`;
+    }
+    svg.innerHTML=out;
+    $("#emptyField").classList.toggle("hidden",returned.length>0||app.canon.relations.length>0);
+    $$("[data-field]").forEach(g=>g.onclick=()=>{app.selected=g.dataset.field;save();setView("work")});
+  }
+
+  function renderLedger(){
+    const items=[];
+    for(const e of [...app.canon.events].reverse()){
+      items.push(`<div class="event"><b>CANON ${esc(e.type)}</b> · ${esc(e.unitId)}<div>${esc(e.receipt?.delta||"")}</div><div class="meta">${esc(e.at)}</div></div>`)
+    }
+    for(const t of [...app.trials].reverse()){
+      items.push(`<div class="event"><b>TRIAL ${esc(t.id)}</b> · ${esc(t.unitId)} · ${t.order.join(" → ")}${t.promoted?` · promoted ${t.promoted}`:""}<div class="meta">RUN ${fmtMs(t.passes.run.durationMs)} / reuse ${t.passes.run.reuse} · PLAIN ${fmtMs(t.passes.plain.durationMs)} / reuse ${t.passes.plain.reuse}</div></div>`)
+    }
+    $("#ledgerList").innerHTML=items.length?items.join(""):`<div class="event"><b>No evidence yet.</b><div class="meta">Run a paired trial or create a canonical Return.</div></div>`;
+  }
+
+  function workReturn(){
+    const val=$("#workDelta").value.trim();if(!val){toast("Add a visible delta first");return}
+    app.canon.events.push({id:"e:"+Date.now().toString(36),type:"RETURN",unitId:app.selected,receipt:{delta:val,residue:"",next:""},at:new Date().toISOString()});
+    $("#workDelta").value="";save();render();toast("Canonical Return recorded")
+  }
+
+  function exportMd(){
+    const lines=["# RUNFIELD // Proof Harness v7","","## Trials"];
+    for(const t of app.trials){
+      lines.push(`### ${t.id} · ${t.unitId}`,`order: ${t.order.join(" → ")}`,`promoted: ${t.promoted||"—"}`,
+        `RUN: ${fmtMs(t.passes.run.durationMs)} · clarity ${t.passes.run.clarity} · confidence ${t.passes.run.confidence} · reuse ${t.passes.run.reuse}`,
+        `RUN receipt: ${t.passes.run.delta} / residue: ${t.passes.run.residue||"—"} / next: ${t.passes.run.next}`,
+        `PLAIN: ${fmtMs(t.passes.plain.durationMs)} · clarity ${t.passes.plain.clarity} · confidence ${t.passes.plain.confidence} · reuse ${t.passes.plain.reuse}`,
+        `PLAIN receipt: ${t.passes.plain.delta} / residue: ${t.passes.plain.residue||"—"} / next: ${t.passes.plain.next}`,"")
+    }
+    lines.push("## Canonical Returns");
+    for(const e of app.canon.events)lines.push(`- ${e.unitId}: ${e.receipt.delta} (${e.receipt.condition||"direct"})`);
+    return lines.join("\n");
+  }
+  function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+
+  $$(".viewBtn").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+  $("#themeBtn").onclick=()=>{app.paper=!app.paper;save();render()};
+  $("#settingsBtn").onclick=()=>$("#drawer").classList.toggle("show");
+  $("#startTrial").onclick=startTrial;
+  $("#chooseUnit").onclick=()=>{
+    const labels=units.map((u,i)=>`${i+1}. ${u.id}`).join("\n");
+    const n=Number(prompt(`Choose unit:\n${labels}`,"1"));
+    if(n>=1&&n<=units.length){app.selected=units[n-1].id;save();toast(`Selected ${app.selected}`)}
+  };
+  $("#workNext").onclick=()=>{let i=units.findIndex(u=>u.id===app.selected);app.selected=units[(i+1)%units.length].id;save();render()};
+  $("#workReturn").onclick=workReturn;
+  $("#workSource").onclick=()=>alert(unitById(app.selected).exact);
+
+  $("#exportMd").onclick=()=>download("runfield-proof-harness-v7.md",exportMd(),"text/markdown");
+  $("#exportJson").onclick=()=>download("runfield-proof-harness-v7.json",JSON.stringify(app,null,2),"application/json");
+  $("#importBtn").onclick=()=>$("#importFile").click();
+  $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{app=mergeDeep(structuredClone(defaults),JSON.parse(String(ev.target.result||"{}")));save();render();toast("Import complete")}catch(err){toast("Invalid JSON")}};r.readAsText(f);e.target.value=""};
+  $("#resetBtn").onclick=()=>{if(confirm("Reset local v7 state?")){app=structuredClone(defaults);save();render()}};
+
+  load();
+})();
+</script>
+</body>
+</html>

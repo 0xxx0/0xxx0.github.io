@@ -1,0 +1,68 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Another Way · ANTHROPY</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px 18px 60px;max-width:600px;background:#f8f2df;color:#142d30;font:18px/1.42 Georgia,serif;--red:#ac331e}header,footer,small,button,summary,#meta{font:12px/1.5 system-ui;letter-spacing:.05em}header,footer,#meta{display:flex;justify-content:space-between;align-items:center;border-top:1px solid;padding-top:8px}header{letter-spacing:.15em}h1{font:italic 2.45em/1 Georgia;margin:18px 0 4px;letter-spacing:-.05em}p{margin:.55em 0 1em}svg{display:block;width:100%;max-width:435px;margin:auto;touch-action:pan-y}button,summary{border:none;background:none;color:inherit;cursor:pointer;padding:11px 4px}button:hover,summary:hover,a,b,#state{color:var(--red)}#meta{border:0;margin:0 auto 14px;max-width:420px}#meta button{border:1px solid;padding:9px}#score{border-block:1px solid;padding:10px 0}.line{width:100%;display:grid;grid-template-columns:24px 1fr auto;align-items:center;text-align:left;font:19px/1.25 Georgia;letter-spacing:0;min-height:46px}.line span{color:var(--red);font:12px monospace}.line em{font:11px system-ui;letter-spacing:.07em}h2{font:normal 1.6em/1.1 Georgia;margin:12px 0 6px}#move{border-left:3px solid var(--red);padding-left:15px;margin:24px 0}details{border-top:1px solid}summary{padding:16px 0;text-transform:uppercase;letter-spacing:.12em}#raw{font:15px/1.5 monospace;white-space:pre;overflow:auto;text-align:center}mark{background:#ebd5b9;color:#802815}footer{margin-top:12px}#route{font:22px monospace;letter-spacing:.23em;text-align:center;margin:13px 0}#route div+div{margin-top:3px}#route i{font-style:normal;color:var(--red)}#route i.lit{background:#a6321d;color:white}#trace{width:100%;border:1px solid}#dial{cursor:crosshair}#intro{font-size:16px;margin:8px 0}#key{display:none}
+@page{size:A4;margin:12mm}@media print{body{max-width:none;padding:0;background:white;font-size:15px}details,footer,#intro,#meta button,#trace{display:none}#key{display:block}svg{width:106mm}#meta{justify-content:center;margin:0}h1{text-align:center;margin:6px}#route{font-size:17px}.line{min-height:0;padding:4px;font-size:16px}#score{columns:2;column-gap:20px}.line{break-inside:avoid}#move{margin:14px 0}#route div+div{margin-top:0}}
+</style>
+<header><span>ANTHROPY　/　RESOLUTE</span><span>末未来</span></header>
+<h1>Another Way</h1>
+<p id=intro>Touch the rim to change the poem. Or change one line below and watch where it takes you.</p>
+<svg viewBox="-240 -240 480 480" id=dial role=img aria-label="64 six-line figures in a circular sequence. Each neighbour changes one line."></svg>
+<div id=meta><button id=prev aria-label="Previous figure">← One turn</button><span id=state></span><button id=next aria-label="Next figure">One turn →</button></div>
+<div id=score></div>
+<section id=move aria-live=polite><small id=why></small><h2 id=act></h2><div id=note></div></section>
+<div id=route></div><button id=trace>Trace the turn　↳</button>
+<small id=key>Read each pair across, then back. The outside ring changes one line at every step. The inner three lines describe the reader, the outer three describe the room. ANTHROPY, draft rows 106–107 and 110–111, first ten letters. Poem and action are a new response.</small>
+<details open><summary>Set the six conditions</summary><div id=choices></div><p><small>Read from the foot of the figure upwards. Lines 1–3 describe you. Lines 4–6 describe the situation. A solid line means yes. Change the scale freely, from one brushstroke to the whole wall.</small></p><button id=reset>Return to the late reading ↺</button></details>
+<details><summary>The original turn　/　source</summary><div id=raw></div><p>Trace the first ten letters of each tinted row. Go right across the first, down one, then left across the next. The same movement gives two different instructions. The right margin has its own voice.</p><p>The margin reads <b>YOURSADVERSITY</b>. Try YOURS × ADVERSITY. The extra S sits beside the backwards DON’T FORGET. Dropping it would make the phrase smoother and lose a letter.</p><small><a href="https://forge-pages.metaname.chatgpt.site/">GP-2021-EN-POETRY~anthropy(draft)</a> · lines 97–115 per the Foundry transcription supplied in the conversation. Blank rows retained. The highlighted fragments remain separate.</small></details>
+<details><summary>How the wheel works</summary><p>Six switches make 64 readings. Count around the rim in reflected binary Gray code. Neighbours differ by one switch, even across midnight. The six rings show which switches are on, from the centre out. The red spoke marks your position.</p><p>The number gives a seat on this wheel. It has no predictive meaning. This is a new use of the six-line form. The verse answers the warm chair in Nine Gates. The two letter paths come from ANTHROPY.</p><p>The action checks permission, timing and energy first. Then it checks whether you know the next move, can undo it and still want the outcome. Many readings can lead to the same act.</p></details>
+<footer><button id=save>Save reading ↓ TXT</button><a href="https://0xxx0.github.io/sleeper/axis-score.html">Field ↗</a><button onclick="print()">Print A4</button></footer>
+<script>
+const $=s=>document.getElementById(s),raw=["R E M E M B E R M E  +","Y L R E D N E T O S  x","","","O T N E M O M E N O  Y  ","I W I L L B E Y O U  O  ","Y R A S R E V D A R  U ","N E W C O N T R O L  R  ","T E G R O F T N O D  S","F I N I S H W H A T  A  ","D E T R A T S U O Y  D  ","C H A N G E T I L L  V  ","E I D L L I W U O Y  E  ","R E S O L U T E L Y  R  ","Y A W R E H T O N A  S","A B I D E S E R V E  I","T E N E T L E V E L  T","P U R P O S E F U L  Y","    D E _ F I E D         "]
+$('raw').innerHTML=raw.map((r,i)=>[9,10,13,14].includes(i)?'<mark>'+r.slice(0,19)+'</mark>'+r.slice(19):r).join('\n')
+const asks=['Do I still want the result?','Have I enough energy?','Can I name the next move?','Can I undo it?','Is this mine to decide?','Is the time right?'],verse=[
+['I came to give the key back.','I came to claim my seat.'],
+['The chair still holds my shape.','I lift it by the back.'],
+['A moth rehearses every door.','One door lets in the rain.'],
+['The ink has bitten through.','The chalk comes off in milk.'],
+['A hand still holds the rope.','The bell is mine to ring.'],
+['I leave its mouth full of night.','I let the morning in.']]
+const ring=Array.from({length:64},(_,i)=>i^(i>>1)),red='#ab361f',ink='#142d30'
+let n=29,timer
+const bit=(j,m=n)=>(m>>j)&1
+function wheel(){
+let s='',pos=ring.indexOf(n)
+for(let i=0;i<64;i++){
+let a=i*360/64,m=ring[i],c=m===n?red:ink
+s+='<g transform="rotate('+a+')">'
+if(i%4===0)s+='<text y="-225" text-anchor="middle" font-family="monospace" font-size="9" fill="'+c+'">'+String(i).padStart(2,'0')+'</text>'
+for(let j=0;j<6;j++){
+let y=-(180+j*6),r=66+17*j
+s+='<path d="M-7 '+y+(bit(j,m)?'h14':'h5m4 0h5')+'" stroke="'+c+'" stroke-width="'+(m===n?4:2.5)+'"/>'
+s+='<path d="M0 -'+(r-7)+'v14" stroke="'+(bit(j,m)?ink:'#d8cfb5')+'" stroke-width="'+(r*.084)+'"/>'
+}
+s+='<path d="M0 -160v'+(i%8===0?-13:-5)+'" stroke="'+c+'"/></g>'
+}
+s+='<g transform="rotate('+pos*360/64+')"><path d="M0 -54V-174" stroke="'+red+'" stroke-width="3"/><circle cy="-216" r="4" fill="'+red+'"/></g>'
+for(let j=0;j<6;j++)s+='<path d="M-28 '+(30-j*12)+(bit(j)?'h56':'h23m10 0h23')+'" stroke="'+red+'" stroke-width="7"/>'
+$('dial').innerHTML=s
+$('state').textContent='SEAT '+String(pos).padStart(2,'0')+' / 00–63'
+}
+function draw(){
+clearInterval(timer);wheel()
+for(let id of ['score','choices']){
+$(id).innerHTML=asks.map((q,j)=>'<button class=line aria-pressed="'+!!bit(j)+'"><span>'+(j+1)+'</span>'+(id==='score'?verse[j][bit(j)]:q)+'<em>'+(id==='score'?(bit(j)?'━━':'╸ ╺'):(bit(j)?'YES':'NO'))+'</em></button>').join('')
+Array.from($(id).children).forEach((b,j)=>b.onclick=()=>{n^=1<<j;draw();$(id).children[j].focus({preventScroll:true})})
+}
+let k=[4,1,5,2,3,0].find(j=>!bit(j))??6
+let [a,b]=[['Let it go.','Keep the part you would miss. Give the rest an ending.'],['Leave a place to return.','Lay the pencil across the exact line where you stopped. Sleep.'],['Find the smallest mark.','Point to the first place the work would change. Leave one dot on a copy.'],['Make a double.','Trace the risky part on a loose sheet. Leave the original intact.'],['Leave the bell alone.','Write the question that belongs to the other person. Leave it unsent.'],['Keep the place.','Leave the key where the morning hand will find it.'],['Finish one thing.','Close the shortest open line. Look again before starting another.']][k]
+$('why').textContent=k===6?'ALL SIX OPEN':'LINE 0'+(k+1)+'　/　'+asks[k]
+$('act').textContent=a;$('note').textContent=b
+$('route').innerHTML=[9,13].map(t=>'<div>'+[0,1].map(d=>(d?'← ':'→ ')+[...raw[t+d].slice(0,19).replaceAll(' ','')].map((l,i)=>'<i data-p="'+(d?19-i:i)+'">'+l+'</i>').join('')).join('<br>')+'</div>').join('')
+}
+$('trace').onclick=()=>{clearInterval(timer);let i=0;timer=setInterval(()=>{document.querySelectorAll('#route i').forEach(e=>e.classList.toggle('lit',+e.dataset.p===i));if(++i>20)clearInterval(timer)},165)}
+$('dial').onclick=e=>{let p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('dial').getScreenCTM().inverse());if(Math.hypot(p.x,p.y)<55)return;n=ring[(Math.round(Math.atan2(p.x,-p.y)*32/Math.PI)+64)%64];draw()}
+for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{n=ring[(ring.indexOf(n)+d+64)%64];draw()}
+$('reset').onclick=()=>{n=29;draw()}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['Another Way', $('state').textContent,'',...verse.map((v,j)=>v[bit(j)]),'',...asks.map((q,j)=>q+' '+(bit(j)?'Yes':'No')),'',$('act').textContent,$('note').textContent,'','FINISH WHAT / YOU STARTED','RESOLUTELY / ANOTHER WAY','ANTHROPY · RESOLUTE'].join('\n')],{type:'text/plain'}));a.download='Another-Way-'+ring.indexOf(n)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+draw()
+</script></html>

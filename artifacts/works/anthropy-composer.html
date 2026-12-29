@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ANTHROPY COMPOSER // SOURCE↔PATH↔GLYPH↔SCORE</title>
+<style>
+:root{--bg:#060708;--p:#0c1013;--p2:#11171b;--ink:#edf0eb;--muted:#819099;--hair:#29343b;--hot:#f2a24a;--cyan:#70d6e8;--green:#9bd17d;--pink:#ef88b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button,input,select,textarea{font:inherit;color:inherit;background:#10161a;border:1px solid var(--hair);border-radius:7px;padding:7px}button{cursor:pointer}.active{border-color:var(--hot)!important;color:var(--hot)}
+#app{height:100vh;display:grid;grid-template-rows:auto 1fr}.bar{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--hair);overflow:auto;background:#090c0eee}.brand{font-weight:900;letter-spacing:.13em;white-space:nowrap;margin-right:7px}
+main{display:grid;grid-template-columns:300px 1fr 320px;min-height:0}.side{overflow:auto;background:var(--p);padding:9px}.left{border-right:1px solid var(--hair)}.right{border-left:1px solid var(--hair)}
+.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 180px;min-width:0}.canvasWrap{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%,#11181c,#030405 68%)}canvas{width:100%;height:100%;display:block}
+.readout{border-top:1px solid var(--hair);background:#080b0d;padding:9px;overflow:auto}.k{color:var(--muted);font-size:9px;letter-spacing:.13em;margin:12px 0 5px}.sub{color:var(--muted);font-size:10px}.row{display:flex;gap:5px;flex-wrap:wrap}.row>*{flex:1}.preset{padding:8px;border:1px solid var(--hair);border-radius:8px;margin-bottom:5px;background:#0d1215;cursor:pointer}.preset.sel{border-color:var(--cyan)}.preset b{display:block}.preset small{color:var(--muted)}
+textarea{width:100%;resize:vertical}.mono{white-space:pre-wrap;color:#b8c4c9}.hot{color:var(--hot)}.cyan{color:var(--cyan)}.green{color:var(--green)}.pill{display:inline-block;border:1px solid var(--hair);border-radius:999px;padding:2px 6px;margin:2px 2px 0 0;color:var(--muted);font-size:9px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.m{border:1px solid var(--hair);padding:7px;border-radius:7px}.m b{display:block;font-size:14px;color:var(--cyan)}
+#lineEditor .line{display:grid;grid-template-columns:24px 1fr auto;gap:5px;align-items:center;margin-bottom:5px}.line input{width:100%;font-size:16px}.count{color:var(--muted)}#lawcard{border:1px solid var(--hair);border-radius:8px;padding:8px;background:#0a0f12}
+#legend{position:absolute;left:8px;top:8px;background:#07090bcc;border:1px solid var(--hair);padding:6px;border-radius:7px;z-index:3;pointer-events:none}
+a{color:var(--cyan)}
+@media(max-width:950px){main{grid-template-columns:1fr}.left,.right{position:absolute;z-index:10;top:45px;bottom:0;width:min(90vw,340px);box-shadow:0 0 35px #000}.left{left:0}.right{right:0}.stage{min-height:82vh}.hideMob{display:none}}
+</style></head>
+<body><div id="app">
+<div class="bar">
+<div class="brand">ANTHROPY COMPOSER</div>
+<button data-mode="MATRIX" class="active">MATRIX</button><button data-mode="PATH">PATH</button><button data-mode="GLYPH">GLYPH</button><button data-mode="SCORE">SCORE</button><button data-mode="JUEJU">JUE JU</button>
+<button id="leftBtn">≡ SOURCE</button><button id="rightBtn">CRAFT ≡</button>
+</div>
+<main>
+<aside class="side left" id="left">
+<div class="k">PRIMARY SOURCE / SECTION</div><div id="presets"></div>
+<div class="k">EDIT SOURCE</div><textarea id="source" rows="8"></textarea>
+<div class="k">MATRIX</div>
+<div class="row"><label>width <input id="width" type="range" min="3" max="18" value="9"></label><span id="wval" class="pill">9</span></div>
+<div class="k">TRAVERSAL LAW</div>
+<select id="pathMode" style="width:100%">
+<option>ROWS</option><option>COLUMNS</option><option>BOUSTROPHEDON</option><option>DIAGONALS</option><option>SPIRAL</option><option>REVERSE</option><option>CUSTOM</option>
+</select>
+<div class="k">TRANSFORM</div><div class="row">
+<button data-x="transpose">TRANSPOSE</button><button data-x="mirrorX">MIRROR X</button><button data-x="mirrorY">MIRROR Y</button><button data-x="rotate">ROTATE</button>
+</div>
+<div class="k">SOURCE FIDELITY</div><div class="mono" id="fidelity"></div>
+</aside>
+
+<section class="stage">
+<div class="canvasWrap"><div id="legend">cell = source token · line = traversal · click cells in CUSTOM</div><canvas id="c"></canvas></div>
+<div class="readout">
+<div class="k" style="margin-top:0">CURRENT READING</div><div id="reading" class="mono"></div>
+<div class="k">EMERGENT CUTS</div><div id="cuts"></div>
+</div>
+</section>
+
+<aside class="side right" id="right">
+<div class="k">LAW CARD</div><div id="lawcard"></div>
+<div class="k">MEASURES</div><div class="metrics">
+<div class="m">TOKENS<b id="mtokens">0</b></div><div class="m">UNIQUE<b id="munique">0</b></div><div class="m">ENTROPY<b id="mentropy">0</b></div><div class="m">RETURNS<b id="mreturns">0</b></div>
+</div>
+<div class="k">COMPOSE / BIND</div><div class="row"><button id="capture">CAPTURE PATH</button><button id="clearPath">CLEAR</button><button id="play">PLAY SCORE</button></div>
+<div class="row" style="margin-top:5px"><button id="exportSvg">EXPORT SVG</button><button id="copyCard">COPY LAW CARD</button></div>
+
+<div class="k">JUE JU WORKBENCH</div>
+<div class="sub">Treat this as regulated-verse composition, not a generic 起承轉合 diagram. Character count, line relation, rhyme target and tonal pattern are separate constraints.</div>
+<div id="lineEditor">
+<div class="line"><span>1</span><input id="l1" value="未始来时末已示"><span class="count" id="c1"></span></div>
+<div class="line"><span>2</span><input id="l2" placeholder="7-character line"><span class="count" id="c2"></span></div>
+<div class="line"><span>3</span><input id="l3" placeholder="7-character line"><span class="count" id="c3"></span></div>
+<div class="line"><span>4</span><input id="l4" placeholder="7-character line"><span class="count" id="c4"></span></div>
+</div>
+<div class="row"><button id="loadJue">LOAD AS MATRIX</button><button id="rotateLines">ROTATE LINES</button></div>
+<div class="k">OPENER DIAGNOSTIC</div>
+<div class="mono" id="jdiag"></div>
+<div class="sub">Modern Mandarin tones are shown only as a rough diagnostic. Tang regulated verse depends on historical tone categories; do not treat Mandarin tone labels as authoritative.</div>
+
+<div class="k">TRANSFER TEST</div><div class="row"><button id="holdLaw">HOLD LAW → NEXT SOURCE</button><button id="holdSource">HOLD SOURCE → NEXT LAW</button></div>
+<div class="k">CAPTURES</div><div id="captures" class="mono"></div>
+</aside>
+</main></div>
+<script>
+const $=s=>document.querySelector(s),C=$('#c'),X=C.getContext('2d'),TAU=Math.PI*2;
+const PRE=[
+{name:'1 // RULE IS JUST LAW',note:'partition / connectivity / ascent',src:`nouns HELP TABLE EMYO EMPTY CHAIR AREU SKIES PHOTO LOST HOLD SOLD COULD FRAME FAST SLOW CHAOS CELLS SHIPS KANT JUST REIGN STIR QUIT JOIN INTO FIRE MOVE COME MIND LEFT MENT HARD BODY YOURS IN PART SOUL MINE GAP ANTI SOFT COOL EYES ORE RXF LUSH LIST NICE NINE SOZ ONTO SAFE GATE ELOH SLUR FLYR FINE CITY THEN THXN GUILT GAMES SHAME MUSIC DISCLOSE BELIE VERSE ENDS FACE PRIDE PAINT SLIP GAIN FAMES STORY KILL HEAT`},
+{name:'2 // MEANTOME',note:'word-square / reversal / code-seal-time-tome',src:`COME RISE SIRE IRES WHET IRES IS ERRISE FEAR SERENA DIASKR VIES ESIR ERTSSERV MEAN NAMES ANENEMA EMNA ANEM AMEN ENAM ANMEMEND NEMAMANE NAEMEMAND NAMAMEN METATEAM MATEMESA EMATETMA AMETEMAS TAMEAMTETEMASAME ATEMMAETETAMASEM CODESEALTIMETOME OCEDEFOITEMOVER DECOALSEMETIMETO EDOCILESEMITEMOT`},
+{name:'3 // CRASTI CARCER NATION PRO',note:'room / proof / cycle / shapes',src:`DNIF DONT WANT WONT POINT EQUIN GEAR STOP FEAR TALK PATHS VALOR LOSE ONLY HAVE TEST L0x0PS ERROR ROPE FLOW HOPE KNOW PLANE PROOF SORRY SCAPE CYCLE IONS RULE SHAPES ROOM TROOM INROOM ROOM DOOM NEVER CAME UNDO STAN`},
+{name:'4 // ITS NOT OVER',note:'boustrophedon / institution as container-prison',src:`REMEMBERME YLR EDNETOS OTNEMOMENOY IWILLBEYOU YRASREVDARU NEWCONTROLR TEGROFTNODS FINISHWHATA DETRATSUOYD CHANGETILLV EIDLLIWUOYE RESOLUTELYR YA WREHTONAS ABIDESERVEI TENETLEVELT PURPOSEFULY DEFIED`},
+{name:'5 // 01xis + i∩∪',note:'recursive spatio-temporal self-location',src:`0 1 M N N SNSNS SIN S NIS SINISINIS SINISINIS SIISIIS IIII EXISTS X IS A+B LIVE ISEV VENI EVIL DOC INTERSECT UNION`},
+{name:'MANIFEST // MOVE TO PROVE',note:'closing propositions / path as proof',src:`BREATHE WAKE TRAIN REMEMBER LEAVE LIVE IN SIN MOVE TO PROVE MOVEMENT IS PROOF MEET SEE HEAR LINE WORD POINT CAUSE MARK MOMENT SPACE PAUSE GAP EDGE PATH PROOF MEMORY BIRTH DEATH JOURNEY VOID PURPOSE POWER ACT POSSIBILITY MOVE BODY COMPLEX PLANE PAIN KNOWING THINK HOLD`}
+];
+let pi=0,mode='MATRIX',grid=[],gw=9,gh=1,path=[],custom=[],transform={transpose:false,mirrorX:false,mirrorY:false,rotate:0},captures=[],audio=null;
+function tokenize(s){return [...s.replace(/\s+/g,' ').trim()].filter(c=>c!==' ')}
+function setSource(s){$('#source').value=s;build()}
+function build(){
+ gw=+$('#width').value;$('#wval').textContent=gw;let tok=tokenize($('#source').value);gh=Math.max(1,Math.ceil(tok.length/gw));grid=Array.from({length:gw*gh},(_,i)=>tok[i]||'·');path=makePath();fidelity();measures();reading();draw();lawCard();jueDiag()
+}
+function index(x,y){return x+y*gw}
+function coords(i){return [i%gw,(i/gw)|0]}
+function mapXY(x,y){
+ let W=gw,H=gh,xx=x,yy=y;
+ if(transform.mirrorX)xx=W-1-xx;if(transform.mirrorY)yy=H-1-yy;
+ if(transform.transpose){[xx,yy]=[yy,xx];}
+ return [xx,yy]
+}
+function makePath(){
+ let p=[],m=$('#pathMode').value;
+ if(m==='CUSTOM')return custom.slice();
+ if(m==='ROWS')for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)p.push(index(x,y));
+ if(m==='COLUMNS')for(let x=0;x<gw;x++)for(let y=0;y<gh;y++)p.push(index(x,y));
+ if(m==='BOUSTROPHEDON')for(let y=0;y<gh;y++){if(y%2===0)for(let x=0;x<gw;x++)p.push(index(x,y));else for(let x=gw-1;x>=0;x--)p.push(index(x,y))}
+ if(m==='DIAGONALS')for(let s=0;s<gw+gh-1;s++)for(let y=0;y<gh;y++){let x=s-y;if(x>=0&&x<gw)p.push(index(x,y))}
+ if(m==='REVERSE'){for(let i=grid.length-1;i>=0;i--)p.push(i)}
+ if(m==='SPIRAL'){let l=0,r=gw-1,t=0,b=gh-1;while(l<=r&&t<=b){for(let x=l;x<=r;x++)p.push(index(x,t));t++;for(let y=t;y<=b;y++)p.push(index(r,y));r--;if(t<=b){for(let x=r;x>=l;x--)p.push(index(x,b));b--}if(l<=r){for(let y=b;y>=t;y--)p.push(index(l,y));l++}}}
+ return p
+}
+function entropy(a){let m=new Map;for(let x of a)m.set(x,(m.get(x)||0)+1);let e=0,n=a.length;for(let v of m.values()){let p=v/n;e-=p*Math.log2(p)}return e||0}
+function measures(){let toks=tokenize($('#source').value),u=new Set(toks);$('#mtokens').textContent=toks.length;$('#munique').textContent=u.size;$('#mentropy').textContent=entropy(toks).toFixed(2);let ret=0;for(let i=1;i<path.length;i++)if(path[i]===path[i-1])ret++;$('#mreturns').textContent=ret}
+function reading(){let s=path.map(i=>grid[i]).join('');$('#reading').textContent=s||'∅';let cuts=[];for(let n of [2,3,4,5,7]){let arr=[];for(let i=0;i<s.length;i+=n)arr.push(s.slice(i,i+n));cuts.push(`<span class="pill">${n}: ${arr.slice(0,8).join(' / ')}</span>`)}$('#cuts').innerHTML=cuts.join('')}
+function lawCard(){
+ let sourceName=PRE[pi]?.name||'CUSTOM', law=$('#pathMode').value;
+ $('#lawcard').innerHTML=`<div><b class="cyan">${sourceName}</b></div><div class="sub">PRE: ordered source tokens</div><div>LAW: <span class="hot">${law}</span>${transform.transpose?' + transpose':''}${transform.mirrorX?' + mirrorX':''}${transform.mirrorY?' + mirrorY':''}</div><div class="sub">POST: reading + path-glyph + score; source preserved</div>`
+}
+function fidelity(){let p=PRE[pi];$('#fidelity').textContent=p?`${p.note}\nsource preset is a compact transcription from the draft, not a claim that later interpretations are canonical.`:'custom source'}
+function resize(){C.width=C.clientWidth*devicePixelRatio;C.height=C.clientHeight*devicePixelRatio;draw()}addEventListener('resize',resize)
+function draw(){
+ if(!C.width)return;let d=devicePixelRatio,w=C.width/d,h=C.height/d;X.setTransform(d,0,0,d,0,0);X.clearRect(0,0,w,h);
+ let margin=42,cw=Math.min((w-margin*2)/gw,(h-margin*2)/gh),ox=(w-cw*gw)/2,oy=(h-cw*gh)/2;
+ X.textAlign='center';X.textBaseline='middle';X.font=`${Math.max(8,Math.min(18,cw*.42))}px ui-monospace,monospace`;
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let i=index(x,y),px=ox+(x+.5)*cw,py=oy+(y+.5)*cw;X.strokeStyle='#26323a';X.strokeRect(ox+x*cw,oy+y*cw,cw,cw);X.fillStyle='#dfe7e2';X.fillText(grid[i],px,py)}
+ if(mode!=='MATRIX'){
+   X.strokeStyle=mode==='GLYPH'?'#f2a24a':'#70d6e8';X.lineWidth=mode==='GLYPH'?2.2:1.4;X.globalAlpha=.82;X.beginPath();
+   path.forEach((i,k)=>{let [x,y]=coords(i),px=ox+(x+.5)*cw,py=oy+(y+.5)*cw;k?X.lineTo(px,py):X.moveTo(px,py)});X.stroke();X.globalAlpha=1;
+ }
+ if(mode==='GLYPH'){path.forEach((i,k)=>{if(k%Math.max(1,(path.length/14)|0))return;let [x,y]=coords(i);X.fillStyle='#f2a24a';X.beginPath();X.arc(ox+(x+.5)*cw,oy+(y+.5)*cw,3,0,TAU);X.fill()})}
+ if(mode==='SCORE'){let base=h-28;X.strokeStyle='#34434b';for(let n=0;n<5;n++){let yy=base-n*18;X.beginPath();X.moveTo(15,yy);X.lineTo(w-15,yy);X.stroke()}path.slice(0,64).forEach((i,k)=>{let ch=grid[i].codePointAt(0)||0,x=25+k*(w-50)/64,y=base-(ch%5)*18;X.fillStyle='#9bd17d';X.beginPath();X.arc(x,y,3,0,TAU);X.fill()})}
+}
+function presets(){let e=$('#presets');e.innerHTML='';PRE.forEach((p,i)=>{let d=document.createElement('div');d.className='preset'+(i===pi?' sel':'');d.innerHTML=`<b>${p.name}</b><small>${p.note}</small>`;d.onclick=()=>{pi=i;setSource(p.src);presets()};e.append(d)})}
+function capture(){captures.unshift({source:PRE[pi]?.name||'CUSTOM',law:$('#pathMode').value,read:path.map(i=>grid[i]).join('').slice(0,120)});captures=captures.slice(0,8);$('#captures').textContent=captures.map((c,i)=>`${i+1}. ${c.source} / ${c.law}\n${c.read}`).join('\n\n')}
+function play(){
+ audio=audio||new (AudioContext||webkitAudioContext)();let now=audio.currentTime,seq=path.slice(0,48);seq.forEach((i,k)=>{let ch=grid[i].codePointAt(0)||0,o=audio.createOscillator(),g=audio.createGain();o.type=k%3?'sine':'triangle';o.frequency.value=110*Math.pow(2,(ch%24)/12);g.gain.setValueAtTime(.0001,now+k*.075);g.gain.exponentialRampToValueAtTime(.035,now+k*.075+.01);g.gain.exponentialRampToValueAtTime(.0001,now+k*.075+.065);o.connect(g).connect(audio.destination);o.start(now+k*.075);o.stop(now+k*.075+.08)})
+}
+function exportSVG(){
+ let size=700,pad=50,cw=Math.min((size-pad*2)/gw,(size-pad*2)/gh),ox=(size-cw*gw)/2,oy=(size-cw*gh)/2;
+ let pts=path.map(i=>{let [x,y]=coords(i);return `${ox+(x+.5)*cw},${oy+(y+.5)*cw}`}).join(' ');
+ let cells='';for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let i=index(x,y),px=ox+(x+.5)*cw,py=oy+(y+.5)*cw;cells+=`<rect x="${ox+x*cw}" y="${oy+y*cw}" width="${cw}" height="${cw}" fill="none" stroke="#ddd"/><text x="${px}" y="${py}" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="${Math.max(8,cw*.35)}">${grid[i].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`}
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="white"/>${cells}<polyline points="${pts}" fill="none" stroke="black" stroke-width="2"/></svg>`;
+ let a=document.createElement('a');a.download='anthropy-path.svg';a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.click()
+}
+const openerTone={'未':'Z4','始':'Z3','来':'P2','时':'P2','末':'Z4','已':'Z3','示':'Z4'};
+function jueDiag(){
+ for(let n=1;n<=4;n++){let s=$('#l'+n).value.trim();$('#c'+n).textContent=[...s].length}
+ let s=$('#l1').value.trim(),tone=[...s].map(c=>openerTone[c]||'?').join(' ');
+ $('#jdiag').textContent=`L1 count: ${[...s].length}\nmodern-tone proxy: ${tone}\nsemantic parse candidate: 未始 | 来时 | 末已 | 示\nopen question: whether 空 belongs to the regulated line or functions as an appended pivot/hinge must remain explicit.`;
+}
+function loadJue(){let lines=[1,2,3,4].map(n=>$('#l'+n).value.trim()).filter(Boolean);$('#source').value=lines.join('\n');$('#width').value=Math.max(3,[...lines[0]].length||7);build()}
+function rotateLines(){let a=[1,2,3,4].map(n=>$('#l'+n).value);a.push(a.shift());a.forEach((s,i)=>$('#l'+(i+1)).value=s);jueDiag()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;draw()});
+$('#width').oninput=build;$('#source').oninput=build;$('#pathMode').onchange=()=>{path=makePath();reading();measures();lawCard();draw()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{let x=b.dataset.x;if(x==='transpose')transform.transpose=!transform.transpose;if(x==='mirrorX')transform.mirrorX=!transform.mirrorX;if(x==='mirrorY')transform.mirrorY=!transform.mirrorY;if(x==='rotate')transform.rotate=(transform.rotate+1)%4;capture();draw();lawCard()});
+C.onclick=e=>{if($('#pathMode').value!=='CUSTOM')return;let d=devicePixelRatio,w=C.width/d,h=C.height/d,margin=42,cw=Math.min((w-margin*2)/gw,(h-margin*2)/gh),ox=(w-cw*gw)/2,oy=(h-cw*gh)/2,r=C.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-ox)/cw),y=Math.floor((e.clientY-r.top-oy)/cw);if(x>=0&&x<gw&&y>=0&&y<gh){custom.push(index(x,y));path=custom.slice();reading();measures();draw();lawCard()}};
+$('#capture').onclick=capture;$('#clearPath').onclick=()=>{custom=[];path=makePath();reading();draw()};$('#play').onclick=play;$('#exportSvg').onclick=exportSVG;$('#copyCard').onclick=()=>navigator.clipboard?.writeText($('#lawcard').innerText+'\nREADING:\n'+$('#reading').innerText);
+$('#loadJue').onclick=loadJue;$('#rotateLines').onclick=rotateLines;[1,2,3,4].forEach(n=>$('#l'+n).oninput=jueDiag);
+$('#holdLaw').onclick=()=>{pi=(pi+1)%PRE.length;$('#source').value=PRE[pi].src;presets();build()};
+$('#holdSource').onclick=()=>{let laws=['ROWS','COLUMNS','BOUSTROPHEDON','DIAGONALS','SPIRAL','REVERSE'],i=laws.indexOf($('#pathMode').value);$('#pathMode').value=laws[(i+1)%laws.length];path=makePath();reading();draw();lawCard()};
+$('#leftBtn').onclick=()=>$('#left').classList.toggle('hideMob');$('#rightBtn').onclick=()=>$('#right').classList.toggle('hideMob');
+presets();$('#source').value=PRE[0].src;resize();build();
+</script></body></html>

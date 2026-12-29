@@ -434,7 +434,9 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
 #fieldStreet span{display:flex;gap:2px}#fieldStreet img{width:clamp(26px,6vw,54px);height:36px;object-fit:cover}
 #fieldStreet:hover,#fieldStreet:focus-visible{color:var(--cool);outline:1px solid currentColor;outline-offset:3px}
 </style>
-</head>
+<style>/* Compact route grid when the overview needs a fourth row. */
+@media(max-height:640px){#fieldInstrument .fiPlane{inset:3px 0}#fieldInstrument .fiPlane:not([data-detail="1"]) .fiMark svg{height:14px}#fieldInstrument .fiPlane:not([data-detail="1"]) .fiMark .fiLabel{-webkit-line-clamp:1}}
+</style></head>
 <body><main>
 <header>
   <div><div class="ey">Φ / FIELD / INDEX</div><h1>FIELD INDEX</h1><p class="plainIntro">A map of everything here — instruments, pages, records. Tap a tile to see what it is; tap it again to open it.<span class="glyphLegend">⌂ ROOT · ◎ HOLD · ▽ WORK · ◆ PROVE · ↗ OPEN</span></p></div>
@@ -575,7 +577,7 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
     <a class="utility" href="./control/confluence/"><b>CONFLUENCE</b><span>where two worklines met, and what it proved</span></a>
     <a class="utility" href="./converge/"><b>CONVERGE / MAKE</b><span>draw tiles · print at scale · try on a wall</span></a>
     <a class="utility hot" href="./20261007-art-atlas/"><b>ART ATLAS</b><span>draw · play · edit a plate · compare works</span></a>
-    <a class="utility hot" href="./artifacts/"><b>ARTIFACTS</b><span>retained versions · sources · music</span></a>
+    <a class="utility hot" href="./artifacts/"><b>ARTIFACTS</b><span>search all pages · tools · earlier versions</span></a>
     <a class="utility hot" href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer"><b>COMPLETE COLLECTION ↗</b><span>all artifacts · music · Library sources · sign in</span></a>
     <a class="utility" href="./foundry/"><b>FOUNDRY</b><span>make, hold, return — the workbench</span></a>
     <a class="utility" href="./migration/"><b>RECORD</b><span>recovered material, with lineage</span></a>

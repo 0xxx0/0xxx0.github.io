@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05070b">
+<title>FOLD//BLOOM — RC4 Cultivation Field</title>
+<style>
+:root{
+ --bg:#05070b; --fg:#f4f6fb; --mut:#8995a6; --hair:rgba(255,255,255,.12);
+ --orange:#ff9b58; --blue:#70bfff; --green:#78dfb4; --ultra:#3155ff; --gold:#e9c86b;
+ --glass:rgba(8,11,17,.80);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;touch-action:none;overscroll-behavior:none;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit}button{color:inherit}canvas{display:block}
+#app{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%}
+#ui{position:absolute;inset:0;pointer-events:none}
+.top{position:absolute;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;align-items:flex-start;gap:7px}
+.brand{font-weight:1000;letter-spacing:.14em;font-size:11px}.sub{font-size:6px;letter-spacing:.13em;color:var(--mut);margin-top:3px}
+.grow{flex:1}.pill{border:1px solid var(--hair);border-radius:99px;padding:7px 9px;font-size:7px;letter-spacing:.08em;background:rgba(6,9,14,.64);backdrop-filter:blur(9px)}
+.btn{pointer-events:auto;border:1px solid var(--hair);background:var(--glass);border-radius:11px;padding:8px 10px;min-height:34px;font-size:8px;letter-spacing:.08em}
+#caption{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(330px,82vw);text-align:center;color:rgba(255,255,255,.50);font-size:8px;letter-spacing:.13em;line-height:1.55}
+#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);font:850 12px system-ui;letter-spacing:.08em;opacity:0;transition:.18s}
+#toast.on{opacity:1;transform:translate(-50%,-5px)}
+.bottom{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end}
+.mode{font-size:7px;letter-spacing:.12em;color:rgba(255,255,255,.35)}.mode b{color:rgba(255,255,255,.76)}
+.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,8,.86);backdrop-filter:blur(13px);overflow:auto}
+.overlay.on{display:flex}.card{width:min(760px,100%);border:1px solid var(--hair);border-radius:22px;background:rgba(7,10,16,.90);padding:18px;box-shadow:0 28px 90px rgba(0,0,0,.45)}
+.eyebrow{font-size:7px;letter-spacing:.17em;color:var(--mut)}h1,h2{font-family:system-ui;margin:8px 0 12px;letter-spacing:-.055em}
+h1{font-size:clamp(44px,12vw,82px);line-height:.86}h2{font-size:clamp(28px,7vw,46px)}
+.lede{color:#a9b3c1;font-size:10px;line-height:1.6;max-width:650px}.note{font-size:8px;color:#6f7b8c;line-height:1.5;margin-top:10px}
+.cta{border:0;border-radius:13px;min-height:48px;padding:11px 14px;background:#f4f6fb;color:#05070b;font-weight:1000;letter-spacing:.08em}
+.ghost{border:1px solid var(--hair);border-radius:12px;background:rgba(255,255,255,.025);min-height:44px;padding:9px 11px}
+.startGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.startGrid button{min-height:58px}.startGrid b{display:block;font-size:10px}.startGrid span{display:block;color:var(--mut);font-size:7px;margin-top:4px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0}
+.legend div{border:1px solid var(--hair);border-radius:13px;text-align:center;padding:10px;color:var(--mut);font-size:7px}.legend b{display:block;font:800 25px system-ui;color:#fff;margin-bottom:4px}
+.section{border-top:1px solid var(--hair);padding-top:12px;margin-top:12px}.sectionHead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.sectionHead b{font-size:8px;letter-spacing:.14em}.sectionHead span{font-size:7px;color:var(--mut)}
+.deckGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.deckGrid .wide{grid-column:1/-1}
+.rangeLine{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:7px;color:var(--mut);margin:8px 0}.rangeLine input{width:100%;accent-color:white;min-height:36px}
+.breedGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.offspring{border:1px solid var(--hair);border-radius:17px;background:#080c12;padding:8px}
+.offspring canvas{width:100%;height:140px;border-radius:11px;background:#030507}.offspring .kind{font-size:7px;color:var(--mut);letter-spacing:.13em;margin-top:8px}.offspring b{display:block;font-size:10px;margin-top:4px}.offspring p{font-size:8px;color:var(--mut);line-height:1.4;min-height:34px}
+.offActions{display:grid;grid-template-columns:1fr 1.2fr;gap:6px}.offActions button{min-height:40px;border-radius:10px;font-size:8px}.offActions .choose{background:#f4f6fb;color:#05070b;border:0;font-weight:1000}.offActions .aud{background:transparent;border:1px solid var(--hair)}
+.pinGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.pin{border:1px solid var(--hair);border-radius:14px;background:rgba(255,255,255,.02);padding:11px;text-align:left}.pin.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);background:rgba(255,255,255,.055)}.pin b{display:block;font-size:9px}.pin span{display:block;font-size:7px;color:var(--mut);line-height:1.4;margin-top:5px}
+.discoveries{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.disc{border:1px solid var(--hair);border-radius:11px;padding:8px;font-size:7px;color:var(--mut)}.disc.on{color:#fff;border-color:rgba(255,255,255,.34)}.disc b{display:block;font-size:9px;margin-bottom:3px}
+.sporeBox{border:1px solid var(--hair);border-radius:14px;padding:10px;background:#05070b;font-size:8px;color:#9ba7b7;word-break:break-all;min-height:48px}
+.lineage{max-height:250px;overflow:auto}.lin{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border-bottom:1px solid rgba(255,255,255,.06);padding:8px 0;font-size:8px}.lin span{color:var(--mut)}
+@media(max-width:680px){.hideM{display:none}.breedGrid{grid-template-columns:1fr}.offspring{display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto auto 1fr auto;gap:0 9px}.offspring canvas{grid-row:1/5;height:150px}.offspring .kind{margin-top:0}.startGrid{grid-template-columns:1fr}.deckGrid{grid-template-columns:1fr}.deckGrid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<div id="ui">
+ <div class="top">
+  <div><div class="brand">FOLD//BLOOM</div><div class="sub">RC4 / CULTIVATION FIELD</div></div>
+  <div class="grow"></div>
+  <div class="pill">FLOW <b id="score">0</b></div>
+  <div class="pill">LAW <b id="law">ALIGN</b></div>
+  <div class="pill hideM">CHAIN <b id="chain">—</b></div>
+  <button class="btn" id="soundBtn">♪</button>
+  <button class="btn" id="menuBtn">≡</button>
+ </div>
+ <div id="caption"><b>MATCH LIKE TO LIKE</b><br>drag the ring · release to snap</div>
+ <div id="toast"></div>
+ <div class="bottom"><div class="mode">MODE <b id="modeLabel">FLOW</b> · PACE <b id="paceLabel">1.00×</b></div><div class="mode">GEN <b id="gen">0</b> · PINS <b id="pinCount">0</b></div></div>
+</div>
+
+<div class="overlay on" id="start">
+ <div class="card"><div class="eyebrow">ONE VERB · DEEPER LAWS</div><h1>TURN.<br>ALIGN.<br>BLOOM.</h1>
+ <div class="lede">Start simple. The same gesture later controls polarity, echo, folds, cascades, cultivation, and evolving laws. No lives. Misses reshape the organism rather than ending the run.</div>
+ <div class="legend"><div><b>○</b>tone / circle</div><div><b>□</b>pulse / square</div><div><b>△</b>edge / triangle</div></div>
+ <div class="startGrid"><button class="cta" id="startFlow"><b>FLOW</b><span>free rotation</span></button><button class="ghost" id="startRatchet"><b>RATCHET</b><span>one detent per swipe</span></button><button class="ghost" id="startGarden"><b>GARDEN</b><span>observe autonomous play</span></button></div>
+ <div class="note">Audio and visuals encode the same events. With sound muted, the outer SCORE HALO preserves rhythm, chain size, misses, and recent history.</div>
+ </div>
+</div>
+
+<div class="overlay" id="pause">
+ <div class="card"><div class="eyebrow">CONTROL DECK</div><h2>One field. Fewer menus.</h2>
+ <div class="section"><div class="sectionHead"><b>PLAY</b><span>how you relate to the organism</span></div>
+  <div class="deckGrid"><button class="ghost" id="controlToggle">CONTROL · FLOW</button><button class="ghost" id="gardenToggle">GARDEN · OFF</button></div>
+  <label class="rangeLine"><span>PACE</span><input id="pace" type="range" min="55" max="160" value="100"><b id="paceDeck">1.00×</b></label>
+  <label class="rangeLine"><span>VOLUME</span><input id="volume" type="range" min="0" max="100" value="55"><b id="volDeck">55%</b></label>
+ </div>
+ <div class="section"><div class="sectionHead"><b>CULTIVATE</b><span>preserve invariants; mutate the rest</span></div>
+  <div class="deckGrid"><button class="ghost" id="cultivateBtn">PINS · DISCOVERIES · SPORE</button><button class="ghost" id="lineageBtn">LINEAGE · HISTORY</button></div>
+ </div>
+ <div class="section"><div class="sectionHead"><b>SYSTEM</b><span>portable return</span></div>
+  <div class="deckGrid"><button class="ghost" id="shareBtn">SHARE SPORE</button><button class="ghost" id="exportBtn">EXPORT RETURN</button><button class="ghost wide" id="newRunBtn">NEW RUN</button></div>
+ </div>
+ <button class="cta" style="width:100%;margin-top:12px" id="resumeBtn">RETURN TO FIELD →</button>
+ </div>
+</div>
+
+<div class="overlay" id="breed">
+ <div class="card"><div class="eyebrow">SAME TEST · THREE INTERPRETATIONS</div><h2>Audition, then choose.</h2>
+ <div class="lede">Pinned dimensions cannot mutate. Everything else is allowed to drift according to your cultivation pressure.</div>
+ <div id="breedGrid" class="breedGrid" style="margin-top:13px"></div>
+ <div class="note" id="breedNote"></div>
+ </div>
+</div>
+
+<div class="overlay" id="cultivate">
+ <div class="card"><div class="eyebrow">CULTIVATION / ENGINEERING</div><h2>Preserve what matters.</h2>
+ <div class="lede">Breeding becomes deliberate when you can hold invariants constant. Pin at most two dimensions; leave the rest free enough to surprise you.</div>
+ <div class="section"><div class="sectionHead"><b>INVARIANTS</b><span>breed around them</span></div>
+  <div class="pinGrid"><button class="pin" id="pinBody"><b>BODY</b><span>law · symmetry · field phenotype</span></button><button class="pin" id="pinPath"><b>PATH</b><span>topology · scale · causal propagation</span></button><button class="pin" id="pinVoice"><b>VOICE</b><span>timbre · rhythm · tempo</span></button></div>
+  <label class="rangeLine"><span>MUTATION PRESSURE</span><input id="pressure" type="range" min="25" max="150" value="75"><b id="pressureVal">0.75×</b></label>
+ </div>
+ <div class="section"><div class="sectionHead"><b>FIELD NOTES</b><span>phenomena, not achievements</span></div><div id="discoveries" class="discoveries"></div></div>
+ <div class="section"><div class="sectionHead"><b>SPORE</b><span>portable genome + cultivation state</span></div><div id="sporeBox" class="sporeBox">—</div><div class="deckGrid" style="margin-top:7px"><button class="ghost" id="copySpore">COPY SPORE LINK</button><button class="ghost" id="randomSpore">GERMINATE NEW SPORE</button></div></div>
+ <button class="cta" style="width:100%;margin-top:12px" id="cultivateClose">BACK →</button>
+ </div>
+</div>
+
+<div class="overlay" id="lineage">
+ <div class="card"><div class="eyebrow">LINEAGE / REVERSIBLE HISTORY</div><h2>Nothing wasted.</h2><div class="lede">Historical genes remain inspectable. Restore one without rewinding score or chapter.</div>
+ <div id="lineageList" class="lineage"></div>
+ <button class="cta" style="width:100%;margin-top:12px" id="lineageClose">BACK →</button></div>
+</div>
+
+<div class="overlay" id="chapter">
+ <div class="card" style="max-width:520px;text-align:center"><div class="eyebrow" id="chapterNo">LAW 02 / 06</div><h2 id="chapterTitle">POLARITY</h2><div class="lede" id="chapterText" style="margin:auto"></div><button class="cta" id="chapterGo" style="margin-top:15px">LET IT IN →</button></div>
+</div>
+
+<script>
+(()=>{"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], TAU=Math.PI*2;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const cv=$("#c"),g=cv.getContext("2d",{alpha:false});
+let W=0,H=0,D=1,CX=0,CY=0,R=0,last=performance.now(),running=false,paused=false;
+const N=12, TYPES=3, shapes=["circle","square","triangle"], glyphs=["○","□","△"], baseHue=[28,205,158];
+const CHAPTERS=[
+ {name:"ALIGN",need:6,text:"Identity first: place like under like."},
+ {name:"POLARITY",need:8,text:"Seeds can now arrive from either pole."},
+ {name:"ECHO",need:10,text:"Some successful events answer from the opposite side."},
+ {name:"FOLD",need:12,text:"Distance can collapse: opposite cells become causally linked."},
+ {name:"CASCADE",need:16,text:"Neighbor relations propagate. Shape the board before impact."},
+ {name:"OPEN BLOOM",need:24,text:"All laws coexist. Cultivation becomes the deeper game."}
+];
+const LAWSET=["FOLD","INTERFERENCE","BYTE","ATTRACTOR","FEEDBACK"];
+const DISCOVERY_DEF=[
+ ["first","FIRST BLOOM","the organism answered"],
+ ["constellation","CONSTELLATION","chain of five or more"],
+ ["mirror","MIRROR PAIR","one bloom moved across the fold"],
+ ["memory","MEMORY LOOP","history changed future adjacency"],
+ ["byte","BYTE SONG","bit-law formed a four-cell phrase"],
+ ["return","RETURN","a tier-five cell changed species"]
+];
+const gene0={law:"FOLD",sym:7,hue:10,warp:.24,memory:.10,topology:"LOCAL",scale:0,voice:"GLASS",rhythm:"PULSE",tempo:92,seed:1337};
+let gene={...gene0}, cells=[], seed=null, rotation=0,rotVel=0,snapTarget=0,snapping=false,drag=false,lastX=0,lastT=0;
+let score=0,combo=1,bestCombo=1,blooms=0,chapter=0,chapterBlooms=0,generation=0,misses=0,bestChain=0,chainNow=0;
+let controlMode="FLOW",garden=false,pace=1,pressure=.75,pins={BODY:false,PATH:false,VOICE:false};
+let eventTape=[],lineage=[],discoveries=new Set(),fieldTime=0,fieldImpulse=0,breath=0;
+let audio=null,master=null,soundOn=true,musicTimer=null,musicStep=0,volume=.55;
+let nextAutoBreed=0,pendingChapter=null;
+
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+"px";cv.style.height=H+"px";g.setTransform(D,0,0,D,0,0);CX=W/2;CY=H*.54;R=Math.min(W*.34,H*.24)}
+addEventListener("resize",resize);resize();
+
+function rngFor(seedv){let a=seedv>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+let rng=rngFor(gene.seed);const rnd=(n=1)=>rng()*n;
+function save(){
+ try{localStorage.setItem("fb4-state",JSON.stringify({gene,cells,score,combo,bestCombo,blooms,chapter,chapterBlooms,generation,misses,bestChain,controlMode,garden,pace,pressure,pins,eventTape,lineage,discoveries:[...discoveries],volume}))}catch(_){}
+}
+function load(){
+ try{const x=JSON.parse(localStorage.getItem("fb4-state")||"null");if(!x)return;
+  gene={...gene0,...x.gene};cells=x.cells||cells;score=x.score||0;combo=x.combo||1;bestCombo=x.bestCombo||1;blooms=x.blooms||0;chapter=x.chapter||0;chapterBlooms=x.chapterBlooms||0;generation=x.generation||0;misses=x.misses||0;bestChain=x.bestChain||0;controlMode=x.controlMode||"FLOW";garden=!!x.garden;pace=x.pace||1;pressure=x.pressure||.75;pins={...pins,...x.pins};eventTape=x.eventTape||[];lineage=x.lineage||[];discoveries=new Set(x.discoveries||[]);volume=x.volume??.55;rng=rngFor(gene.seed)
+ }catch(_){}
+}
+function initBoard(){if(!cells.length)cells=Array.from({length:N},(_,i)=>({type:i%TYPES,tier:1}));for(let t=0;t<3;t++)cells[t*4].type=t}
+function resetRun(){gene={...gene0,seed:(Math.random()*2**32)>>>0};rng=rngFor(gene.seed);cells=[];score=0;combo=1;bestCombo=1;blooms=0;chapter=0;chapterBlooms=0;generation=0;misses=0;bestChain=0;eventTape=[];lineage=[];discoveries.clear();pins={BODY:false,PATH:false,VOICE:false};pressure=.75;initBoard();seed=null;spawn();save();updateHUD()}
+
+function slotAngle(i){return -Math.PI/2+rotation+i*TAU/N}
+function gateAngle(){return seed?.side===-1?Math.PI/2:-Math.PI/2}
+function gateIndex(){const ga=gateAngle();let best=0,bd=99;for(let i=0;i<N;i++){const d=Math.abs(Math.atan2(Math.sin(slotAngle(i)-ga),Math.cos(slotAngle(i)-ga)));if(d<bd){bd=d;best=i}}return best}
+function aligned(){return !!seed&&cells[gateIndex()].type===seed.type}
+function shapePath(ctx,shape,x,y,r){ctx.beginPath();if(shape==="circle")ctx.arc(x,y,r,0,TAU);else if(shape==="square")ctx.rect(x-r*.82,y-r*.82,r*1.64,r*1.64);else{ctx.moveTo(x,y-r);ctx.lineTo(x+r*.92,y+r*.78);ctx.lineTo(x-r*.92,y+r*.78);ctx.closePath()}}
+function chapterFlags(){return{polarity:chapter>=1,echo:chapter>=2,fold:chapter>=3,cascade:chapter>=4,open:chapter>=5}}
+function lawSignal(a,t,layer=0,gg=gene){
+ if(gg.law==="FOLD")return .62+.18*Math.sin(a*gg.sym+t*.43+layer*.7)+.07*Math.sin(a*2-t*.19);
+ if(gg.law==="INTERFERENCE")return .55+.16*Math.sin(a*gg.sym+t*.47)+.13*Math.sin(a*(gg.sym+1)-t*.69+layer);
+ if(gg.law==="BYTE"){const k=Math.floor((((a/TAU)%1+1)%1)*128),tt=Math.floor(t*7),z=((k*(3+layer))^(tt+(gg.seed&31))^(k>>((layer%2)+1)))&15;return .42+.033*z}
+ if(gg.law==="ATTRACTOR"){let q=0;eventTape.slice(-8).forEach((e,j)=>{if(e.kind!=="BLOOM")return;const ha=-Math.PI/2+(e.slot%N)*TAU/N,d=Math.atan2(Math.sin(a-ha),Math.cos(a-ha));q+=Math.exp(-d*d*(2.2+layer*.3))*(.65+.08*(e.chain||1))*(1-j*.07)});return .48+.16*Math.sin(a*gg.sym*.55+t*.22+layer)+.19*clamp(q/2.8,0,1)}
+ const mem=eventTape.slice(-10).reduce((q,e,j)=>q+Math.sin(a*(1+(e.chain||1))+e.type*1.8+t*.24)*(1-j*.06),0);
+ return .52+.11*Math.sin(a*gg.sym+t*.24+layer)+mem*.018;
+}
+function neighborSet(i){
+ let out=gene.topology==="SKIP"?[(i-2+N)%N,(i+2)%N]:gene.topology==="TRIAD"?[(i-1+N)%N,(i+1)%N,(i+N/3)%N]:[(i-1+N)%N,(i+1)%N];
+ if(gene.law==="FOLD")out.push((i+N/2)%N);
+ if(gene.law==="BYTE"){const st=1+((gene.seed>>>(i%16))&1);out.push((i-st+N)%N,(i+st)%N)}
+ if(gene.law==="ATTRACTOR")eventTape.slice(-3).filter(e=>e.kind==="BLOOM").forEach(e=>out.push(e.slot%N));
+ return [...new Set(out.map(x=>(x+N)%N))].filter(x=>x!==i)
+}
+function predictedChain(start=gateIndex(),type=seed?.type){
+ if(type==null||cells[start].type!==type)return[];
+ const f=chapterFlags(),out=[start],seen=new Set(out);
+ if(f.fold){const j=(start+N/2)%N;if(cells[j].type===type&&!seen.has(j)){out.push(j);seen.add(j)}}
+ if(f.cascade){const q=[...out];while(q.length&&out.length<9){const cur=q.shift();for(const j of neighborSet(cur)){if(seen.has(j))continue;if(cells[j].type===type){seen.add(j);out.push(j);q.push(j)}}}}
+ return out
+}
+function chooseSeedType(){if(blooms<3)return cells[Math.floor(rnd(N))].type;return rnd()<.74?cells[Math.floor(rnd(N))].type:Math.floor(rnd(3))}
+function spawn(forced=null){if(seed||paused)return;const f=chapterFlags();let side=forced?.side??1;if(f.polarity&&!forced)side=(blooms+misses)%2?1:-1;seed={type:forced?.type??chooseSeedType(),side,p:0,echo:!!forced?.echo}}
+function discover(id){if(discoveries.has(id))return;discoveries.add(id);toast(DISCOVERY_DEF.find(x=>x[0]===id)?.[1]||"DISCOVERED");save()}
+function pushEvent(e){eventTape.push({...e,at:blooms+misses});if(eventTape.length>32)eventTape.shift()}
+function doBloom(){
+ if(!seed)return;const i=gateIndex(),cell=cells[i],type=seed.type,side=seed.side,echo=seed.echo,path=predictedChain(i,type);chainNow=Math.max(1,path.length);bestChain=Math.max(bestChain,chainNow);
+ const tier=cell.tier=Math.min(5,cell.tier+1),gain=Math.round(55*tier*combo*(1+(chainNow-1)*.17));score+=gain;combo=Math.min(16,combo+1);bestCombo=Math.max(bestCombo,combo);blooms++;chapterBlooms++;
+ pushEvent({kind:"BLOOM",slot:i,type,chain:chainNow,tier,law:gene.law});fieldImpulse=Math.min(1.5,fieldImpulse+.08*chainNow+.04*tier);playBloom(type,tier,slotAngle(i),chainNow);haptic(7+chainNow*2);
+ discover("first");if(chainNow>=5){discover("constellation");breath=1.5}
+ const extras=path.slice(1);extras.forEach((j,k)=>{setTimeout(()=>{cells[j].tier=Math.min(5,cells[j].tier+1);score+=15*cells[j].tier*combo;playChain(type,cells[j].tier,k+1,slotAngle(j))},60*(k+1))});
+ if(chapter>=3&&extras.some(j=>j===(i+N/2)%N))discover("mirror");
+ if(gene.law==="ATTRACTOR"&&chainNow>=3)discover("memory");
+ if(gene.law==="BYTE"&&chainNow>=4)discover("byte");
+ if(cell.tier>=5){cell.tier=1;cell.type=(cell.type+1+(rnd()<.4?1:0))%3;score+=500*combo;discover("return");toast("RETURN")}
+ const oldSeed={type,side,echo};seed=null;updateHUD();save();
+ if(chapterBlooms>=CHAPTERS[chapter].need&&chapter<CHAPTERS.length-1){pendingChapter=chapter+1;setTimeout(openChapter,450);return}
+ const breedEvery=chapter<3?6:8;if(blooms>0&&blooms%breedEvery===0){setTimeout(openBreed,450);return}
+ if(chapterFlags().echo&&blooms%3===0&&side===1&&!echo){setTimeout(()=>spawn({type:oldSeed.type,side:-1,echo:true}),380)}else setTimeout(()=>spawn(),garden?250:420)
+}
+function doDrift(){if(!seed)return;const i=gateIndex(),cell=cells[i];pushEvent({kind:"DRIFT",slot:i,type:seed.type,chain:0,tier:cell.tier,law:gene.law});misses++;combo=1;score=Math.max(0,score-20);cell.type=(cell.type+seed.type+1)%3;cell.tier=Math.max(1,cell.tier-1);playMiss();toast("DRIFT");seed=null;updateHUD();save();setTimeout(()=>spawn(),garden?250:460)}
+function resolve(){aligned()?doBloom():doDrift()}
+
+function bodyFields(x){return{law:x.law,sym:x.sym,hue:x.hue,warp:x.warp}}
+function pathFields(x){return{topology:x.topology,scale:x.scale,memory:x.memory}}
+function voiceFields(x){return{voice:x.voice,rhythm:x.rhythm,tempo:x.tempo}}
+function applyPins(candidate){
+ const n={...candidate};
+ if(pins.BODY)Object.assign(n,bodyFields(gene));
+ if(pins.PATH)Object.assign(n,pathFields(gene));
+ if(pins.VOICE)Object.assign(n,voiceFields(gene));
+ return n
+}
+function mutate(kind,i){
+ const n={...gene},p=pressure, laws=LAWSET, tops=["LOCAL","SKIP","TRIAD"], voices=["GLASS","WOOD","WIRE"], rhythms=["PULSE","DRIFT","STEP"];
+ if(kind==="BODY"){const cur=laws.indexOf(n.law);n.law=laws[(cur+1+i)%laws.length];n.sym=clamp(Math.round(n.sym+([-1,1,2][i]*p)),4,12);n.hue=(n.hue+[31,83,149][i]*p)%360;n.warp=clamp(n.warp+[.05,-.04,.10][i]*p,.05,.65)}
+ if(kind==="PATH"){n.topology=tops[i];n.scale=(n.scale+i+1)%3;n.memory=clamp(n.memory+[.04,-.025,.08][i]*p,.02,.32)}
+ if(kind==="VOICE"){n.voice=voices[i];n.rhythm=rhythms[i];n.tempo=clamp(Math.round(n.tempo+[-8,4,12][i]*p),68,126)}
+ n.seed=(n.seed*1664525+1013904223+i*7919+generation*31)>>>0;return applyPins(n)
+}
+function buildOffspring(){const cyc=generation%3;return cyc===0?[["BODY",0],["PATH",1],["VOICE",2]]:cyc===1?[["VOICE",0],["BODY",2],["PATH",0]]:[["PATH",2],["VOICE",1],["BODY",1]]}
+function openBreed(){
+ paused=true;generation++;const grid=$("#breedGrid");grid.innerHTML="";const opts=buildOffspring().map(([k,i])=>({kind:k,g:mutate(k,i)}));
+ opts.forEach((o,i)=>{const d=document.createElement("div"),cvv=document.createElement("canvas"),k=document.createElement("div"),b=document.createElement("b"),p=document.createElement("p"),acts=document.createElement("div"),aud=document.createElement("button"),ch=document.createElement("button");
+  d.className="offspring";cvv.width=320;cvv.height=200;k.className="kind";k.textContent=`${o.kind} · DESCENDANT ${"ABC"[i]}`;b.textContent=geneName(o.g);p.textContent=geneImpact(o.g,o.kind);acts.className="offActions";aud.className="aud";aud.textContent="AUDITION";ch.className="choose";ch.textContent=`CHOOSE ${"ABC"[i]} →`;acts.append(aud,ch);d.append(cvv,k,b,p,acts);grid.appendChild(d);
+  previewGene(cvv,o.g,performance.now());aud.onclick=()=>{previewSound(o.g);flashPreview(cvv,o.g)};ch.onclick=()=>chooseOffspring(o)
+ });
+ $("#breedNote").textContent=`PINS: ${Object.entries(pins).filter(x=>x[1]).map(x=>x[0]).join(" · ")||"NONE"} · PRESSURE ${pressure.toFixed(2)}×`;
+ $("#breed").classList.add("on");updateHUD()
+}
+function chooseOffspring(o){lineage.push({gen:generation,name:geneName(gene),gene:{...gene}});gene={...o.g};rng=rngFor(gene.seed);$("#breed").classList.remove("on");paused=false;toast(`${o.kind} BRED`);save();updateHUD();startMusic();spawn();last=performance.now();requestAnimationFrame(loop)}
+function geneName(x){return `${x.law} · ${x.topology} · ${x.voice}`}
+function geneImpact(x,kind){return kind==="BODY"?`${x.sym}-fold · field law ${x.law}`:kind==="PATH"?`${x.topology} propagation · scale ${x.scale}`:`${x.voice} · ${x.rhythm} · ${x.tempo} BPM`}
+
+function previewGene(cvx,gg,t){const x=cvx.getContext("2d"),w=cvx.width,h=cvx.height;x.fillStyle="#04060a";x.fillRect(0,0,w,h);x.save();x.translate(w/2,h/2);for(let l=0;l<3;l++){x.beginPath();for(let k=0;k<=120;k++){const a=k/120*TAU,rr=56*(1+.26*Math.sin(a*(gg.sym-l)+t*.001*(.3+l*.1))+gg.warp*Math.sin(a*2));const px=Math.cos(a)*rr,py=Math.sin(a)*rr;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.strokeStyle=`hsla(${(gg.hue+l*68)%360},82%,${72-l*7}%,${.28-l*.05})`;x.lineWidth=1+l*.4;x.stroke()}for(let i=0;i<9;i++){const a=-Math.PI/2+i*TAU/9,rr=78;x.fillStyle=`hsla(${baseHue[i%3]},86%,72%,${gg.topology==="SKIP"&&i%2?.2:.72})`;shapePath(x,shapes[i%3],Math.cos(a)*rr,Math.sin(a)*rr,4);x.fill()}x.restore()}
+function flashPreview(cvx,gg){let n=0;const id=setInterval(()=>{previewGene(cvx,gg,performance.now());const x=cvx.getContext("2d");x.strokeStyle=`hsla(${gg.hue},95%,82%,${.8-n*.12})`;x.lineWidth=2;x.beginPath();x.arc(cvx.width/2,cvx.height/2,20+n*10,0,TAU);x.stroke();if(++n>5)clearInterval(id)},70)}
+
+function makeSpore(){const data={v:4,g:{...gene},p:{...pins},pressure:+pressure.toFixed(2)};const txt=JSON.stringify(data);return btoa(unescape(encodeURIComponent(txt))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function decodeSpore(t){try{const raw=t.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((t.length+3)%4);return JSON.parse(decodeURIComponent(escape(atob(raw))))}catch(_){return null}}
+function sporeURL(){return location.href.split("#")[0]+"#spore="+makeSpore()}
+function germinate(data){if(!data?.g)return false;lineage.push({gen:generation,name:geneName(gene),gene:{...gene}});gene={...gene0,...data.g};pins={...pins,...data.p};pressure=data.pressure||pressure;rng=rngFor(gene.seed);toast("SPORE GERMINATED");save();updateHUD();return true}
+function loadSporeHash(){if(!location.hash.startsWith("#spore="))return;const d=decodeSpore(location.hash.slice(7));if(d)germinate(d)}
+
+function openChapter(){if(pendingChapter==null)return;chapter=pendingChapter;pendingChapter=null;chapterBlooms=0;paused=true;const c=CHAPTERS[chapter];$("#chapterNo").textContent=`LAW ${String(chapter+1).padStart(2,"0")} / 06`;$("#chapterTitle").textContent=c.name;$("#chapterText").textContent=c.text;$("#chapter").classList.add("on");playChapter();save();updateHUD();if(garden)setTimeout(()=>$("#chapterGo").click(),1200)}
+$("#chapterGo").onclick=()=>{$("#chapter").classList.remove("on");paused=false;spawn();last=performance.now();requestAnimationFrame(loop)};
+
+function fieldSignal(a,t,l=0){return lawSignal(a,t,l)}
+function drawField(t){
+ const quiet=breath>0?.55:1;g.fillStyle=`rgba(5,7,11,${.17+(1-quiet)*.08})`;g.fillRect(0,0,W,H);g.save();g.translate(CX,CY);
+ for(let l=0;l<3;l++){g.beginPath();for(let k=0;k<=170;k++){const a=k/170*TAU,rr=R*(1.18+.14*l)+fieldSignal(a,t,l)*14*quiet+fieldImpulse*5*Math.sin(a*(3+l)+t);const aa=a+gene.warp*.25*Math.sin(a*2+t*.1),x=Math.cos(aa)*rr,y=Math.sin(a)*rr;k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.strokeStyle=`hsla(${(gene.hue+l*72)%360},82%,${72-l*8}%,${.055*quiet+l*.012})`;g.lineWidth=1+l*.35;g.stroke()}
+ if(gene.law==="BYTE"){g.globalAlpha=.08*quiet;for(let x=-R*1.5;x<R*1.5;x+=9){const y=((x|0)^(Math.floor(t*8)))&31;g.fillStyle="#fff";g.fillRect(x,-R*1.42+y*2,1,8)}g.globalAlpha=1}
+ g.restore()
+}
+function drawRing(t){
+ const gi=gateIndex();g.save();g.translate(CX,CY);for(const rr of[.74,1,1.22]){g.strokeStyle="rgba(255,255,255,.045)";g.lineWidth=1;g.beginPath();g.arc(0,0,R*rr,0,TAU);g.stroke()}
+ if(chapter>=3){g.setLineDash([3,7]);g.strokeStyle="rgba(255,255,255,.06)";g.beginPath();g.moveTo(0,-R*1.28);g.lineTo(0,R*1.28);g.stroke();g.setLineDash([])}
+ const ga=gateAngle();g.strokeStyle=seed?`hsla(${baseHue[seed.type]},95%,78%,.75)`:"#fff";g.lineWidth=2.5;g.beginPath();g.arc(0,0,R*1.13,ga-.13,ga+.13);g.stroke();
+ const path=new Set(seed&&aligned()?predictedChain():[]);
+ cells.forEach((c,i)=>{const a=slotAngle(i),x=Math.cos(a)*R,y=Math.sin(a)*R,match=seed&&c.type===seed.type,gate=i===gi,inPath=path.has(i),h=baseHue[c.type];
+  if(inPath){g.strokeStyle=`hsla(${h},95%,80%,${gate?.72:.22})`;g.lineWidth=gate?2:1;g.beginPath();g.arc(x,y,23+c.tier*2+3*Math.sin(t*4+i),0,TAU);g.stroke()}
+  g.shadowBlur=gate&&match?22:6;g.shadowColor=`hsla(${h},90%,65%,.8)`;g.fillStyle=`hsla(${h},82%,${56+c.tier*5}%,.92)`;shapePath(g,shapes[c.type],x,y,10+c.tier*2);g.fill();g.shadowBlur=0;
+  g.strokeStyle="rgba(5,7,11,.72)";g.lineWidth=1.2;shapePath(g,shapes[c.type],x,y,4.4);g.stroke()
+ });
+ g.restore()
+}
+function drawSeed(t,dt){
+ if(!seed)return;const speed=(garden?.30:.23)*pace*(breath>0?.38:1),ga=gateAngle(),gx=CX+Math.cos(ga)*R*1.13,gy=CY+Math.sin(ga)*R*1.13,start=R*.75;seed.p=clamp(seed.p+dt*speed,0,1);const d=(1-seed.p)*start+46,x=gx+Math.cos(ga)*d,y=gy+Math.sin(ga)*d,h=baseHue[seed.type];
+ g.strokeStyle=`hsla(${h},90%,72%,.18)`;g.beginPath();g.moveTo(x,y);g.lineTo(gx,gy);g.stroke();g.shadowBlur=26;g.shadowColor=`hsla(${h},95%,68%,.8)`;g.fillStyle=`hsla(${h},92%,70%,.98)`;shapePath(g,shapes[seed.type],x,y,14);g.fill();g.shadowBlur=0;g.strokeStyle="#071016";g.lineWidth=2;shapePath(g,shapes[seed.type],x,y,5);g.stroke();
+ if(aligned()){g.strokeStyle=`hsla(${h},95%,82%,${.28+.3*Math.sin(t*8)})`;g.lineWidth=2;g.beginPath();g.arc(x,y,23+4*Math.sin(t*6),0,TAU);g.stroke()}
+ if(seed.p>=1)resolve()
+}
+function drawCausal(t){if(!seed||!aligned()||chapter<3)return;const p=predictedChain();if(p.length<2)return;g.save();g.translate(CX,CY);for(let k=0;k<p.length-1;k++){const a=slotAngle(p[k]),b=slotAngle(p[k+1]),x1=Math.cos(a)*R,y1=Math.sin(a)*R,x2=Math.cos(b)*R,y2=Math.sin(b)*R;g.strokeStyle=`hsla(${baseHue[seed.type]},92%,80%,.14)`;g.lineWidth=1;g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(0,0,x2,y2);g.stroke();const u=(t*.34+k*.16)%1,om=1-u,qx=om*om*x1+u*u*x2,qy=om*om*y1+u*u*y2;g.fillStyle=`hsla(${baseHue[seed.type]},95%,84%,.78)`;g.beginPath();g.arc(qx,qy,1.8,0,TAU);g.fill()}g.restore()}
+function drawScoreHalo(t){
+ const tape=eventTape.slice(-18),muted=!soundOn;g.save();g.translate(CX,CY);const rr=R*1.48;
+ tape.forEach((e,k)=>{const age=tape.length-1-k,a=-Math.PI/2+(k/18)*TAU+rotation*.08,alpha=(.16+.55*(1-age/18))*(muted?1.45:1),h=e.kind==="DRIFT"?5:baseHue[e.type%3],rad=2.5+(e.chain||0)*.8;
+  g.strokeStyle=e.kind==="DRIFT"?`rgba(255,109,124,${alpha})`:`hsla(${h},90%,76%,${alpha})`;g.fillStyle=g.strokeStyle;g.lineWidth=1.1;
+  if(e.kind==="DRIFT"){g.beginPath();g.moveTo(Math.cos(a)*rr-rad,Math.sin(a)*rr-rad);g.lineTo(Math.cos(a)*rr+rad,Math.sin(a)*rr+rad);g.moveTo(Math.cos(a)*rr+rad,Math.sin(a)*rr-rad);g.lineTo(Math.cos(a)*rr-rad,Math.sin(a)*rr+rad);g.stroke()}
+  else{shapePath(g,shapes[e.type%3],Math.cos(a)*rr,Math.sin(a)*rr,rad);g.fill();if((e.chain||1)>2){g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr,rad+3+e.chain,0,TAU);g.stroke()}}
+ });g.restore()
+}
+function updateMotion(dt){if(snapping){const d=snapTarget-rotation;if(Math.abs(d)<.002){rotation=snapTarget;snapping=false;rotVel=0}else rotation+=d*Math.min(1,dt*18)}else{rotation+=rotVel*dt;rotVel*=Math.pow(.04,dt)}}
+function autoPilot(dt){if(!garden||paused||drag||!seed)return;let best=null;for(let i=0;i<N;i++){if(cells[i].type!==seed.type)continue;const ch=predictedChain(i,seed.type).length,target=nearestRotation(i),travel=Math.abs(target-rotation),v=ch*10+cells[i].tier*1.2-travel;if(!best||v>best.v)best={target,v}}if(best){snapTarget=best.target;snapping=true;if(seed.p>.82&&!aligned())rotation+=clamp(best.target-rotation,-dt*6,dt*6)}}
+function nearestRotation(i){let target=gateAngle()+Math.PI/2-i*TAU/N;while(target-rotation>Math.PI)target-=TAU;while(target-rotation<-Math.PI)target+=TAU;return target}
+function loop(now){if(!running||paused)return;const dt=Math.min(.04,(now-last)/1000);last=now;fieldTime+=dt*pace;fieldImpulse*=Math.exp(-dt*2.4);breath=Math.max(0,breath-dt);autoPilot(dt);updateMotion(dt);drawField(fieldTime);drawRing(fieldTime);drawCausal(fieldTime);drawScoreHalo(fieldTime);drawSeed(fieldTime,dt);requestAnimationFrame(loop)}
+
+async function ensureAudio(){if(!soundOn)return false;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!audio){audio=new AC();master=audio.createGain();master.gain.value=volume*.38;master.connect(audio.destination)}if(audio.state==="suspended")await audio.resume();startMusic();return audio.state==="running"}catch(_){return false}}
+function osc(freq,t,d=.16,v=.03,type="sine",pan=0){if(!audio||!soundOn)return;const o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.value=freq;a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.01);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=clamp(pan,-1,1);a.connect(p);p.connect(master)}else a.connect(master);o.start(t);o.stop(t+d+.02)}
+function scale(){return[[0,2,5,7,9],[0,3,5,7,10],[0,2,4,7,9]][gene.scale%3]}
+function lawWave(){return gene.law==="BYTE"?"square":gene.voice==="WOOD"?"triangle":gene.voice==="WIRE"?"sawtooth":"sine"}
+function intervalFor(step){if(gene.law==="FOLD")return [0,2,4,2][step%4];if(gene.law==="BYTE")return ((gene.seed>>>(step%16))&1)?3:1;if(gene.law==="ATTRACTOR"){const e=eventTape.slice(-1)[0];return 1+(((e?.slot||0)+(e?.chain||1)+step)%4)}return gene.topology==="SKIP"?2:gene.topology==="TRIAD"?3:1}
+function playBloom(type,tier,angle,chain){if(!audio)return;const t=audio.currentTime+.01,root=[196,246.94,293.66][type],sc=scale(),pan=Math.cos(angle)*.65,voices=Math.min(3,1+Math.floor((chain-1)/2));for(let j=0;j<voices;j++){const d=sc[(tier+j*intervalFor(j))%sc.length]+(tier>=4?12:0);osc(root*Math.pow(2,d/12),t+j*.028,.16+.03*tier,.038/(1+j*.3),j?lawWave():"triangle",pan*(1-j*.2))}}
+function playChain(type,tier,step,angle){if(!audio)return;const sc=scale(),root=[196,246.94,293.66][type],d=sc[Math.abs(step*intervalFor(step)+tier)%sc.length]+(tier>=4?12:0);osc(root*Math.pow(2,d/12),audio.currentTime+.02,.16,.028,lawWave(),Math.cos(angle)*.7)}
+function playMiss(){if(audio)osc(92,audio.currentTime,.12,.028,"triangle",0)}
+function playChapter(){if(!audio)return;const t=audio.currentTime+.02;[0,4,7,12].forEach((d,i)=>osc(220*Math.pow(2,d/12),t+i*.055,.28,.025,"sine",(i-1.5)*.16))}
+function previewSound(gg){ensureAudio().then(()=>{if(!audio)return;const t=audio.currentTime+.02,sc=[[0,2,5,7,9],[0,3,5,7,10],[0,2,4,7,9]][gg.scale%3],root=196,w=gg.law==="BYTE"?"square":gg.voice==="WOOD"?"triangle":gg.voice==="WIRE"?"sawtooth":"sine",gap=60/(gg.tempo||92)/4;[0,2,4,2].forEach((d,i)=>osc(root*Math.pow(2,sc[d%sc.length]/12),t+i*gap,.15,.026,w,(i-1.5)*.13))})}
+function startMusic(){clearInterval(musicTimer);if(!audio||!soundOn)return;musicStep=0;musicTimer=setInterval(()=>{if(paused||!running)return;const e=eventTape[(eventTape.length-1-(musicStep%Math.max(1,Math.min(8,eventTape.length))))];const sc=scale(),root=110,idx=e?((e.type+(e.chain||1)+musicStep)%sc.length):(musicStep%sc.length),amp=breath>0?.006:.011;osc(root*Math.pow(2,(sc[idx]+(musicStep%8>4?12:0))/12),audio.currentTime+.02,.42,amp,lawWave(),e?Math.sin((e.slot||0)/N*TAU)*.35:0);musicStep++},Math.max(100,60000/(gene.tempo*pace*4)))}
+function haptic(ms){try{navigator.vibrate?.(ms)}catch(_){}}
+
+function updateHUD(){$("#score").textContent=Math.floor(score).toLocaleString();$("#law").textContent=CHAPTERS[chapter].name;$("#chain").textContent=chainNow>1?chainNow+"×":"—";$("#gen").textContent=generation;$("#pinCount").textContent=Object.values(pins).filter(Boolean).length;$("#modeLabel").textContent=garden?"GARDEN":controlMode;$("#paceLabel").textContent=pace.toFixed(2)+"×";$("#controlToggle").textContent="CONTROL · "+controlMode;$("#gardenToggle").textContent="GARDEN · "+(garden?"ON":"OFF");$("#pace").value=Math.round(pace*100);$("#paceDeck").textContent=pace.toFixed(2)+"×";$("#volume").value=Math.round(volume*100);$("#volDeck").textContent=Math.round(volume*100)+"%"}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),800)}
+function setPaused(on){paused=on;$("#pause").classList.toggle("on",on);if(!on){last=performance.now();requestAnimationFrame(loop)}}
+function begin(mode,g=false){controlMode=mode;garden=g;$("#start").classList.remove("on");running=true;paused=false;initBoard();loadSporeHash();spawn();ensureAudio();updateHUD();last=performance.now();requestAnimationFrame(loop)}
+$("#startFlow").onclick=()=>begin("FLOW",false);$("#startRatchet").onclick=()=>begin("RATCHET",false);$("#startGarden").onclick=()=>begin("FLOW",true);
+$("#menuBtn").onclick=()=>setPaused(true);$("#resumeBtn").onclick=()=>setPaused(false);
+$("#controlToggle").onclick=()=>{controlMode=controlMode==="FLOW"?"RATCHET":"FLOW";updateHUD();save()};
+$("#gardenToggle").onclick=()=>{garden=!garden;updateHUD();save()};
+$("#pace").oninput=e=>{pace=e.target.value/100;$("#paceDeck").textContent=pace.toFixed(2)+"×";$("#paceLabel").textContent=pace.toFixed(2)+"×";startMusic();save()};
+$("#volume").oninput=e=>{volume=e.target.value/100;$("#volDeck").textContent=Math.round(volume*100)+"%";if(master)master.gain.value=volume*.38;save()};
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").textContent=soundOn?"♪":"×";if(soundOn)ensureAudio();else clearInterval(musicTimer)};
+$("#newRunBtn").onclick=()=>{if(confirm("Begin a new organism?")){resetRun();setPaused(false)}};
+
+function renderCultivate(){
+ for(const [k,id] of [["BODY","pinBody"],["PATH","pinPath"],["VOICE","pinVoice"]])$("#"+id).classList.toggle("on",pins[k]);
+ $("#pressure").value=Math.round(pressure*100);$("#pressureVal").textContent=pressure.toFixed(2)+"×";
+ const d=$("#discoveries");d.innerHTML="";DISCOVERY_DEF.forEach(([id,name,desc])=>{const x=document.createElement("div");x.className="disc"+(discoveries.has(id)?" on":"");x.innerHTML=`<b>${name}</b>${desc}`;d.appendChild(x)});
+ $("#sporeBox").textContent=makeSpore()
+}
+function togglePin(k){if(!pins[k]&&Object.values(pins).filter(Boolean).length>=2){toast("MAX 2 PINS");return}pins[k]=!pins[k];renderCultivate();updateHUD();save()}
+$("#cultivateBtn").onclick=()=>{$("#pause").classList.remove("on");$("#cultivate").classList.add("on");renderCultivate()};
+$("#cultivateClose").onclick=()=>{$("#cultivate").classList.remove("on");$("#pause").classList.add("on")};
+$("#pinBody").onclick=()=>togglePin("BODY");$("#pinPath").onclick=()=>togglePin("PATH");$("#pinVoice").onclick=()=>togglePin("VOICE");
+$("#pressure").oninput=e=>{pressure=e.target.value/100;$("#pressureVal").textContent=pressure.toFixed(2)+"×";$("#sporeBox").textContent=makeSpore();save()};
+$("#copySpore").onclick=async()=>{const u=sporeURL();try{await navigator.clipboard.writeText(u);toast("SPORE COPIED")}catch(_){prompt("Copy spore URL:",u)}};
+$("#randomSpore").onclick=()=>{const kinds=["BODY","PATH","VOICE"],o={kind:kinds[Math.floor(rnd(3))],g:mutate(kinds[Math.floor(rnd(3))],Math.floor(rnd(3)))};gene={...o.g};rng=rngFor(gene.seed);renderCultivate();toast("NEW SPORE");save()};
+$("#shareBtn").onclick=async()=>{const u=sporeURL();try{if(navigator.share)await navigator.share({title:"FOLD//BLOOM SPORE",text:geneName(gene),url:u});else await navigator.clipboard.writeText(u)}catch(_){}};
+$("#exportBtn").onclick=()=>{const data={schema:"foldbloom.return.v4",at:new Date().toISOString(),state:{score,blooms,chapter:CHAPTERS[chapter].name,generation,bestChain,misses},gene,pins,pressure,eventTape,lineage,discoveries:[...discoveries]};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fold-bloom-return-v4.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+
+function renderLineage(){const box=$("#lineageList");box.innerHTML="";const all=[...lineage,{gen:generation,name:"CURRENT",gene:{...gene}}];all.forEach((r,i)=>{const row=document.createElement("div"),restore=document.createElement("button");row.className="lin";row.innerHTML=`<b>G${r.gen}</b><span>${r.name}</span>`;restore.className="ghost";restore.style.minHeight="34px";restore.textContent=i===all.length-1?"CURRENT":"RESTORE";restore.onclick=()=>{lineage.push({gen:generation,name:geneName(gene),gene:{...gene}});gene={...gene0,...r.gene};rng=rngFor(gene.seed);toast("GENE RESTORED");renderLineage();save();updateHUD();startMusic()};row.appendChild(restore);box.appendChild(row)})}
+$("#lineageBtn").onclick=()=>{$("#pause").classList.remove("on");$("#lineage").classList.add("on");renderLineage()};
+$("#lineageClose").onclick=()=>{$("#lineage").classList.remove("on");$("#pause").classList.add("on")};
+
+cv.addEventListener("pointerdown",e=>{if(!running||paused)return;if(garden){garden=false;updateHUD()}drag=true;lastX=e.clientX;lastT=performance.now();snapping=false;rotVel=0;cv.setPointerCapture?.(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!drag||paused)return;const now=performance.now(),dx=e.clientX-lastX,dt=Math.max(.008,(now-lastT)/1000),step=TAU/N;if(controlMode==="RATCHET"){const threshold=Math.max(24,W*.055);if(Math.abs(dx)>=threshold){snapTarget=Math.round(rotation/step)*step+(dx>0?step:-step);snapping=true;haptic(5);lastX=e.clientX}}else{const sens=TAU/(Math.max(W,340)*1.02);rotation+=dx*sens;rotVel=clamp(dx*sens/dt,-5,5);lastX=e.clientX}lastT=now});
+cv.addEventListener("pointerup",()=>{drag=false;if(controlMode==="FLOW"){const step=TAU/N;snapTarget=Math.round(rotation/step)*step;snapping=true}});
+cv.addEventListener("pointercancel",()=>{drag=false});
+
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&soundOn)ensureAudio()});
+addEventListener("pageshow",()=>{if(soundOn)ensureAudio()});
+load();initBoard();updateHUD();
+})();
+</script>
+</body>
+</html>

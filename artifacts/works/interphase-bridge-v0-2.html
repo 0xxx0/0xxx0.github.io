@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Interphase Bridge v0.2 — Folded Spatial Transduction Demo</title>
+<style>
+  :root{
+    --bg:#050507; --panel:#0e0f13; --panel2:#151820; --ink:#f4f4f5; --muted:#a1a1aa;
+    --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.22); --glow:rgba(255,255,255,.08);
+    --hot:#ffffff; --cold:#777b87; --warn:#f6d365; --ok:#9fffc8; --bad:#ff9b9b;
+    --radius:22px; --shadow:0 24px 80px rgba(0,0,0,.45);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#1e2230 0,#050507 34%,#030304 100%);color:var(--ink);font-family:var(--sans)}
+  body{overflow-x:hidden} button,input,textarea,select{font:inherit} button{cursor:pointer;color:inherit} a{color:inherit}
+  .app{max-width:1600px;margin:0 auto;padding:18px;display:grid;gap:14px}
+  .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:linear-gradient(180deg,rgba(5,5,7,.88),rgba(5,5,7,.62));border:1px solid var(--line);box-shadow:var(--shadow);border-radius:calc(var(--radius) + 4px);padding:14px;display:grid;gap:12px}
+  .brand{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}.eyebrow{font:700 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  h1,h2,h3,p{margin:0} h1{font-size:clamp(24px,3.5vw,46px);letter-spacing:-.04em;line-height:.95}.sub{max-width:900px;color:rgba(255,255,255,.62);line-height:1.55;font-size:14px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}.pill{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:999px;padding:7px 10px;font:700 11px/1 var(--mono);letter-spacing:.06em;color:rgba(255,255,255,.75)}
+  .grid{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr) minmax(290px,360px);gap:14px;align-items:start}.card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.cardHead{padding:16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.cardBody{padding:16px}.stack{display:grid;gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .btn{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:999px;padding:9px 12px;font-weight:700;font-size:12px;transition:.18s ease}.btn:hover{background:rgba(255,255,255,.14);border-color:var(--line2);transform:translateY(-1px)}.btn.primary{background:var(--ink);color:#050507}.btn.danger{border-color:rgba(255,155,155,.25);color:#ffd2d2}.btn.small{padding:6px 8px;font-size:11px}.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;border-right:1px solid var(--line);background:rgba(255,255,255,.035);padding:8px 10px;font:700 11px/1 var(--mono);color:rgba(255,255,255,.58)}.seg button:last-child{border-right:0}.seg button.active{background:var(--ink);color:#050507}
+  textarea{width:100%;min-height:520px;resize:vertical;border:1px solid var(--line);border-radius:18px;background:rgba(0,0,0,.36);color:rgba(255,255,255,.85);padding:14px;font:12px/1.55 var(--mono);outline:none}textarea:focus,input:focus,select:focus{border-color:rgba(255,255,255,.36);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+  input[type="search"],input[type="text"],select{width:100%;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.32);color:rgba(255,255,255,.82);padding:10px 12px;outline:none}.file{font-size:12px;color:var(--muted)}
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:18px;padding:12px;background:rgba(0,0,0,.25)}.metric b{display:block;font-size:24px;letter-spacing:-.04em}.metric span{font:700 10px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.16em}
+  .pipeline{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.pipeStep{position:relative;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);padding:10px;min-height:62px}.pipeStep:after{content:"→";position:absolute;right:-11px;top:21px;color:rgba(255,255,255,.22);font-weight:900}.pipeStep:last-child:after{display:none}.pipeStep b{display:block;font-size:12px}.pipeStep span{display:block;margin-top:5px;color:var(--muted);font:10px/1.25 var(--mono)}
+  .stage{perspective:1050px;min-height:460px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.08),rgba(0,0,0,.2) 45%,rgba(0,0,0,.35));padding:18px;overflow:hidden}.surface{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;transform-style:preserve-3d;transition:.45s ease}.surface.mode-stack{display:flex;flex-direction:column}.surface.mode-rail{display:flex;overflow:auto;padding-bottom:8px}.surface.mode-rail .panel{min-width:260px}.panel{position:relative;border:1px solid var(--line);border-radius:22px;min-height:172px;padding:14px;text-align:left;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));box-shadow:0 18px 50px rgba(0,0,0,.26);transition:transform .45s cubic-bezier(.2,.8,.2,1),background .2s,border .2s;transform-style:preserve-3d;overflow:hidden}.panel:hover{border-color:var(--line2);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055))}.panel.active{background:var(--ink);color:#050507;border-color:#fff}.panel.dim{opacity:.34;filter:saturate(.5)}.panel .idx{font:800 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;opacity:.55}.panel h3{font-size:18px;letter-spacing:-.02em;margin-top:12px}.panel p{margin-top:9px;font-size:13px;line-height:1.45;opacity:.72;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.bar{position:absolute;left:14px;right:14px;bottom:12px;height:4px;border-radius:99px;background:currentColor;opacity:.12}.bar i{display:block;height:100%;border-radius:99px;background:currentColor;opacity:.7}.tag{position:absolute;right:12px;top:12px;border:1px solid currentColor;border-radius:999px;padding:4px 7px;font:700 10px/1 var(--mono);opacity:.52}.crease{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 48%,rgba(255,255,255,.11) 50%,transparent 52%);opacity:.0}.folded .panel .crease{opacity:.55}.folded .panel:nth-child(3n+1){transform:rotateY(-16deg) translateZ(18px)}.folded .panel:nth-child(3n+2){transform:rotateX(9deg) translateZ(30px)}.folded .panel:nth-child(3n){transform:rotateY(16deg) translateZ(18px)}.folded .panel.active{transform:translateZ(72px) translateY(-10px) scale(1.02)}
+  .cubeStage{height:330px;display:grid;place-items:center;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(0,0,0,.3));perspective:900px;overflow:hidden}.cube{position:relative;width:190px;height:190px;transform-style:preserve-3d;animation:spin 24s linear infinite}.cube.paused{animation-play-state:paused}.face{position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.18);border-radius:20px;background:rgba(255,255,255,.06);backdrop-filter:blur(6px);padding:14px;display:flex;flex-direction:column;justify-content:space-between}.face b{font-size:15px;letter-spacing:-.02em}.face small{color:rgba(255,255,255,.55);line-height:1.35}.f-front{transform:translateZ(95px)}.f-back{transform:rotateY(180deg) translateZ(95px)}.f-right{transform:rotateY(90deg) translateZ(95px)}.f-left{transform:rotateY(-90deg) translateZ(95px)}.f-top{transform:rotateX(90deg) translateZ(95px)}.f-bottom{transform:rotateX(-90deg) translateZ(95px)}@keyframes spin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+  svg{display:block}.glyphBox{border:1px solid var(--line);border-radius:22px;background:rgba(0,0,0,.28);overflow:hidden}.log{display:grid;gap:8px;max-height:280px;overflow:auto}.logItem{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:14px;padding:9px 10px;color:rgba(255,255,255,.72);font-size:12px}.logItem code{font-family:var(--mono);color:rgba(255,255,255,.92)}
+  .json,.code{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:18px;padding:12px;color:rgba(255,255,255,.66);font:11px/1.5 var(--mono);max-height:320px;overflow:auto}.termCloud{display:flex;flex-wrap:wrap;gap:8px}.term{border:1px solid var(--line);border-radius:999px;padding:6px 8px;background:rgba(255,255,255,.045);font:700 11px/1 var(--mono);color:rgba(255,255,255,.68)}
+  .crit{display:grid;gap:10px}.critItem{border:1px solid var(--line);border-radius:18px;padding:11px;background:rgba(0,0,0,.23)}.critItem b{display:block;font-size:13px}.critItem p{margin-top:6px;color:rgba(255,255,255,.58);font-size:12px;line-height:1.45}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+  .footer{padding:20px;color:rgba(255,255,255,.42);font:12px/1.5 var(--mono);text-align:center}.hide{display:none!important}
+  @media(max-width:1180px){.grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(3,1fr)}textarea{min-height:320px}.topbar{position:relative}.metrics{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.app{padding:10px}.pipeline{grid-template-columns:1fr}.pipeStep:after{display:none}.metrics{grid-template-columns:1fr}.cardHead{align-items:flex-start;flex-direction:column}.brand{display:grid}.cubeStage{height:260px}.cube{transform:scale(.78);animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <div class="eyebrow">INTERPHASE BRIDGE v0.2 / standalone demo</div>
+        <h1>Reduce structure. Focus it. Fold it. Show it. Act.</h1>
+        <p class="sub">A single-file artifact interpreting the project as a browser-native spatial transduction workbench: markdown-like source becomes reduced data, lens focus, folded panels, cube-room projection, glyph map, and reducer-backed event trace.</p>
+      </div>
+      <div class="pills">
+        <span class="pill">no external libs</span><span class="pill">local-first</span><span class="pill">no eval</span><span class="pill">prototype/quarry</span>
+      </div>
+    </div>
+    <div class="pipeline" aria-label="pipeline">
+      <div class="pipeStep"><b>capture</b><span>source text / site / output</span></div>
+      <div class="pipeStep"><b>reduce</b><span>sections / tokens / graph</span></div>
+      <div class="pipeStep"><b>focus</b><span>lens target / query</span></div>
+      <div class="pipeStep"><b>fold</b><span>panel / cube / map</span></div>
+      <div class="pipeStep"><b>glyph</b><span>visible state atom</span></div>
+      <div class="pipeStep"><b>act</b><span>inspect / export / iterate</span></div>
+    </div>
+  </header>
+
+  <section class="grid">
+    <aside class="card">
+      <div class="cardHead"><div><div class="eyebrow">source</div><h2>Flat input</h2></div><button class="btn small" id="restoreSeed">Seed</button></div>
+      <div class="cardBody stack">
+        <div class="row">
+          <button class="btn small" data-example="interphase">Interphase</button>
+          <button class="btn small" data-example="website">Website map</button>
+          <button class="btn small" data-example="latent">Latent glyphs</button>
+          <button class="btn small" data-example="origami">Folding UX</button>
+        </div>
+        <textarea id="source" spellcheck="false"></textarea>
+        <div class="row">
+          <input class="file" id="fileInput" type="file" accept=".md,.txt,.html,.htm,text/*" />
+        </div>
+        <div class="row">
+          <button class="btn" id="saveLocal">Save local</button>
+          <button class="btn" id="loadLocal">Load local</button>
+          <button class="btn danger" id="clearLocal">Clear</button>
+        </div>
+        <div class="critItem">
+          <b>Interpretive constraint</b>
+          <p>This demo treats websites/documents as foldable structures. It is not claiming literal 3D is always better. Spatialization must reduce cognitive load or be cut.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="card">
+      <div class="cardHead">
+        <div><div class="eyebrow">bridge object</div><h2>Folded document surface</h2></div>
+        <div class="row">
+          <div class="seg" id="modeSeg">
+            <button data-mode="grid" class="active">grid</button>
+            <button data-mode="rail">rail</button>
+            <button data-mode="stack">stack</button>
+          </div>
+          <button class="btn" id="foldBtn">Unfold</button>
+        </div>
+      </div>
+      <div class="cardBody stack">
+        <div class="metrics">
+          <div class="metric"><span>sections</span><b id="mSections">0</b></div>
+          <div class="metric"><span>tokens</span><b id="mTokens">0</b></div>
+          <div class="metric"><span>edges</span><b id="mEdges">0</b></div>
+          <div class="metric"><span>entropy</span><b id="mEntropy">0</b></div>
+        </div>
+        <div class="row">
+          <input type="search" id="query" placeholder="focus/filter sections… e.g. fold, reducer, website, latent" />
+        </div>
+        <div class="stage">
+          <div id="surface" class="surface folded"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="card">
+      <div class="cardHead"><div><div class="eyebrow">inspect</div><h2>Glyph / state</h2></div><button class="btn small" id="copyState">Copy JSON</button></div>
+      <div class="cardBody stack">
+        <div class="glyphBox"><svg id="glyph" viewBox="0 0 320 260" role="img" aria-label="glyph state map"></svg></div>
+        <div class="critItem">
+          <b>Lens focus</b>
+          <p id="focusReadout">No focus yet.</p>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="grid">
+    <section class="card">
+      <div class="cardHead"><div><div class="eyebrow">spatial projection</div><h2>Cube-room map</h2></div><button class="btn small" id="pauseCube">Pause</button></div>
+      <div class="cardBody stack">
+        <div class="cubeStage"><div class="cube" id="cube"></div></div>
+        <div class="critItem"><b>Cube rule</b><p>A cube is useful only when faces correspond to real cognitive roles: front/current, back/archive, left/context, right/actions, top/meta, bottom/foundation.</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><div><div class="eyebrow">kernel</div><h2>Reducer algebra specimen</h2></div><button class="btn small" id="downloadJson">Export JSON</button></div>
+      <div class="cardBody stack">
+        <div class="code" id="kernelCode"></div>
+        <div class="termCloud" id="terms"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><div><div class="eyebrow">self-crit</div><h2>Corrections / risks</h2></div><button class="btn small" id="downloadHtml">Download copy</button></div>
+      <div class="cardBody crit">
+        <div class="critItem"><b class="ok">Strong</b><p>It unifies your old reducer/transducer/lens work with folding, cube-space, glyph state, and UX as one pipeline instead of separate fascinations.</p></div>
+        <div class="critItem"><b class="warn">Risk</b><p>Spatial panels can become ornament. The test is whether navigation, memory, comparison, or action improves over a flat outline.</p></div>
+        <div class="critItem"><b class="warn">Missing</b><p>No true website parser, no real latent embedding, no extracted legacy code, no tests. This is a visible hypothesis, not the core library.</p></div>
+        <div class="critItem"><b class="ok">Next extraction</b><p>Split into kernel/reducer.js, kernel/lens.js, rep/document-map.js, projection/fold-panel.js, projection/cube-room.js, glyph/state-glyph.js.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <footer class="footer">Interphase Bridge v0.2. Single-file local prototype. Safe by design: no eval, no network calls, no external dependencies.</footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]));
+  const id = () => Math.random().toString(36).slice(2, 9);
+  const now = () => new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+
+  // ---- tiny transform kernel, written plainly so it can be extracted later ----
+  const Kernel = {
+    flow: (...fs) => x => fs.reduce((v, f) => f(v), x),
+    reduce: (step, init, xs) => { let a = init; for (const x of xs) a = step(a, x); return a; },
+    map: f => step => (a, x) => step(a, f(x)),
+    filter: p => step => (a, x) => p(x) ? step(a, x) : a,
+    transduce: (xf, step, init, xs) => Kernel.reduce(xf(step), init, xs),
+    lens: path => ({
+      get: obj => path.reduce((o, k) => o == null ? undefined : o[k], obj),
+      set: (val, obj) => {
+        const clone = Array.isArray(obj) ? obj.slice() : {...obj};
+        let o = clone;
+        path.slice(0, -1).forEach(k => { o[k] = Array.isArray(o[k]) ? o[k].slice() : {...(o[k] || {})}; o = o[k]; });
+        o[path[path.length - 1]] = val;
+        return clone;
+      }
+    })
+  };
+
+  const examples = {
+    interphase: `# Interphase Bridge\nA browser-native transform workbench for converting flat, hidden, or latent structures into visible, manipulable forms.\n\n## Kernel\nReducers, transducers, lenses, event stores, and representation functions form the algebraic spine. Every useful operation should become a transform, accumulator, focus, or projection.\n\n## Bridge\nDocuments, websites, AI outputs, and scattered research become structures that can be folded, mapped, compared, and acted on.\n\n## Workbench\nThe future shell is not a normal app. It is a personal instrument for research, authoring, program generation, state inspection, and visual thinking.\n\n## Constraint\nNo spatial metaphor enters the system unless it reduces cognitive load. Weirdness is preserved in docs and demos; kernel code must remain small and testable.`,
+    website: `# Website as Room\nA standard website is usually a flat scroll. Interphase asks when it should become a room, shelf, cube, trail, or folded sheet.\n\n## Front Face\nCurrent task, current article, current question, current active object.\n\n## Left Wall\nContext: sources, backlinks, definitions, assumptions, prior states.\n\n## Right Wall\nActions: summarize, compare, annotate, export, generate, refactor, test.\n\n## Back Wall\nArchive: history, discarded branches, logs, provenance.\n\n## Floor\nFoundation: schema, raw data, canonical files, constraints.\n\n## Ceiling\nMeta: goals, critique, telemetry, quality gates, naming law.`,
+    latent: `# Latent Projection\nLatent space is useless to humans until it gains handles. The interface must project hidden structure into navigable perceptual features.\n\n## Cluster\nSemantic closeness can become spatial proximity, shared orbit, or shared enclosure.\n\n## Axis\nA model direction can become a visual slider, corridor, gradient, fold angle, or transform path.\n\n## Uncertainty\nAmbiguity can become blur, depth, opacity, jitter, or branching.\n\n## Transition\nMovement through latent structure can become morphing glyphs, folding panels, or trails.\n\n## Action\nThe human must be able to select, compare, freeze, label, export, and return.`,
+    origami: `# Folding UX\nOrigami gives an interface grammar for turning flat structure into manipulable form without losing the sheet.\n\n## Crease\nA boundary, heading, section, semantic break, or decision line.\n\n## Valley Fold\nCollapse detail inward while preserving access.\n\n## Mountain Fold\nRaise priority outward; make a section present.\n\n## Unfold\nReturn to context; reveal the whole.\n\n## Refold\nChange task mode: read, compare, plan, debug, export.\n\n## Cut\nCreate portal, shortcut, or cross-reference between non-adjacent parts.`
+  };
+
+  let state = {
+    source: examples.interphase,
+    folded: true,
+    mode: "grid",
+    focusId: null,
+    query: "",
+    paused: false,
+    log: [{time: now(), type:"init", label:"seed loaded"}]
+  };
+
+  function tokenize(text){
+    return (text.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g) || [])
+      .filter(w => !new Set("the and for with that this into from should when can are not you your its but all one have has had was were will what how why".split(" ")).has(w));
+  }
+
+  function parseSections(src){
+    const lines = src.split(/\r?\n/);
+    const out = []; let cur = null;
+    for(const line of lines){
+      const m = line.match(/^(#{1,4})\s+(.+)$/);
+      if(m){ if(cur) out.push(cur); cur = {id:id(), depth:m[1].length, title:m[2].trim(), body:"", raw:[line]}; }
+      else if(cur){ cur.body += (cur.body ? "\n" : "") + line; cur.raw.push(line); }
+    }
+    if(cur) out.push(cur);
+    if(!out.length) out.push({id:id(), depth:1, title:"Untitled capture", body:src, raw:src.split(/\r?\n/)});
+    return out.map((s, index) => {
+      const tokens = tokenize(s.title + " " + s.body);
+      return {...s, index, tokens, count:tokens.length, weight:Math.max(1, tokens.length), summary:s.body.trim().replace(/\s+/g," ").slice(0,260)};
+    });
+  }
+
+  function reduceDoc(sections){
+    const all = sections.flatMap(s => s.tokens);
+    const counts = Kernel.reduce((a,w)=>(a[w]=(a[w]||0)+1,a), {}, all);
+    const terms = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,18);
+    const total = all.length || 1;
+    const entropy = Object.values(counts).reduce((h,c)=>{const p=c/total; return h - p*Math.log2(p);},0);
+    const edges = [];
+    for(let i=0;i<sections.length-1;i++) edges.push([sections[i].id, sections[i+1].id, "next"]);
+    terms.slice(0,8).forEach(([term]) => {
+      const hits = sections.filter(s => s.tokens.includes(term));
+      for(let i=0;i<hits.length-1;i++) edges.push([hits[i].id, hits[i+1].id, term]);
+    });
+    return {totalTokens: all.length, counts, terms, entropy, edges, maxWeight: Math.max(1,...sections.map(s=>s.weight))};
+  }
+
+  function dispatch(action){
+    switch(action.type){
+      case "source": state = {...state, source: action.source}; break;
+      case "focus": state = {...state, focusId: action.id}; break;
+      case "query": state = {...state, query: action.query}; break;
+      case "fold": state = {...state, folded: !state.folded}; break;
+      case "mode": state = {...state, mode: action.mode}; break;
+      case "pause": state = {...state, paused: !state.paused}; break;
+      default: break;
+    }
+    if(action.label) state.log = [{time:now(), type:action.type, label:action.label}, ...state.log].slice(0,22);
+    render();
+  }
+
+  function current(){
+    const sections = parseSections(state.source);
+    const reduced = reduceDoc(sections);
+    const q = state.query.trim().toLowerCase();
+    const filtered = q ? sections.filter(s => (s.title + " " + s.body).toLowerCase().includes(q)) : sections;
+    const focus = sections.find(s => s.id === state.focusId) || filtered[0] || sections[0];
+    return {sections, filtered, reduced, focus};
+  }
+
+  function renderPanels(data){
+    const {filtered, reduced, focus} = data;
+    const surface = $("#surface");
+    surface.className = `surface mode-${state.mode} ${state.folded ? "folded" : ""}`;
+    surface.innerHTML = filtered.map(s => {
+      const active = focus && s.id === focus.id;
+      const dim = state.query && !((s.title + " " + s.body).toLowerCase().includes(state.query.toLowerCase()));
+      const w = Math.round((s.weight / reduced.maxWeight) * 100);
+      return `<button class="panel ${active ? "active" : ""} ${dim ? "dim" : ""}" data-id="${s.id}" title="Focus ${esc(s.title)}">
+        <span class="crease"></span>
+        <div class="idx">${String(s.index+1).padStart(2,"0")} / depth ${s.depth}</div>
+        <span class="tag">${s.count} tok</span>
+        <h3>${esc(s.title)}</h3>
+        <p>${esc(s.summary || "Empty section.")}</p>
+        <span class="bar"><i style="width:${w}%"></i></span>
+      </button>`;
+    }).join("");
+    $$(".panel", surface).forEach(btn => btn.addEventListener("click", () => {
+      const s = data.sections.find(x => x.id === btn.dataset.id);
+      dispatch({type:"focus", id:s.id, label:`focus → ${s.title}`});
+    }));
+  }
+
+  function renderGlyph(data){
+    const {sections, reduced, focus} = data;
+    const svg = $("#glyph");
+    const cx = 160, cy = 130;
+    const n = Math.max(1, sections.length);
+    const pts = sections.map((s,i) => {
+      const a = (i/n) * Math.PI * 2 - Math.PI/2;
+      const spiral = 34 + i * (82/Math.max(1,n-1));
+      return {s, x:cx + Math.cos(a)*spiral, y:cy + Math.sin(a)*spiral, r:5 + 13*(s.weight/reduced.maxWeight)};
+    });
+    const idToPt = Object.fromEntries(pts.map(p=>[p.s.id,p]));
+    const lines = reduced.edges.slice(0,90).map(([a,b,label]) => {
+      const p = idToPt[a], q = idToPt[b]; if(!p||!q) return "";
+      const hot = focus && (focus.id===a || focus.id===b);
+      return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="white" stroke-opacity="${hot?.52:.10}" stroke-width="${label==='next'?1.2:.6}" />`;
+    }).join("");
+    const nodes = pts.map((p,i) => {
+      const hot = focus && p.s.id === focus.id;
+      return `<g class="gNode" data-id="${p.s.id}">
+        <circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="white" fill-opacity="${hot?.94:.24}" stroke="white" stroke-opacity="${hot?1:.22}" />
+        <text x="${p.x}" y="${p.y+3}" text-anchor="middle" font-family="monospace" font-size="10" fill="${hot?'black':'white'}">${i+1}</text>
+      </g>`;
+    }).join("");
+    svg.innerHTML = `<rect width="320" height="260" fill="rgba(0,0,0,.12)"/><circle cx="160" cy="130" r="96" fill="none" stroke="white" stroke-opacity=".09"/><circle cx="160" cy="130" r="44" fill="none" stroke="white" stroke-opacity=".07"/>${lines}${nodes}`;
+    $$(".gNode", svg).forEach(g => g.addEventListener("click", () => {
+      const s = sections.find(x => x.id === g.dataset.id);
+      dispatch({type:"focus", id:s.id, label:`glyph focus → ${s.title}`});
+    }));
+  }
+
+  function renderCube(data){
+    const faces = ["front","right","back","left","top","bottom"];
+    const roles = {front:"current",right:"actions",back:"archive",left:"context",top:"meta",bottom:"foundation"};
+    const cube = $("#cube");
+    cube.className = `cube ${state.paused ? "paused" : ""}`;
+    cube.innerHTML = faces.map((f,i) => {
+      const s = data.sections[i % data.sections.length] || {title:"empty", summary:""};
+      return `<div class="face f-${f}"><small>${roles[f]} / ${f}</small><b>${esc(s.title)}</b><small>${esc(s.summary || "No body.")}</small></div>`;
+    }).join("");
+  }
+
+  function renderStats(data){
+    $("#mSections").textContent = data.sections.length;
+    $("#mTokens").textContent = data.reduced.totalTokens;
+    $("#mEdges").textContent = data.reduced.edges.length;
+    $("#mEntropy").textContent = data.reduced.entropy.toFixed(2);
+    const f = data.focus;
+    $("#focusReadout").innerHTML = f ? `<b>${esc(f.title)}</b><br>${esc(f.summary || "No body.")}` : "No focus yet.";
+    $("#terms").innerHTML = data.reduced.terms.map(([t,c]) => `<span class="term">${esc(t)}:${c}</span>`).join("");
+    $("#log").innerHTML = state.log.map(e => `<div class="logItem"><code>${esc(e.time)}</code> ${esc(e.label)}</div>`).join("");
+    $("#foldBtn").textContent = state.folded ? "Unfold" : "Fold";
+    $("#pauseCube").textContent = state.paused ? "Spin" : "Pause";
+    $$("#modeSeg button").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+  }
+
+  function renderKernelCode(){
+    $("#kernelCode").textContent = `// Extractable kernel shape\nflow(...fs)(x)          // compose transforms\nreduce(step, init, xs)  // universal fold\nmap(f)(step)            // transducer\nfilter(p)(step)         // transducer\ntransduce(xf, step, init, xs)\nlens(path).get(obj)\nlens(path).set(value, obj)\n\n// Current proof pipeline\nsource → parseSections\nsections → reduceDoc\nfocusId → lens/readout\nsections → folded panels + glyph map + cube faces\nevents → reducer-backed log`;
+  }
+
+  function render(){
+    const data = current();
+    renderPanels(data); renderGlyph(data); renderCube(data); renderStats(data); renderKernelCode();
+  }
+
+  function snapshot(){
+    const data = current();
+    return {version:"interphase-bridge-v0.2", savedAt:new Date().toISOString(), state, derived:{sections:data.sections, reduced:data.reduced, focus:data.focus}};
+  }
+
+  function download(filename, content, type="text/plain"){
+    const blob = new Blob([content], {type}); const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),500);
+  }
+
+  function boot(){
+    $("#source").value = state.source;
+    $("#source").addEventListener("input", e => dispatch({type:"source", source:e.target.value, label:"source edited"}));
+    $("#query").addEventListener("input", e => dispatch({type:"query", query:e.target.value, label:e.target.value ? `query → ${e.target.value}` : "query cleared"}));
+    $("#foldBtn").addEventListener("click", () => dispatch({type:"fold", label: state.folded ? "unfold surface" : "fold surface"}));
+    $("#pauseCube").addEventListener("click", () => dispatch({type:"pause", label: state.paused ? "cube spin" : "cube pause"}));
+    $("#restoreSeed").addEventListener("click", () => { $("#source").value = examples.interphase; dispatch({type:"source", source:examples.interphase, label:"seed restored"}); });
+    $$("[data-example]").forEach(b => b.addEventListener("click", () => { const src = examples[b.dataset.example]; $("#source").value = src; dispatch({type:"source", source:src, label:`example → ${b.dataset.example}`}); }));
+    $$("#modeSeg button").forEach(b => b.addEventListener("click", () => dispatch({type:"mode", mode:b.dataset.mode, label:`projection mode → ${b.dataset.mode}`})));
+    $("#saveLocal").addEventListener("click", () => { localStorage.setItem("interphaseBridgeV02", JSON.stringify(state)); dispatch({type:"save", label:"saved to localStorage"}); });
+    $("#loadLocal").addEventListener("click", () => { const raw = localStorage.getItem("interphaseBridgeV02"); if(raw){ state = {...state, ...JSON.parse(raw)}; $("#source").value=state.source; $("#query").value=state.query || ""; state.log=[{time:now(), type:"load", label:"loaded localStorage"},...state.log].slice(0,22); render(); }});
+    $("#clearLocal").addEventListener("click", () => { localStorage.removeItem("interphaseBridgeV02"); dispatch({type:"clear", label:"cleared localStorage"}); });
+    $("#copyState").addEventListener("click", async () => { await navigator.clipboard.writeText(JSON.stringify(snapshot(), null, 2)).catch(()=>{}); dispatch({type:"copy", label:"state JSON copied"}); });
+    $("#downloadJson").addEventListener("click", () => download("interphase-bridge-state.json", JSON.stringify(snapshot(), null, 2), "application/json"));
+    $("#downloadHtml").addEventListener("click", () => download("interphase_bridge_v0_2_copy.html", "<!doctype html>\n" + document.documentElement.outerHTML, "text/html"));
+    $("#fileInput").addEventListener("change", async e => { const file=e.target.files[0]; if(!file) return; const src = await file.text(); $("#source").value=src; dispatch({type:"source", source:src, label:`file imported → ${file.name}`}); });
+    render();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

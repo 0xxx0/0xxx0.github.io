@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>RETURN — Directed Reconstruction</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#151515; --muted:#6b6b67;
+  --line:#d8d7d1; --soft:#ecebe6; --accent:#1f4b99; --warn:#8a5a00;
+  --ok:#1f6a3a; --danger:#8c2f2f; --shadow:0 18px 50px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.38 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+body{min-height:100dvh}
+#app{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+.topbar{
+  position:sticky;top:0;z-index:20;background:rgba(246,245,241,.96);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.brand{display:flex;align-items:baseline;gap:9px;min-width:0}
+.brand strong{font-size:14px;letter-spacing:.08em}
+.brand span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconBtn,.textBtn,.chip,.primary,.danger,.ghost{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 11px;
+}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.danger{color:var(--danger)}
+.ghost{background:transparent}
+.iconBtn{padding:8px 10px}
+main{width:min(760px,100%);margin:0 auto;padding:14px 14px 110px}
+.screen{display:none}.screen.active{display:block}
+.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 12px}
+.hero h1{font-size:24px;line-height:1.05;margin:0 0 5px;letter-spacing:-.035em}
+.hero p{margin:0;color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.card.compact{padding:11px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.meta{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.kicker{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.11em;font-weight:700}
+.bigline{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.muted{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;font-size:11px;background:#fff}
+.pill.ok{color:var(--ok);border-color:#bed8c6;background:#f5fbf6}
+.pill.preview{color:var(--warn);border-color:#e6d5b3;background:#fffaf0}
+.pill.dark{color:#fff;background:#1b1b1b;border-color:#1b1b1b}
+.sourceText{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:12px;border:1px solid var(--line)}
+.unit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.unit:first-child{border-top:0}
+.unitTitle{font-weight:650}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{padding:6px 8px;border-radius:999px;font-size:11px}
+.step{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:9px}
+.step.active{border-color:#9cb1d5;box-shadow:0 0 0 2px #e9eff8 inset}
+.step.done{opacity:.72}
+.stepHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.op{font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid var(--line);border-radius:7px;padding:4px 6px}
+.fieldWrap{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+#fieldSvg{width:100%;height:330px;display:block;background:linear-gradient(#fff,#fbfbf8)}
+.node text{font-size:10px;pointer-events:none}
+.node circle{fill:#fff;stroke:#1c1c1c;stroke-width:1.2}
+.node.return circle{fill:#151515}.node.return text{fill:#151515}
+.edge{stroke:#b7b7b1;stroke-width:1.4}
+.edge.returnEdge{stroke:#1f4b99;stroke-width:2}
+.edgeLabel{font-size:9px;fill:#6b6b67}
+.previewBox{border:1px dashed #d4b26f;background:#fffaf1;border-radius:14px;padding:11px;margin-top:10px}
+.previewBox strong{font-size:13px}
+.listAblation .rel{padding:9px 0;border-top:1px solid var(--line)}
+.listAblation .rel:first-child{border-top:0}
+.gates{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.gate{font-size:9px;text-align:center;border:1px solid var(--line);padding:7px 3px;border-radius:8px;color:var(--muted);background:#fff}
+.gate.pass{color:var(--ok);border-color:#bfd8c6;background:#f5fbf6}
+.returnGrid{display:grid;grid-template-columns:1fr;gap:8px}
+.fieldLabel{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}
+textarea,input,select{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;color:var(--ink)
+}
+textarea{min-height:76px;resize:vertical}
+.event{padding:10px 0;border-top:1px solid var(--line)}
+.event:first-child{border-top:0}
+.event code{font-size:10px;color:var(--muted)}
+.bottomnav{
+  position:fixed;z-index:30;left:0;right:0;bottom:0;padding:8px 10px max(8px,env(safe-area-inset-bottom));
+  background:rgba(246,245,241,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line)
+}
+.navinner{width:min(760px,100%);margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.navBtn{border:0;background:transparent;border-radius:10px;padding:9px 2px 8px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.04em}
+.navBtn.active{background:#fff;color:#111;box-shadow:0 0 0 1px var(--line) inset}
+.sheetBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.34);z-index:50;display:none}
+.sheetBackdrop.open{display:block}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:20px 20px 0 0;
+  max-height:84dvh;overflow:auto;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--shadow)
+}
+.grab{width:46px;height:5px;border-radius:9px;background:#c8c7c1;margin:0 auto 12px}
+.sheet h2{font-size:20px;margin:0 0 10px}
+.toast{position:fixed;z-index:80;left:50%;bottom:92px;transform:translateX(-50%) translateY(12px);background:#111;color:white;padding:9px 12px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.18s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.small{font-size:12px}
+.blank{padding:26px 12px;text-align:center;color:var(--muted)}
+.segment{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.segment button{flex:1;border:0;border-right:1px solid var(--line);background:#fff;padding:8px;font-size:11px}
+.segment button:last-child{border-right:0}.segment button.on{background:#171717;color:white}
+@media (min-width:700px){
+  main{padding-top:18px}
+  .returnGrid{grid-template-columns:1fr 1fr}
+  #fieldSvg{height:400px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <strong>RETURN</strong><span id="identityLine">canonical stream</span>
+    </div>
+    <button class="iconBtn" id="sourceBtn" aria-label="Open source">SOURCE</button>
+  </header>
+
+  <main>
+    <section id="NOW" class="screen active"></section>
+    <section id="FIELD" class="screen"></section>
+    <section id="RUN" class="screen"></section>
+    <section id="RETURN" class="screen"></section>
+    <section id="ATLAS" class="screen"></section>
+  </main>
+
+  <nav class="bottomnav">
+    <div class="navinner">
+      <button class="navBtn active" data-view="NOW">NOW</button>
+      <button class="navBtn" data-view="FIELD">FIELD</button>
+      <button class="navBtn" data-view="RUN">RUN</button>
+      <button class="navBtn" data-view="RETURN">RETURN</button>
+      <button class="navBtn" data-view="ATLAS">ATLAS</button>
+    </div>
+  </nav>
+</div>
+
+<div class="sheetBackdrop" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const OPS = ["OBSERVE","TRANSFORM","PERSIST","TRANSLATE"];
+  const storageNamespace = "directed-reconstruction-v1";
+
+  const seed = {
+    sources: [{
+      id:"src-001",
+      createdAt:"2026-09-15T23:41:00+08:00",
+      wording:
+`Prepare the compact field kit for tomorrow's repair visit.
+Keep the original request recoverable.
+Confirm the cable fault before replacing anything.
+Leave a receipt of what changed, what remains uncertain, and the next route.`,
+      title:"Repair visit brief"
+    }],
+    events: [
+      {id:"ev-001", at:"2026-09-15T23:42:00+08:00", type:"unit.capture", sourceId:"src-001", payload:{unitId:"u-001", text:"Prepare the compact field kit for tomorrow's repair visit.", label:"Pack field kit"}},
+      {id:"ev-002", at:"2026-09-15T23:42:20+08:00", type:"unit.capture", sourceId:"src-001", payload:{unitId:"u-002", text:"Confirm the cable fault before replacing anything.", label:"Diagnose cable"}},
+      {id:"ev-003", at:"2026-09-15T23:42:40+08:00", type:"unit.capture", sourceId:"src-001", payload:{unitId:"u-003", text:"Leave a receipt of what changed, what remains uncertain, and the next route.", label:"Preserve return"}},
+      {id:"ev-004", at:"2026-09-15T23:45:00+08:00", type:"relation.accept", sourceId:"src-001", payload:{relationId:"r-001", from:"u-001", to:"u-002", kind:"enables"}},
+      {id:"ev-005", at:"2026-09-15T23:45:30+08:00", type:"relation.accept", sourceId:"src-001", payload:{relationId:"r-002", from:"u-002", to:"u-003", kind:"feeds"}},
+      {id:"ev-006", at:"2026-09-15T23:48:00+08:00", type:"run.step.add", sourceId:"src-001", payload:{stepId:"s-001", unitId:"u-001", op:"PERSIST", text:"Pack meter, known-good cable, adapters, labels.", status:"done"}},
+      {id:"ev-007", at:"2026-09-15T23:50:00+08:00", type:"run.step.execute", sourceId:"src-001", payload:{stepId:"s-001", after:"Kit packed and photographed.", evidence:"Photo note #kit-01"}},
+      {id:"ev-008", at:"2026-09-15T23:51:00+08:00", type:"run.step.add", sourceId:"src-001", payload:{stepId:"s-002", unitId:"u-002", op:"OBSERVE", text:"Test suspect cable against known-good cable.", status:"active"}},
+      {id:"ev-009", at:"2026-09-15T23:52:00+08:00", type:"run.step.add", sourceId:"src-001", payload:{stepId:"s-003", unitId:"u-003", op:"PERSIST", text:"Record before/after, evidence, residue, and next route.", status:"queued"}},
+      {id:"ev-010", at:"2026-09-15T23:53:00+08:00", type:"return.commit", sourceId:"src-001", payload:{
+        returnId:"ret-001", eventId:"ev-007", before:"Field kit incomplete.", after:"Meter, known-good cable, adapters, labels packed.", delta:"Required diagnostic kit moved from scattered to ready.", evidence:"Photo note #kit-01", residue:"Actual cable fault not yet tested.", nextRoutes:["Run cable comparison test"], relatedUnits:["u-001"]
+      }}
+    ],
+    previews: [
+      {id:"pv-001", from:"u-001", to:"u-003", kind:"supports", rationale:"The packed kit may support a later evidence receipt."}
+    ]
+  };
+
+  function loadData(){
+    try{
+      const raw=localStorage.getItem(storageNamespace);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return structuredClone(seed);
+  }
+  let db=loadData();
+  let currentView="NOW";
+  let fieldMode="geometry";
+  let activeSourceId=db.sources[0]?.id || null;
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
+  const nowISO = () => new Date().toISOString();
+  const uid = p => `${p}-${Math.random().toString(36).slice(2,7)}${Date.now().toString(36).slice(-3)}`;
+  const short = id => id ? id.replace(/^[^-]+-/,"").slice(0,8) : "—";
+  const toast = msg => {
+    const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"),1200);
+  };
+  function persist(){ localStorage.setItem(storageNamespace,JSON.stringify(db)); }
+
+  function append(type,payload={},sourceId=activeSourceId){
+    const ev={id:uid("ev"),at:nowISO(),type,sourceId,payload};
+    db.events.push(ev); persist(); render(); return ev;
+  }
+
+  // Canonical state exists only by replaying the append-only event stream.
+  function replay(events=db.events){
+    const state={units:{}, relations:{}, steps:{}, stepOrder:[], returns:{}, returnOrder:[]};
+    for(const e of events){
+      const p=e.payload||{};
+      if(e.type==="unit.capture") state.units[p.unitId]={id:p.unitId,sourceId:e.sourceId,text:p.text,label:p.label||p.text};
+      if(e.type==="relation.accept") state.relations[p.relationId]={id:p.relationId,from:p.from,to:p.to,kind:p.kind,acceptedBy:e.id};
+      if(e.type==="run.step.add"){
+        state.steps[p.stepId]={id:p.stepId,unitId:p.unitId,op:p.op,text:p.text,status:p.status||"queued",addedBy:e.id,evidence:"",after:""};
+        state.stepOrder.push(p.stepId);
+      }
+      if(e.type==="run.step.execute" && state.steps[p.stepId]){
+        Object.assign(state.steps[p.stepId],{status:"done",after:p.after||"",evidence:p.evidence||"",executedBy:e.id});
+        // One-step-at-a-time replan: promote the next queued step only after execution.
+        const idx=state.stepOrder.indexOf(p.stepId);
+        const nextId=state.stepOrder.slice(idx+1).find(id => state.steps[id]?.status==="queued");
+        if(nextId) state.steps[nextId].status="active";
+      }
+      if(e.type==="run.step.defer" && state.steps[p.stepId]) state.steps[p.stepId].status="deferred";
+      if(e.type==="return.commit"){
+        state.returns[p.returnId]={id:p.returnId,...p,sourceId:e.sourceId,committedBy:e.id,at:e.at};
+        state.returnOrder.push(p.returnId);
+      }
+    }
+    return state;
+  }
+
+  function activeState(){ return replay(); }
+  function sourceById(id){return db.sources.find(s=>s.id===id)}
+  function unitLabel(st,id){return st.units[id]?.label||id}
+  function activeSteps(st){
+    return st.stepOrder.map(id=>st.steps[id]).filter(s=>["active","queued"].includes(s.status));
+  }
+
+  function setView(v){
+    currentView=v;
+    document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id===v));
+    document.querySelectorAll(".navBtn").forEach(el=>el.classList.toggle("active",el.dataset.view===v));
+    render();
+    window.scrollTo({top:0,behavior:"instant"});
+  }
+
+  function render(){
+    const st=activeState();
+    $("#identityLine").textContent=`${db.events.length} events · ${Object.keys(st.units).length} units · ${Object.keys(st.returns).length} returns`;
+    renderNow(st); renderField(st); renderRun(st); renderReturn(st); renderAtlas(st);
+  }
+
+  function renderNow(st){
+    const src=sourceById(activeSourceId);
+    const active=activeSteps(st);
+    const next=active.find(s=>s.status==="active") || active[0];
+    const recentReturn=st.returnOrder.length ? st.returns[st.returnOrder.at(-1)] : null;
+    $("#NOW").innerHTML=`
+      <div class="hero">
+        <div><h1>Now</h1><p>Capture → one executable step → return.</p></div>
+        <button class="primary" id="captureOpen">Capture</button>
+      </div>
+
+      <div class="card">
+        <div class="kicker">Primary identity</div>
+        <div class="bigline">${esc(src?.title||"No source")}</div>
+        <div class="meta">${esc(src?.id||"")} · original wording preserved</div>
+        <hr/>
+        ${next ? `
+          <div class="row between">
+            <div>
+              <div class="kicker">Next executable step</div>
+              <div class="unitTitle">${esc(next.text)}</div>
+              <div class="meta">${esc(next.op)} · ${esc(next.id)} · ${esc(next.status)}</div>
+            </div>
+            <button class="primary" data-jump-run="${esc(next.id)}">Run</button>
+          </div>` : `<div class="blank">No active run step.</div>`}
+      </div>
+
+      <div class="card compact">
+        <div class="row between">
+          <div>
+            <div class="kicker">Bounded run</div>
+            <div><strong>${active.length}</strong> / 3 active or queued</div>
+          </div>
+          <div class="pill ${active.length<=3?'ok':''}">${active.length<=3?'within limit':'repair needed'}</div>
+        </div>
+      </div>
+
+      ${recentReturn ? `
+      <div class="card">
+        <div class="row between"><div class="kicker">Latest return</div><span class="pill ok">RETURNED</span></div>
+        <div class="unitTitle">${esc(recentReturn.delta)}</div>
+        <div class="meta">event ${esc(recentReturn.eventId)} · receipt ${esc(recentReturn.id)}</div>
+        <hr/>
+        <div class="small"><strong>Residue:</strong> ${esc(recentReturn.residue||"—")}</div>
+        <div class="small"><strong>Next:</strong> ${esc((recentReturn.nextRoutes||[]).join(" · ")||"—")}</div>
+      </div>`:""}
+    `;
+    $("#captureOpen")?.addEventListener("click", openCaptureSheet);
+    document.querySelectorAll("[data-jump-run]").forEach(b=>b.addEventListener("click",()=>setView("RUN")));
+  }
+
+  function renderField(st){
+    const rels=Object.values(st.relations);
+    const returns=st.returnOrder.map(id=>st.returns[id]);
+    $("#FIELD").innerHTML=`
+      <div class="hero">
+        <div><h1>Field</h1><p>Accepted relationships + returns only. Preview stays outside canonical geometry.</p></div>
+      </div>
+      <div class="segment" style="margin-bottom:12px">
+        <button class="${fieldMode==="geometry"?"on":""}" data-field-mode="geometry">GEOMETRY</button>
+        <button class="${fieldMode==="list"?"on":""}" data-field-mode="list">PLAIN LIST</button>
+      </div>
+      ${fieldMode==="geometry" ? `
+        <div class="fieldWrap">
+          <svg id="fieldSvg" viewBox="0 0 600 360" role="img" aria-label="Accepted relationship field"></svg>
+        </div>` : `
+        <div class="card listAblation">
+          ${rels.length ? rels.map(r=>`<div class="rel"><strong>${esc(unitLabel(st,r.from))}</strong> <span class="muted">—${esc(r.kind)}→</span> <strong>${esc(unitLabel(st,r.to))}</strong><div class="meta">${esc(r.id)}</div></div>`).join("") : `<div class="blank">No accepted relations.</div>`}
+          ${returns.map(r=>`<div class="rel"><span class="pill ok">RETURN</span> <strong>${esc(r.delta)}</strong><div class="meta">${esc(r.id)} · event ${esc(r.eventId)}</div></div>`).join("")}
+        </div>`}
+      <div class="card">
+        <div class="row between"><div><div class="kicker">Suggested relationships</div><div class="small muted">Previews do not mutate canonical state.</div></div><span class="pill preview">PREVIEW</span></div>
+        <div id="previewList"></div>
+      </div>
+    `;
+    document.querySelectorAll("[data-field-mode]").forEach(b=>b.addEventListener("click",()=>{fieldMode=b.dataset.fieldMode;renderField(st)}));
+    renderPreviewList(st);
+    if(fieldMode==="geometry") drawField(st);
+  }
+
+  function renderPreviewList(st){
+    const box=$("#previewList"); if(!box)return;
+    const previews=db.previews||[];
+    box.innerHTML=previews.length ? previews.map(p=>`
+      <div class="previewBox">
+        <strong>${esc(unitLabel(st,p.from))}</strong> <span class="muted">—${esc(p.kind)}→</span> <strong>${esc(unitLabel(st,p.to))}</strong>
+        <div class="small muted" style="margin:5px 0 9px">${esc(p.rationale||"")}</div>
+        <div class="row">
+          <button class="primary" data-accept-preview="${esc(p.id)}">Accept</button>
+          <button class="ghost" data-dismiss-preview="${esc(p.id)}">Dismiss</button>
+        </div>
+      </div>`).join("") : `<div class="blank">No relationship previews.</div>`;
+    box.querySelectorAll("[data-accept-preview]").forEach(b=>b.addEventListener("click",()=>{
+      const p=db.previews.find(x=>x.id===b.dataset.acceptPreview); if(!p)return;
+      append("relation.accept",{relationId:uid("r"),from:p.from,to:p.to,kind:p.kind});
+      db.previews=db.previews.filter(x=>x.id!==p.id); persist(); render(); toast("Preview accepted into canonical stream");
+    }));
+    box.querySelectorAll("[data-dismiss-preview]").forEach(b=>b.addEventListener("click",()=>{
+      db.previews=db.previews.filter(x=>x.id!==b.dataset.dismissPreview); persist(); render(); toast("Preview dismissed; canonical state unchanged");
+    }));
+  }
+
+  function drawField(st){
+    const svg=$("#fieldSvg"); if(!svg)return;
+    const rels=Object.values(st.relations);
+    const used=new Set();
+    rels.forEach(r=>{used.add(r.from);used.add(r.to)});
+    st.returnOrder.forEach(id=>(st.returns[id].relatedUnits||[]).forEach(u=>used.add(u)));
+    const ids=[...used];
+    if(!ids.length){svg.innerHTML=`<text x="300" y="180" text-anchor="middle" fill="#777" font-size="13">FIELD is blank until relationships or returns are accepted.</text>`;return}
+    const w=600,h=360,cx=w/2,cy=h/2;
+    const pos={};
+    ids.forEach((id,i)=>{
+      const a=(Math.PI*2*i/Math.max(ids.length,1))-Math.PI/2;
+      const radius=Math.min(120,50+ids.length*14);
+      pos[id]={x:cx+Math.cos(a)*radius,y:cy+Math.sin(a)*radius};
+    });
+    let out="";
+    for(const r of rels){
+      const a=pos[r.from],b=pos[r.to]; if(!a||!b)continue;
+      out+=`<line class="edge" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+      out+=`<text class="edgeLabel" x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-4}" text-anchor="middle">${esc(r.kind)}</text>`;
+    }
+    for(const retId of st.returnOrder){
+      const ret=st.returns[retId];
+      for(const u of ret.relatedUnits||[]){
+        if(!pos[u])continue;
+        const x2=cx,y2=cy;
+        out+=`<line class="edge returnEdge" x1="${pos[u].x}" y1="${pos[u].y}" x2="${x2}" y2="${y2}"/>`;
+      }
+    }
+    ids.forEach(id=>{
+      const p=pos[id],label=unitLabel(st,id);
+      out+=`<g class="node" data-node="${esc(id)}"><circle cx="${p.x}" cy="${p.y}" r="24"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle">${esc(short(id))}</text><text x="${p.x}" y="${p.y+42}" text-anchor="middle">${esc(label.slice(0,18))}</text></g>`;
+    });
+    if(st.returnOrder.length){
+      out+=`<g class="node return"><circle cx="${cx}" cy="${cy}" r="17"/><text x="${cx}" y="${cy+34}" text-anchor="middle" fill="#555">returns</text></g>`;
+    }
+    svg.innerHTML=out;
+    svg.querySelectorAll("[data-node]").forEach(g=>g.addEventListener("click",()=>openUnitSheet(g.dataset.node,st)));
+  }
+
+  function renderRun(st){
+    const steps=st.stepOrder.map(id=>st.steps[id]);
+    const open=steps.filter(s=>["active","queued"].includes(s.status));
+    $("#RUN").innerHTML=`
+      <div class="hero">
+        <div><h1>Run</h1><p>Maximum three active steps. Execute one; then replan.</p></div>
+        <button class="primary" id="addStepBtn" ${open.length>=3?"disabled":""}>Add step</button>
+      </div>
+      <div class="card compact">
+        <div class="row between"><span class="kicker">Active aperture</span><strong>${open.length} / 3</strong></div>
+      </div>
+      <div id="stepList">
+        ${steps.length ? steps.map((s,i)=>`
+          <div class="step ${s.status==="active"?"active":""} ${s.status==="done"?"done":""}">
+            <div class="stepHead">
+              <div class="row"><span class="op">${esc(s.op)}</span><span class="pill ${s.status==="done"?"ok":s.status==="active"?"dark":""}">${esc(s.status.toUpperCase())}</span></div>
+              <span class="meta">${esc(s.id)}</span>
+            </div>
+            <div class="unitTitle" style="margin-top:8px">${esc(s.text)}</div>
+            <div class="meta">from ${esc(s.unitId||"unbound")}</div>
+            ${s.status==="active" ? `<div class="row" style="margin-top:10px"><button class="primary" data-exec="${esc(s.id)}">Execute this step</button><button class="ghost" data-defer="${esc(s.id)}">Defer</button></div>` : ""}
+            ${s.status==="done" ? `<div class="small" style="margin-top:8px"><strong>After:</strong> ${esc(s.after||"—")}<br><strong>Evidence:</strong> ${esc(s.evidence||"—")}</div>`:""}
+          </div>`).join("") : `<div class="blank">No run steps.</div>`}
+      </div>
+    `;
+    $("#addStepBtn")?.addEventListener("click",()=>openAddStepSheet(st));
+    document.querySelectorAll("[data-exec]").forEach(b=>b.addEventListener("click",()=>openExecuteSheet(b.dataset.exec,st)));
+    document.querySelectorAll("[data-defer]").forEach(b=>b.addEventListener("click",()=>{append("run.step.defer",{stepId:b.dataset.defer}); toast("Step deferred");}));
+  }
+
+  function gatesForReturn(r,st){
+    const legalRelated=(r.relatedUnits||[]).every(id=>!!st.units[id]);
+    return {
+      TRUTH: !!(r.evidence && legalRelated),
+      FIT: !!(r.eventId && r.delta),
+      REVERSAL: !!(r.before && r.after),
+      PROOF: !!r.evidence,
+      RETURN: !!(r.residue && (r.nextRoutes||[]).length)
+    };
+  }
+
+  function renderReturn(st){
+    const last=st.returnOrder.length ? st.returns[st.returnOrder.at(-1)] : null;
+    const gates=last?gatesForReturn(last,st):null;
+    $("#RETURN").innerHTML=`
+      <div class="hero">
+        <div><h1>Return</h1><p>Preserve the reconstructable delta, evidence, residue, and next route.</p></div>
+        <button class="primary" id="newReturnBtn">New return</button>
+      </div>
+      ${last ? `
+        <div class="card">
+          <div class="row between">
+            <div><div class="kicker">Receipt ${esc(last.id)}</div><div class="bigline">${esc(last.delta)}</div></div>
+            <span class="pill ok">COMMITTED</span>
+          </div>
+          <div class="gates">${Object.entries(gates).map(([k,v])=>`<div class="gate ${v?"pass":""}">${k}<br>${v?"PASS":"OPEN"}</div>`).join("")}</div>
+          <hr/>
+          <div class="returnGrid">
+            <div><div class="kicker">Before</div><div class="small">${esc(last.before||"—")}</div></div>
+            <div><div class="kicker">After</div><div class="small">${esc(last.after||"—")}</div></div>
+            <div><div class="kicker">Evidence</div><div class="small">${esc(last.evidence||"—")}</div></div>
+            <div><div class="kicker">Residue</div><div class="small">${esc(last.residue||"—")}</div></div>
+          </div>
+          <hr/>
+          <div class="small"><strong>Event:</strong> ${esc(last.eventId)} · <strong>Next routes:</strong> ${esc((last.nextRoutes||[]).join(" · ")||"—")}</div>
+        </div>` : `<div class="card blank">No committed return.</div>`}
+      <div class="card compact">
+        <div class="kicker">Return constraint</div>
+        <div class="small">Mission, interpretation, context, summaries, and derived material can steer attention; they do not satisfy evidence.</div>
+      </div>
+    `;
+    $("#newReturnBtn")?.addEventListener("click",()=>openReturnSheet(st));
+  }
+
+  function hashState(obj){
+    const s=JSON.stringify(obj);
+    let h=2166136261;
+    for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+    return (h>>>0).toString(16).padStart(8,"0");
+  }
+
+  function renderAtlas(st){
+    const checksum=hashState(st);
+    $("#ATLAS").innerHTML=`
+      <div class="hero">
+        <div><h1>Atlas</h1><p>Append-only event trace + replay proof.</p></div>
+        <button class="primary" id="verifyReplay">Replay verify</button>
+      </div>
+      <div class="card compact">
+        <div class="row between"><span><span class="kicker">Reconstructed state</span><br><strong>${checksum}</strong></span><span class="pill ok">${db.events.length} events</span></div>
+      </div>
+      <div class="card">
+        ${[...db.events].reverse().map(e=>`
+          <div class="event">
+            <div class="row between"><strong>${esc(e.type)}</strong><code>${esc(e.id)}</code></div>
+            <div class="meta">${esc(e.at)} · source ${esc(e.sourceId||"—")}</div>
+            <div class="small" style="margin-top:4px">${eventSummary(e,st)}</div>
+          </div>`).join("")}
+      </div>
+    `;
+    $("#verifyReplay")?.addEventListener("click",()=>{
+      const a=hashState(replay(db.events));
+      const b=hashState(replay(JSON.parse(JSON.stringify(db.events))));
+      toast(a===b?`Replay verified · ${a}`:"Replay mismatch");
+    });
+  }
+
+  function eventSummary(e,st){
+    const p=e.payload||{};
+    if(e.type==="unit.capture") return `Captured <strong>${esc(p.label||p.unitId)}</strong> from original source.`;
+    if(e.type==="relation.accept") return `Accepted ${esc(p.from)} —${esc(p.kind)}→ ${esc(p.to)}.`;
+    if(e.type==="run.step.add") return `${esc(p.op)} · ${esc(p.text)}`;
+    if(e.type==="run.step.execute") return `Executed ${esc(p.stepId)} · evidence: ${esc(p.evidence||"—")}`;
+    if(e.type==="run.step.defer") return `Deferred ${esc(p.stepId)}.`;
+    if(e.type==="return.commit") return `Return ${esc(p.returnId)} · ${esc(p.delta)}`;
+    return esc(JSON.stringify(p));
+  }
+
+  function openSheet(inner){
+    $("#sheetContent").innerHTML=inner;
+    $("#sheetBackdrop").classList.add("open");
+    $("#sheetBackdrop").setAttribute("aria-hidden","false");
+  }
+  function closeSheet(){
+    $("#sheetBackdrop").classList.remove("open");
+    $("#sheetBackdrop").setAttribute("aria-hidden","true");
+  }
+  $("#sheetBackdrop").addEventListener("click",e=>{if(e.target===$("#sheetBackdrop"))closeSheet()});
+
+  function openSourceSheet(){
+    const src=sourceById(activeSourceId);
+    openSheet(`
+      <h2>Original source</h2>
+      <div class="meta">${esc(src?.id||"")} · ${esc(src?.createdAt||"")}</div>
+      <div class="sourceText" style="margin-top:10px">${esc(src?.wording||"")}</div>
+      <p class="small muted">This wording is recoverable independently of summaries, interpretations, and projections.</p>
+      <button class="primary" id="closeSource">Close</button>
+    `);
+    $("#closeSource").addEventListener("click",closeSheet);
+  }
+
+  function openCaptureSheet(){
+    openSheet(`
+      <h2>Capture unit</h2>
+      <label class="fieldLabel">Exact or minimally scoped source wording</label>
+      <textarea id="capText" placeholder="Paste a recoverable unit from the source."></textarea>
+      <label class="fieldLabel" style="margin-top:10px">Compact label</label>
+      <input id="capLabel" placeholder="Optional label"/>
+      <div class="row" style="margin-top:12px"><button class="primary" id="capCommit">Append capture</button><button class="ghost" id="capCancel">Cancel</button></div>
+    `);
+    $("#capCancel").onclick=closeSheet;
+    $("#capCommit").onclick=()=>{
+      const text=$("#capText").value.trim(); if(!text){toast("Source wording required");return}
+      append("unit.capture",{unitId:uid("u"),text,label:$("#capLabel").value.trim()||text.slice(0,36)});
+      closeSheet(); toast("Captured to append-only stream");
+    };
+  }
+
+  function openUnitSheet(unitId,st){
+    const u=st.units[unitId]; const src=sourceById(u?.sourceId);
+    openSheet(`
+      <h2>${esc(u?.label||unitId)}</h2>
+      <div class="meta">stable identity ${esc(unitId)} · source ${esc(u?.sourceId||"—")}</div>
+      <div class="sourceText" style="margin-top:10px">${esc(u?.text||"")}</div>
+      <hr/>
+      <div class="kicker">Original source context</div>
+      <div class="small muted">${esc(src?.title||"")} — open SOURCE to recover full wording.</div>
+      <button class="primary" id="unitClose" style="margin-top:12px">Close</button>
+    `);
+    $("#unitClose").onclick=closeSheet;
+  }
+
+  function openAddStepSheet(st){
+    const open=activeSteps(st); if(open.length>=3){toast("Run is capped at 3 active steps");return}
+    const units=Object.values(st.units);
+    openSheet(`
+      <h2>Add run step</h2>
+      <label class="fieldLabel">Bind to unit</label>
+      <select id="stepUnit">${units.map(u=>`<option value="${esc(u.id)}">${esc(u.label)} · ${esc(u.id)}</option>`).join("")}</select>
+      <label class="fieldLabel" style="margin-top:10px">Portable operator</label>
+      <select id="stepOp">${OPS.map(o=>`<option>${o}</option>`).join("")}</select>
+      <label class="fieldLabel" style="margin-top:10px">Executable step</label>
+      <textarea id="stepText" placeholder="One step only. No route autoplay."></textarea>
+      <div class="row" style="margin-top:12px"><button class="primary" id="stepCommit">Append step</button><button class="ghost" id="stepCancel">Cancel</button></div>
+    `);
+    $("#stepCancel").onclick=closeSheet;
+    $("#stepCommit").onclick=()=>{
+      const text=$("#stepText").value.trim(); if(!text){toast("Executable step required");return}
+      const hasActive=activeSteps(activeState()).some(s=>s.status==="active");
+      append("run.step.add",{stepId:uid("s"),unitId:$("#stepUnit").value,op:$("#stepOp").value,text,status:hasActive?"queued":"active"});
+      closeSheet();toast("Step appended");
+    };
+  }
+
+  function openExecuteSheet(stepId,st){
+    const s=st.steps[stepId];
+    openSheet(`
+      <h2>Execute one step</h2>
+      <div class="pill dark">${esc(s.op)}</div>
+      <div class="unitTitle" style="margin:10px 0">${esc(s.text)}</div>
+      <label class="fieldLabel">After state</label>
+      <textarea id="execAfter" placeholder="What is observably true after this step?"></textarea>
+      <label class="fieldLabel" style="margin-top:10px">Evidence</label>
+      <input id="execEvidence" placeholder="Artifact, measurement, observation, receipt…"/>
+      <div class="row" style="margin-top:12px"><button class="primary" id="execCommit">Commit execution</button><button class="ghost" id="execCancel">Cancel</button></div>
+    `);
+    $("#execCancel").onclick=closeSheet;
+    $("#execCommit").onclick=()=>{
+      const after=$("#execAfter").value.trim(), evidence=$("#execEvidence").value.trim();
+      if(!after){toast("After state required");return}
+      append("run.step.execute",{stepId,after,evidence});
+      closeSheet();toast("Step executed; route replanned");
+    };
+  }
+
+  function openReturnSheet(st){
+    const executed=[...db.events].reverse().find(e=>e.type==="run.step.execute");
+    const related=executed ? [st.steps[executed.payload.stepId]?.unitId].filter(Boolean) : [];
+    openSheet(`
+      <h2>Commit return</h2>
+      <div class="meta">Evidence cannot be replaced by interpretation or summary.</div>
+      <label class="fieldLabel" style="margin-top:10px">Event identity</label>
+      <input id="retEvent" value="${esc(executed?.id||"")}" placeholder="ev-…"/>
+      <div class="returnGrid" style="margin-top:10px">
+        <div><label class="fieldLabel">Before state</label><textarea id="retBefore"></textarea></div>
+        <div><label class="fieldLabel">After state</label><textarea id="retAfter">${esc(executed?.payload?.after||"")}</textarea></div>
+      </div>
+      <label class="fieldLabel" style="margin-top:10px">Delta</label>
+      <textarea id="retDelta"></textarea>
+      <label class="fieldLabel" style="margin-top:10px">Evidence</label>
+      <input id="retEvidence" value="${esc(executed?.payload?.evidence||"")}" placeholder="Required for TRUTH / PROOF"/>
+      <label class="fieldLabel" style="margin-top:10px">Residue</label>
+      <textarea id="retResidue"></textarea>
+      <label class="fieldLabel" style="margin-top:10px">Next route</label>
+      <input id="retNext" placeholder="One next route"/>
+      <div class="row" style="margin-top:12px"><button class="primary" id="retCommit">Append return</button><button class="ghost" id="retCancel">Cancel</button></div>
+    `);
+    $("#retCancel").onclick=closeSheet;
+    $("#retCommit").onclick=()=>{
+      const payload={
+        returnId:uid("ret"),
+        eventId:$("#retEvent").value.trim(),
+        before:$("#retBefore").value.trim(),
+        after:$("#retAfter").value.trim(),
+        delta:$("#retDelta").value.trim(),
+        evidence:$("#retEvidence").value.trim(),
+        residue:$("#retResidue").value.trim(),
+        nextRoutes:[$("#retNext").value.trim()].filter(Boolean),
+        relatedUnits:related
+      };
+      if(!payload.eventId||!payload.before||!payload.after||!payload.delta){toast("Event, before, after, and delta are required");return}
+      append("return.commit",payload);closeSheet();setView("RETURN");toast("Return committed");
+    };
+  }
+
+  $("#sourceBtn").addEventListener("click",openSourceSheet);
+  document.querySelectorAll(".navBtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+
+  render();
+})();
+</script>
+</body>
+</html>

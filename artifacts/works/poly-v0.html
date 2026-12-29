@@ -1,0 +1,150 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POLY v0 — one-file organism</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b0d10;--ink:#e9edf1;--muted:#7e8a96;--line:#28323c;--hot:#e8ff68;--cool:#73d9ff;--warm:#ff9a73}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+  button,textarea,input{font:inherit;color:inherit;background:#11161b;border:1px solid var(--line);border-radius:5px}
+  button{padding:.45rem .7rem;cursor:pointer} button:hover,button.on{border-color:var(--hot);color:var(--hot)}
+  main{display:grid;grid-template-columns:minmax(18rem,30rem) 1fr;min-height:100vh}
+  aside{border-right:1px solid var(--line);padding:1rem;display:grid;gap:1rem;align-content:start}
+  section{padding:1rem;min-width:0}.eyebrow{color:var(--hot);letter-spacing:.12em;text-transform:uppercase}.muted{color:var(--muted)}
+  h1{font-size:1.25rem;margin:.2rem 0} p{margin:.35rem 0}.row{display:flex;gap:.4rem;flex-wrap:wrap}.stack{display:grid;gap:.5rem}
+  textarea{width:100%;min-height:13rem;padding:.7rem;resize:vertical}.status{padding:.6rem;border-left:2px solid var(--cool);background:#0e1318;white-space:pre-wrap}
+  .status.bad{border-color:var(--warm);color:#ffc0aa}.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3rem;color:var(--muted)}
+  #stage{height:min(70vh,720px);min-height:430px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 48%,#111821,#090b0e 68%)}
+  svg{width:100%;height:100%}.wire{fill:none;stroke:#3b4a57;stroke-width:1.25}.node{cursor:pointer}.node circle,.node rect,.node path{fill:#111921;stroke:#536473;stroke-width:1.3}.node text{fill:#abb7c1;font-size:12px;pointer-events:none}.node.sel circle,.node.sel rect,.node.sel path{fill:#2a3412;stroke:var(--hot);stroke-width:2}.node.sel text{fill:var(--hot)}
+  .op circle{fill:#161319;stroke:#72566f}.op text{fill:#c7a6c3}.atom circle{fill:#101a1c;stroke:#367483}.atom text{fill:#9be5ef}
+  .legend{display:grid;grid-template-columns:repeat(3,max-content);gap:.5rem 1rem;color:var(--muted);font-size:.85rem}.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.35rem;background:#367483}.dot.op{background:#72566f}.dot.sel{background:var(--hot)}
+  #readout{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem} pre{margin:0;padding:.8rem;background:#0e1318;border:1px solid var(--line);border-radius:6px;overflow:auto;white-space:pre-wrap;min-height:8rem}
+  .face{fill:#10171d;stroke:#40515f}.face.sel{fill:#253010;stroke:var(--hot)}
+  @media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}#stage{min-height:360px}#readout{grid-template-columns:1fr}}
+</style>
+<main>
+  <aside>
+    <div><div class="eyebrow">POLY v0 / organism 01</div><h1>same term · different projection</h1><p class="muted">Seven constructors. One stable cursor. No dependencies.</p></div>
+    <div class="stack"><div class="eyebrow">projection</div><div class="row" id="modes"></div></div>
+    <div class="stack"><div class="eyebrow">semantic actions</div><div class="row">
+      <button data-act="prev">← prev</button><button data-act="next">next →</button><button data-act="in">in</button><button data-act="out">out</button><button data-act="turn-">turn−</button><button data-act="turn+">turn+</button><button data-act="mark">mark</button>
+    </div><p class="muted"><span class="kbd">j/k</span> prev/next · <span class="kbd">h/l</span> turn · <span class="kbd">m</span> mark · projection is not navigation state</p></div>
+    <div class="stack"><div class="eyebrow">portable term</div><textarea id="source" spellcheck="false"></textarea><div class="row"><button id="load">check + load</button><button id="run">run pure example</button></div><div id="status" class="status"></div></div>
+  </aside>
+  <section>
+    <div class="row" style="justify-content:space-between;align-items:end"><div><div class="eyebrow">projection surface</div><p id="crumb" class="muted"></p></div><div class="legend"><span><i class="dot"></i>atom</span><span><i class="dot op"></i>wiring</span><span><i class="dot sel"></i>focus</span></div></div>
+    <div id="stage"><svg id="view" viewBox="0 0 1000 620" role="img" aria-label="term projection"></svg></div>
+    <div id="readout"><div><div class="eyebrow">selected address</div><pre id="selected"></pre></div><div><div class="eyebrow">structural reading</div><pre id="reading"></pre></div></div>
+  </section>
+</main>
+<script type="module">
+// POLY v0: deliberately small reference organism, not a framework.
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg', Product=(a,b)=>['*',a,b], Unit='1';
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b), show=t=>Array.isArray(t)?`(${show(t[1])} × ${show(t[2])})`:t;
+const T={
+  id:A=>['id',A], atom:(n,A,B,m={})=>['atom',n,A,B,m], then:(f,g)=>['then',f,g], beside:(f,g)=>['beside',f,g],
+  swap:(A,B)=>['swap',A,B], copy:A=>['copy',A], drop:A=>['drop',A]
+};
+
+function check(t,path='0'){
+  if(!Array.isArray(t)) throw Error(`${path}: term must be an array`);
+  const [op,...x]=t;
+  if(op==='id') return {in:x[0],out:x[0]};
+  if(op==='atom'){if(typeof x[0]!=='string') throw Error(`${path}: atom needs a name`); return {in:x[1],out:x[2]};}
+  if(op==='swap') return {in:Product(x[0],x[1]),out:Product(x[1],x[0])};
+  if(op==='copy') return {in:x[0],out:Product(x[0],x[0])};
+  if(op==='drop') return {in:x[0],out:Unit};
+  if(op==='then'){
+    const a=check(x[0],path+'.0'),b=check(x[1],path+'.1');
+    if(!eq(a.out,b.in)) throw Error(`${path}: cannot connect ${show(a.out)} → ${show(b.in)}`);
+    return {in:a.in,out:b.out};
+  }
+  if(op==='beside'){
+    const a=check(x[0],path+'.0'),b=check(x[1],path+'.1');
+    return {in:Product(a.in,b.in),out:Product(a.out,b.out)};
+  }
+  throw Error(`${path}: unknown constructor “${op}”`);
+}
+
+function execute(t,value,host){
+  const [op,...x]=t;
+  if(op==='id') return value;
+  if(op==='atom'){if(!host[x[0]]) throw Error(`host lacks atom “${x[0]}”`); return host[x[0]](value);}
+  if(op==='then') return execute(x[1],execute(x[0],value,host),host);
+  if(op==='beside'){if(!Array.isArray(value)||value.length!==2) throw Error('beside expects a pair'); return [execute(x[0],value[0],host),execute(x[1],value[1],host)];}
+  if(op==='swap') return [value[1],value[0]];
+  if(op==='copy') return [value,value];
+  if(op==='drop') return null;
+}
+
+const example=T.then(
+  T.then(T.copy('Text'),T.beside(T.atom('words','Text','Words',{wy:'析詞'}),T.atom('chars','Text','Chars',{wy:'析字'}))),
+  T.atom('stats',Product('Words','Chars'),'Stats',{wy:'合計'})
+);
+const host={words:s=>s.trim().split(/\s+/).filter(Boolean),chars:s=>[...s],stats:([w,c])=>({words:w.length,characters:c.length,first:w[0]||null})};
+
+function nodes(t,path='0',depth=0,out=[]){
+  const op=t[0], id=path, kind=op==='atom'?'atom':'op', label=op==='atom'?t[1]:op;
+  out.push({id,path,depth,op,kind,label,term:t});
+  if(op==='then'||op==='beside'){nodes(t[1],path+'.0',depth+1,out);nodes(t[2],path+'.1',depth+1,out);}
+  return out;
+}
+function speak(t){
+  const [op,...x]=t;
+  if(op==='id') return 'identity';
+  if(op==='atom') return x[0];
+  if(op==='then') return `${speak(x[0])} · then · ${speak(x[1])}`;
+  if(op==='beside') return `${speak(x[0])} · beside · ${speak(x[1])}`;
+  if(op==='swap') return 'swap'; if(op==='copy') return 'copy'; if(op==='drop') return 'drop'; return op;
+}
+function wenyanSurface(t){
+  const [op,...x]=t;
+  if(op==='atom') return x[3]?.wy||x[0];
+  if(op==='then') return `${wenyanSurface(x[0])} 乃 ${wenyanSurface(x[1])}`;
+  if(op==='beside') return `${wenyanSurface(x[0])} 與 ${wenyanSurface(x[1])}`;
+  if(op==='id') return '同'; if(op==='swap') return '易'; if(op==='copy') return '分'; if(op==='drop') return '捨'; return op;
+}
+
+let term=example, flat=[], mode='spiral', cursor=0, turn=0, marks=new Set();
+const modes=['line','spiral','fan','room'];
+function el(name,attrs={},text=''){const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e;}
+function posLine(i,n){return {x:100+(800*Math.max(0,n===1?0:i/(n-1))),y:310,a:0};}
+function posSpiral(i,n){const a=-Math.PI/2+turn*.2+i*2.25,r=25+i*Math.min(34,350/Math.max(n,1));return {x:500+Math.cos(a)*r,y:310+Math.sin(a)*r,a:a+Math.PI/2};}
+function posFan(i,n){const span=Math.PI*1.45,start=Math.PI*.78+turn*.15,a=start+span*(n===1?.5:i/(n-1));return {x:500+Math.cos(a)*265,y:505-Math.sin(a)*265,a:a-Math.PI/2};}
+function posRoom(i,n){const faces=[[300,310],[700,310],[500,145],[500,475],[360,190],[640,430]];const p=faces[(i+turn%6+6)%6];return {x:p[0],y:p[1],a:0};}
+const positions={line:posLine,spiral:posSpiral,fan:posFan,room:posRoom};
+
+function render(){
+  flat=nodes(term); cursor=(cursor+flat.length)%flat.length; const svg=$('#view'); svg.replaceChildren();
+  const ps=flat.map((_,i)=>positions[mode](i,flat.length));
+  if(mode==='room'){
+    const faces=[[280,270,180,90],[540,270,180,90],[410,95,180,90],[410,445,180,90],[260,145,160,80],[580,395,160,80]];
+    faces.forEach((f,i)=>svg.append(el('rect',{x:f[0],y:f[1],width:f[2],height:f[3],rx:8,class:'face'+(i===((cursor+turn)%6+6)%6?' sel':'')})));
+  }
+  for(let i=1;i<ps.length;i++) svg.append(el('path',{d:`M${ps[i-1].x} ${ps[i-1].y} L${ps[i].x} ${ps[i].y}`,class:'wire'}));
+  flat.forEach((n,i)=>{
+    const p=ps[i],g=el('g',{class:`node ${n.kind} ${i===cursor?'sel':''}`,transform:`translate(${p.x} ${p.y}) rotate(${p.a*180/Math.PI})`,tabindex:'0','data-i':i});
+    g.append(el('circle',{r:i===cursor?24:18}));
+    g.append(el('text',{x:0,y:i===cursor?-32:-26,'text-anchor':'middle',transform:`rotate(${-p.a*180/Math.PI})`},n.label));
+    if(marks.has(n.id)) g.append(el('circle',{r:5,cx:18,cy:-18,fill:'var(--warm)',stroke:'none'}));
+    g.addEventListener('click',()=>{cursor=i;render();}); svg.append(g);
+  });
+  const n=flat[cursor],ty=check(n.term);
+  $('#crumb').textContent=`${mode} · ${cursor+1}/${flat.length} · stable path ${n.path}`;
+  $('#selected').textContent=`${n.path}  ${n.label}\n${show(ty.in)} → ${show(ty.out)}${marks.has(n.id)?'\n★ marked':''}`;
+  $('#reading').textContent=`SPEAK\n${speak(term)}\n\n文言 SURFACE (structural; not compiler-verified)\n${wenyanSurface(term)}`;
+  [...document.querySelectorAll('#modes button')].forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+}
+function act(a){
+  if(a==='next') cursor++; if(a==='prev') cursor--; if(a==='turn+') turn++; if(a==='turn-') turn--;
+  if(a==='in'){const d=flat[cursor].depth,c=flat.findIndex((n,i)=>i>cursor&&n.depth>d);if(c>=0)cursor=c;}
+  if(a==='out'){const d=flat[cursor].depth;for(let i=cursor-1;i>=0;i--)if(flat[i].depth<d){cursor=i;break;}}
+  if(a==='mark'){const id=flat[cursor].id;marks.has(id)?marks.delete(id):marks.add(id);}
+  render();
+}
+modes.forEach(m=>{const b=document.createElement('button');b.textContent=m;b.dataset.mode=m;b.onclick=()=>{mode=m;render();};$('#modes').append(b);});
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+document.addEventListener('keydown',e=>{if(e.target===$('#source'))return;const map={j:'next',k:'prev',h:'turn-',l:'turn+',m:'mark'};if(map[e.key]){e.preventDefault();act(map[e.key]);}});
+$('#load').onclick=()=>{try{const x=JSON.parse($('#source').value),ty=check(x);term=x;cursor=0;marks.clear();$('#status').className='status';$('#status').textContent=`✓ ${show(ty.in)} → ${show(ty.out)}`;render();}catch(e){$('#status').className='status bad';$('#status').textContent='✗ '+e.message;}};
+$('#run').onclick=()=>{try{check(term);const result=execute(term,'one source, several coherent projections',host);$('#status').className='status';$('#status').textContent='RUN → '+JSON.stringify(result);}catch(e){$('#status').className='status bad';$('#status').textContent='✗ '+e.message;}};
+$('#source').value=JSON.stringify(example,null,2);const initial=check(term);$('#status').textContent=`✓ ${show(initial.in)} → ${show(initial.out)}`;render();
+</script>

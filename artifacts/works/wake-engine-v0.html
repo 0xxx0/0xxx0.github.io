@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WAKE ENGINE v0</title>
+<style>
+:root{
+  --bg:#070a10; --ink:#e9e4d6; --muted:#8d96a4; --blue:#5c87b2; --red:#9d4f45; --line:#25303d; --paper:#d8d1bd;
+  --gap:clamp(18px,4vw,54px);
+}
+*{box-sizing:border-box} html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:Georgia,'Times New Roman',serif;letter-spacing:.015em;overflow-x:hidden}
+button,input,textarea{font:inherit}
+#app{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) 250px}
+main{position:relative;min-height:100vh;padding:var(--gap);display:flex;flex-direction:column;justify-content:space-between}
+aside{border-left:1px solid var(--line);padding:24px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);background:#090d14}
+.kicker{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;color:var(--blue);text-transform:uppercase}
+#title{font-size:clamp(34px,7vw,84px);line-height:.88;font-weight:400;margin:10px 0 24px;max-width:11ch}
+#body{max-width:760px;font-size:clamp(18px,2.1vw,29px);line-height:1.45;white-space:pre-line}
+#body .cut{display:block;margin-top:1.1em;font-style:italic;color:var(--paper)}
+#claim{margin-top:24px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);letter-spacing:.08em;display:none}
+#controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.btn{background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 14px;cursor:pointer;text-transform:uppercase;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.13em}
+.btn:hover,.btn:focus{border-color:var(--blue);outline:none}.btn.red:hover{border-color:var(--red)}
+.btn.ghost{color:var(--muted)}
+.metric{margin-bottom:18px}.metric strong{display:block;color:var(--ink);font-size:22px;font-weight:400}.bar{height:3px;background:#18202a;margin-top:6px;position:relative}.bar i{display:block;height:100%;background:var(--blue);width:0;transition:.35s}.bar.red i{background:var(--red)}
+.trace{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;max-height:36vh;overflow:auto}.trace div{margin:0 0 8px}.trace b{color:var(--ink);font-weight:400}
+#ceiling{position:absolute;left:0;right:0;top:0;height:42px;border-bottom:1px solid transparent;cursor:n-resize}
+#ceiling:hover{border-color:#152333}
+.scratch{position:absolute;top:14px;width:18px;height:2px;background:var(--red);opacity:.5;transform:rotate(-12deg)}
+.s1{left:31%}.s2{left:33%}.s3{left:35%}
+#noteWrap{display:none;perspective:900px;margin:25px 0 8px}
+#note{width:min(520px,92vw);min-height:260px;border:1px solid #746f63;background:#d6cfb9;color:#171a1f;padding:24px;transform:rotate(0deg);transition:transform .75s ease;box-shadow:0 18px 70px #0009;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;position:relative}
+#note.rot{transform:rotate(90deg) scale(.78)}
+#note .hidden{opacity:0;transition:opacity .7s;position:absolute;inset:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;letter-spacing:.06em;color:#283947}
+#note.rot .surface{opacity:.06}#note.rot .hidden{opacity:1}
+#ouro{position:absolute;right:32px;bottom:32px;width:150px;height:150px;opacity:.36;pointer-events:none}
+#recall{display:none;max-width:650px;margin-top:28px;border-top:1px solid var(--line);padding-top:22px}
+#recall input{width:100%;padding:12px;background:#0b1018;border:1px solid var(--line);color:var(--ink);margin:6px 0 10px}
+.small{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);line-height:1.55}
+.gapword{letter-spacing:.7em;color:var(--blue)}
+@media(max-width:850px){#app{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}#ouro{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+  <div id="ceiling" title="There is more room above the frame"><span class="scratch s1"></span><span class="scratch s2"></span><span class="scratch s3"></span></div>
+  <section>
+    <div class="kicker" id="kicker">0/5 · GRAIN</div>
+    <h1 id="title">YOU'RE A WAKE</h1>
+    <div id="body"></div>
+    <div id="claim"></div>
+    <div id="noteWrap"><div id="note"><div class="surface"></div><div class="hidden">IF BOTH SIDES REQUIRE THE WALL,<br>TURN THE WALL.</div></div></div>
+    <div id="controls"></div>
+    <div id="recall"><div class="kicker">AFTERIMAGE · RECALL</div><p class="small">Without going back, type the seven places in order. Exact wording is not required. Nothing leaves this device.</p><input id="recallInput" placeholder="grain, ..."/><button class="btn" id="checkRecall">CHECK TRACE</button><div id="recallOut" class="small"></div></div>
+  </section>
+  <svg id="ouro" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#5c87b2" stroke-width="2" stroke-dasharray="365 100" stroke-linecap="round" transform="rotate(-42 100 100)"/>
+    <path d="M143 45 l23 1 -11 20" fill="none" stroke="#5c87b2" stroke-width="2"/>
+    <circle cx="100" cy="100" r="49" fill="none" stroke="#9d4f45" stroke-width="1" stroke-dasharray="8 7" opacity=".7"/>
+    <text x="100" y="104" text-anchor="middle" fill="#d8d1bd" font-size="9" font-family="monospace">GAP</text>
+  </svg>
+</main>
+<aside>
+  <div class="kicker">LOCAL STATE</div>
+  <div class="metric"><span>VISIBLE SCORE</span><strong id="score">0</strong><div class="bar red"><i id="scorebar"></i></div></div>
+  <div class="metric"><span>OPEN MOVES</span><strong id="moves">5</strong><div class="bar"><i id="movebar"></i></div></div>
+  <button class="btn ghost" id="prov">PROVENANCE</button>
+  <button class="btn ghost" id="sound">SOUND: OFF</button>
+  <button class="btn ghost" id="export">EXPORT TRACE</button>
+  <div class="trace" id="trace"></div>
+  <p class="small">No network calls. Interaction trace remains in memory unless you export it.</p>
+</aside>
+</div>
+<script>
+const loci=[
+ {k:'0/5 · GRAIN',t:"YOU'RE A WAKE",b:"Coarse grit. Skin. A metallic brightness close enough to blood that memory colours it red before thought can place it.\n\n<span class='cut'>In grain.</span>",c:'SENSED: grit / skin / volatile impression · INFERRED: blood / place'},
+ {k:'0/5 · SPINE',t:'PRESSURE / BREATH',b:"The body assembles by pressure: feet, thighs, spine, jaw, breath. A cold stream seems to travel where no stream can be seen.\n\nDo not solve it yet. Notice what changes before the explanation changes.",c:'SENSED: pressure / tingling / breath · INFERRED: cause'},
+ {k:'0/5 · ROOM',t:'BOUNDARY',b:"Room outside. Room inside. Door between.\n\nOne hand pulls. One waits against the edge it receives.\n\nWhich state is outside? Which is sensed? Which is only the story of either?",c:'SENSED / REMEMBERED / INFERRED / ACTIVE'},
+ {k:'1/5 · STREET',t:'MASS EFFECT',b:"A crowd is loud enough to resemble one thing. It is not one thing.\n\nEverybody responsible means nobody assigned.\n\nChoose coordinates.",c:'TESTED OPERATOR: mass → named temporary functions'},
+ {k:'2/5 · NOTE',t:'ROTATED MAP',b:"The note insists most people do not attend to what is directly above. Gravity is their master.\n\nThe visible route is coherent. Coherence is not proof.\n\nRotate the note.",c:'REPORTED: note · INFERRED: author / chronology · TEST: rotation'},
+ {k:'4/5 · CEILING',t:'STORY-EATER',b:"Agreement feeds it. Refusal feeds it. Escape becomes the chapter about escape.\n\nA closed grammar can turn every answer into evidence for itself.\n\nThe red scratches return. Prophecy? Alphabet? Or maintenance paint?",c:'LIVE POSSIBILITY: meaning of scratches · SELF-SEALING MODEL DETECTED'},
+ {k:'5/5 · HORIZON',t:'OPEN AIR',b:"The false ceiling lifts. Service stairs. Ducts. Daylight.\n\nThe scratches are maintenance notation. One beautiful pattern fails. Good.\n\nA companion forgets the story and keeps holding the door.\n\nThe world does not applaud. Useful.",c:'TESTED: hidden route / decoy pattern · OBSERVED: hand continues task'}
+];
+let i=0,score=0,moves=5,showProv=false,soundOn=false,rotated=false;
+const trace=[];
+const $=s=>document.querySelector(s);
+function log(type,msg){trace.push({t:Date.now(),stage:i,type,msg});renderTrace()}
+function renderTrace(){ $('#trace').innerHTML=trace.slice(-14).reverse().map(x=>`<div><b>${x.type}</b> ${x.msg}</div>`).join('') }
+function metrics(){ $('#score').textContent=score; $('#moves').textContent=moves; $('#scorebar').style.width=Math.min(100,score*12)+'%'; $('#movebar').style.width=Math.max(0,Math.min(100,moves*18))+'%' }
+function setControls(){
+ const c=$('#controls'); c.innerHTML='';
+ const add=(label,fn,cls='btn')=>{let b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;c.appendChild(b)};
+ if(i<loci.length-1) add('NEXT SAMPLE',()=>advance('sample'));
+ if(i===3){ add('ADDRESS EVERYONE',()=>optimize('mass'),'btn red'); add('ASSIGN ONE PERSON',()=>{moves+=1;score=Math.max(0,score-1);log('ROTATE','crowd → coordinates');advance('coordinate')}) }
+ if(i===4){ add('ROTATE [R]',rotateNote); add('FOLLOW SHORTEST',()=>optimize('shortest'),'btn red') }
+ if(i===5){ add('ARGUE',()=>optimize('argument'),'btn red'); add('REFUSE',()=>optimize('refusal'),'btn red'); add('LOOK UP [↑]',lookUp) }
+ if(i===6){ add('RECALL',()=>{$('#recall').style.display='block';log('TRACE','recall opened')}); add('AGAIN',()=>reset()) }
+}
+function render(){let x=loci[i];$('#kicker').textContent=x.k;$('#title').textContent=x.t;$('#body').innerHTML=x.b;$('#claim').textContent=x.c;$('#claim').style.display=showProv?'block':'none'; $('#noteWrap').style.display=i===4?'block':'none'; setControls();metrics();log('STATE',x.t)}
+function advance(reason){ if(i<loci.length-1){i++;log('MOVE',reason); if(i===5 && soundOn){saMoom()} render()} }
+function optimize(kind){score++;moves=Math.max(0,moves-1);log('SCORE',`${kind}: score↑ open-moves↓`);metrics(); if(score>=4) log('WARNING','optimization is strengthening the visible game')}
+function rotateNote(){rotated=!rotated;$('#note').classList.toggle('rot',rotated); if(rotated){moves++;score=Math.max(0,score-1);log('ROTATE','90° / second layer');} metrics()}
+function lookUp(){moves+=2;score=Math.max(0,score-2);log('EXIT','attention moved outside scoring plane');advance('look up')}
+function reset(){i=0;score=0;moves=5;rotated=false;$('#note').classList.remove('rot');$('#recall').style.display='none';log('AGAIN','model released; trace retained');render()}
+$('#prov').onclick=()=>{showProv=!showProv;$('#claim').style.display=showProv?'block':'none';$('#prov').textContent=showProv?'PROVENANCE: ON':'PROVENANCE';log('VIEW','claim types '+(showProv?'shown':'hidden'))}
+$('#ceiling').onclick=()=>{if(i>=4){log('LOOK','top margin / ignored direction'); if(i===5) lookUp(); else {moves++;metrics()}}}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowUp' && i===5)lookUp(); if((e.key==='r'||e.key==='R')&&i===4)rotateNote()})
+$('#export').onclick=()=>{let blob=new Blob([JSON.stringify({version:'wake-engine-v0',trace},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wake-trace.json';a.click();URL.revokeObjectURL(a.href)}
+$('#checkRecall').onclick=()=>{let s=$('#recallInput').value.toLowerCase();let keys=['grain','spine','room','street','note','ceiling','horizon'];let hits=keys.filter(k=>s.includes(k));$('#recallOut').textContent=`${hits.length}/7 named loci detected: ${hits.join(' · ')||'none yet'}. The test is retrieval, not exact wording.`;log('RECALL',`${hits.length}/7`) }
+$('#sound').onclick=()=>{soundOn=!soundOn;$('#sound').textContent='SOUND: '+(soundOn?'ON':'OFF');log('AUDIO',soundOn?'enabled':'disabled'); if(soundOn)saMoom()}
+function saMoom(){
+ const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return; const ac=new AC();
+ // SA: short filtered noise burst
+ const len=ac.sampleRate*.28,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*(1-j/len);
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;f.type='highpass';f.frequency.value=1300;g.gain.value=.11;src.connect(f).connect(g).connect(ac.destination);src.start();
+ // MOOM: low cavity resonance after silence
+ setTimeout(()=>{let o=ac.createOscillator(),gg=ac.createGain();o.type='sine';o.frequency.value=76;gg.gain.setValueAtTime(.0001,ac.currentTime);gg.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.08);gg.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.25);o.connect(gg).connect(ac.destination);o.start();o.stop(ac.currentTime+1.3);setTimeout(()=>ac.close(),1600)},520)
+}
+render();
+</script>
+</body>
+</html>

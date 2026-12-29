@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -10,7 +10,7 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 103,
+    "entries": 196,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
@@ -21,23 +21,44 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/converge/",
-      "note": "Edit a pattern, print it at scale or preview it in HOUSE."
+      "note": "Edit a pattern, print it at scale or preview it in HOUSE.",
+      "section": "Make"
     },
     {
-      "label": "Morphology / Trace",
+      "label": "Atlas · Eight places",
       "kind": "html",
       "basis": "ROUTE",
       "state": "RETAINED",
-      "location": "/artifacts/morphology-trace.html",
-      "note": "Trace a word and export its geometry."
+      "location": "/artifacts/works/atlas.html",
+      "note": "Mark a place in the painting, then fold eight places into a fan.",
+      "section": "Atlas",
+      "source": "Atlas.html",
+      "sha256": "0c2963730bab9843e30de250efde95b7418e9969e9953217abf71ad3f55ca219",
+      "edition": "original"
     },
     {
-      "label": "Fulcrum / Pattern Bench",
+      "label": "Confluence · Fold",
       "kind": "html",
       "basis": "ROUTE",
       "state": "RETAINED",
-      "location": "/artifacts/fulcrum-pattern-bench.html",
-      "note": "Generate a pattern and export its SVG."
+      "location": "/artifacts/works/confluence-fold.html",
+      "note": "Inspect the 28 Dec snapshot. Record decisions locally.",
+      "section": "Work",
+      "source": "Confluence-Fold.html",
+      "sha256": "fda051b2012e691837bf176ce42799000652fa1929a4b6ffa2ae7952a397d499",
+      "edition": "web"
+    },
+    {
+      "label": "Print Forge",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/print-forge.html",
+      "note": "Set dimensions, tile the artwork and check a 50 mm reference.",
+      "section": "Make",
+      "source": "BLIGHT_Print_Forge.html",
+      "sha256": "56f86d59b082856b150960d488be6a345d17db5eaa0a616095e169eb53bacaca",
+      "edition": "original"
     },
     {
       "label": "Dayline / Fan",
@@ -45,7 +66,1124 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/dayline/fan/",
-      "note": "Fold a day into a dial or cut eight paper leaves."
+      "note": "Fold a day into a dial or cut eight paper leaves.",
+      "section": "Atlas"
+    },
+    {
+      "label": "Nine Gates · The warm chair",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/nine-gates.html",
+      "note": "Read the illustrated story or print it.",
+      "section": "Read",
+      "source": "Nine-Gates.html",
+      "sha256": "1d5e840218f57ab10afa9a6fd39d9f327d400982fd991a0547caed026765a26f",
+      "edition": "web"
+    },
+    {
+      "label": "Verses · Seam",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/seam.html",
+      "note": "Test a phrase against rhythmic boundaries.",
+      "section": "Read",
+      "source": "VERSES-SEAM-field.html",
+      "sha256": "3442be967e3b69e3c0c0c9df72b4ae906309339dc0e35b184ad2ae3c29c9ad65",
+      "edition": "original"
+    },
+    {
+      "label": "SLEEPER / THREADWALK — source becomes a navigable question",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/threadwalk-standalone.html",
+      "note": "Turn words into a walkable route.",
+      "section": "Read",
+      "source": "threadwalk-standalone.html",
+      "sha256": "9d22b6fc31c956be39076bea144957a898228b702b9538e240463c456a025b77",
+      "edition": "original"
+    },
+    {
+      "label": "Ω Interphase 0.4 — Forward Center Mass + Field",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/omega-interphase-v0-4.html",
+      "note": "",
+      "section": "Work",
+      "source": "omega-interphase-v0.4.html",
+      "sha256": "bd107bd09d81c8a6b86990e70893d2998b3043a70ba7779cf82b60c24b07d769",
+      "edition": "web"
+    },
+    {
+      "label": "FOUNDRY CABINET · V4",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(20260915-203323).html",
+      "sha256": "cd4b153ce233fd8df612737bab7a4bfc0e00265379f672907ab8523ac9d56d27",
+      "edition": "original"
+    },
+    {
+      "label": "Another Way · ANTHROPY",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/another-way.html",
+      "note": "Touch the rim to change your point of view.",
+      "section": "Read",
+      "source": "Another-Way.html",
+      "sha256": "2986f3934d2455bc714e6c2b298bc4ec85c4f36d4d41684475a247a0d85bffb4",
+      "edition": "web"
+    },
+    {
+      "label": "Saigon · Read",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/saigon-read.html",
+      "note": "Find a Vietnamese phrase.",
+      "section": "Read",
+      "source": "Saigon-Read.html",
+      "sha256": "62db9975597cf6e85e107bc64aa5bfdf299dc98a5dad6f5f391ea58e86b0f897",
+      "edition": "web"
+    },
+    {
+      "label": "One Return · Six seals",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/one-return.html",
+      "note": "",
+      "section": "Read",
+      "source": "One-Return.html",
+      "sha256": "43272426c6a3a383b4bcd282320961d7586aa05ac5a37d6313307a4bec700ccd",
+      "edition": "original"
+    },
+    {
+      "label": "Saigon · Listen",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/saigon-voice.html",
+      "note": "Hear a Vietnamese phrase.",
+      "section": "Read",
+      "source": "Saigon-Voice.html",
+      "sha256": "3fb00aa423b4d6fb3caad32d6513449ceb796a65faaa3a8dae6d7261868cc773",
+      "edition": "web"
+    },
+    {
+      "label": "CONVERGE / offline tile workbench",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/converge.html",
+      "note": "",
+      "section": "Make",
+      "source": "CONVERGE.html",
+      "sha256": "7e7d1851b6c5b05e317fcfedb93c2468f411a354a5e433010d75917a9a7c6d38",
+      "edition": "original"
+    },
+    {
+      "label": "FIELD / Between",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/between.html",
+      "note": "Step through the visual sequence.",
+      "section": "Read",
+      "source": "Between.html",
+      "sha256": "b408359fdca27f20cca95891cbf90c285032e75e70bf8f1705777681ed83c816",
+      "edition": "web"
+    },
+    {
+      "label": "The Interval · Wake Boundary",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/interval.html",
+      "note": "Read The Gap Between Stations.",
+      "section": "Read",
+      "source": "Interval.html",
+      "sha256": "50f613f2cd8471f4d4ada2f2508a1133828273f221915416f85aef53fe821d71",
+      "edition": "web"
+    },
+    {
+      "label": "TEMPER / FULCRUM specimen",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/fulcrum-temper-original.html",
+      "note": "",
+      "section": "Make",
+      "source": "FULCRUM-TEMPER_original.html",
+      "sha256": "d7c841dc4377bba3a225b97b5fa45c9ee88dafcdbe28af934df6f67419b8d178",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "Print Forge · Strips",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/print-strips.html",
+      "note": "Print long strips with overlap.",
+      "section": "Make",
+      "source": "BLIGHT_Print_Forge_strip.html",
+      "sha256": "2978a79df804258f2b5a88165c53e2a1f98e2c072e9774eb99cfd2de35333f49",
+      "edition": "original"
+    },
+    {
+      "label": "PQC / Route Tile — proof 01",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/pqc-route-tile.html",
+      "note": "",
+      "section": "Work",
+      "source": "PQC_route_tile.html",
+      "sha256": "d50d0dc18961613b0bedd0fa7c936ffc792e5cee842ae24f5392b710744fbcdc",
+      "edition": "original"
+    },
+    {
+      "label": "Print Forge · Seam proof",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/print-seams.html",
+      "note": "",
+      "section": "Make",
+      "source": "BLIGHT_Print_Forge_seam_proof.html",
+      "sha256": "c10265b252c2ec24ba69dbf6e75eeb00fe4fed536814620e55c01ad22e682280",
+      "edition": "original"
+    },
+    {
+      "label": "Verses · Boundary",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/seam-boundary.html",
+      "note": "",
+      "section": "Read",
+      "source": "VERSES-boundary-lab.html",
+      "sha256": "ffe5856bf04a160038a99bdf07735805e8fb134c7b4e7babc44c69e199db496e",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FULCRUM / Route Score 01",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/fulcrum-route-score.html",
+      "note": "",
+      "section": "Make",
+      "source": "fulcrum-route-score.html",
+      "sha256": "0a7762df2d7f749700bde39d80117b880d7fb1d077f23fdc3ae0c117b7448458",
+      "edition": "original"
+    },
+    {
+      "label": "TEMPER · Same doors, different paths",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/temper-preview.html",
+      "note": "",
+      "section": "Make",
+      "source": "TEMPER-preview.html",
+      "sha256": "521e9c832df96bde1cdd26d6500917c5babd1757d847b7953204cac3b70b48a2",
+      "edition": "original"
+    },
+    {
+      "label": "FOUNDRY / REGISTER 01",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/foundry-register.html",
+      "note": "",
+      "section": "Make",
+      "source": "foundry-register.html",
+      "sha256": "65fb68a954b797d1e12723ddfa9ad3977732b8a63a5aa1c1d904f49aba947bf5",
+      "edition": "original"
+    },
+    {
+      "label": "Cardboard CNC · path proof",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cardboard-cnc.html",
+      "note": "",
+      "section": "Make",
+      "source": "Cardboard-CNC.html",
+      "sha256": "957749a116d9631354adf15d51d7448fbec40d13fdd4ab8ee0aeff675ebd4a89",
+      "edition": "original"
+    },
+    {
+      "label": "What must survive the fold? · Recursion field guide",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/recursion-field-guide.html",
+      "note": "",
+      "section": "Read",
+      "source": "Recursion_Field_Guide.html",
+      "sha256": "17034e2299f77a2e56a864dc2e6c91d89d36bce93cd76c084e7bdcde4c1319cf",
+      "edition": "original"
+    },
+    {
+      "label": "AXIAL · binding bench",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/axial-bench.html",
+      "note": "",
+      "section": "Work",
+      "source": "index(20261024-174220).html",
+      "sha256": "5b86e34d1bca4dee7d514e373a5b857784013bb2ab697b1e000a1795c79ffa9d",
+      "edition": "original"
+    },
+    {
+      "label": "SLEEPER / AXIS SCORE — read the road you change",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/sleeper-axis-threadwalk-0-3.html",
+      "note": "",
+      "section": "Read",
+      "source": "SLEEPER_AXIS_THREADWALK_0.3.html",
+      "sha256": "b52401ddda507606b5dd6c0a22df1af38d23a2d0472d2a8d111db9ffbf2fe58c",
+      "edition": "original"
+    },
+    {
+      "label": "FOLD//BLOOM — LIVE 0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/fold-bloom-live-index.html",
+      "note": "",
+      "section": "Play",
+      "source": "fold-bloom-live-index.html",
+      "sha256": "8f9e19b688a78c5744dc71f153ce382819afefbf2f2c3415d8054446ff5674a2",
+      "edition": "original"
+    },
+    {
+      "label": "Directed Reconstruction — Five Projections",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/directed-reconstruction.html",
+      "note": "",
+      "section": "Work",
+      "source": "directed_reconstruction.html",
+      "sha256": "c4d0abd4d04bd57374810ad77eaa88235c8c8751be46df0dc416bb941c23beb8",
+      "edition": "original"
+    },
+    {
+      "label": "Daily Work System — Reconstruction",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/reconstruction-daily-work-system.html",
+      "note": "",
+      "section": "Work",
+      "source": "reconstruction_daily_work_system.html",
+      "sha256": "b5f4e36dc7a70a91d5786edd36fc5b0656492b9f0886b7a8ebd4dba9f763716a",
+      "edition": "original"
+    },
+    {
+      "label": "KALA APERTURE 0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/kala-aperture-01.html",
+      "note": "",
+      "section": "Work",
+      "source": "kala_aperture_01.html",
+      "sha256": "4f1a399b1fb9b93c124ecdfa89e10c42498f263edf214eeeaa425dd8fa05875b",
+      "edition": "web"
+    },
+    {
+      "label": "ASCII Sleeper // POV 0.6",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/sleeper-pov.html",
+      "note": "",
+      "section": "Read",
+      "source": "index(3).html",
+      "sha256": "cc3c9f52ea8fd0ed887183aec339b2830c5564f6560be451a7ea6e5981f466d6",
+      "edition": "original"
+    },
+    {
+      "label": "FOUNDRY · VERSE ATLAS",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/verse-atlas.html",
+      "note": "Inspect the connections inside a verse.",
+      "section": "Read",
+      "source": "verse_atlas.html",
+      "sha256": "89c84b2a99d99207509af1fb1da2c3b7e309ebfd70a70b606fc426f1e778ab7b",
+      "edition": "original"
+    },
+    {
+      "label": "FOLD//BLOOM — RC4 Cultivation Field",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/bloom-cultivation.html",
+      "note": "",
+      "section": "Play",
+      "source": "index(2).html",
+      "sha256": "cf1c8e8fadf84fd7346e95d0ad4e3e486bb2110de0bd5e17fd173a8f71111f71",
+      "edition": "original"
+    },
+    {
+      "label": "BY // GRID PATH COMPILER · ROUTE REVIEW",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/grid-path.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(20260915-204149).html",
+      "sha256": "c4e95fa5e5458f8165869a10a4df3a4129e532e77e7fa8f4478f3a00e0be92a5",
+      "edition": "original"
+    },
+    {
+      "label": "FOUNDRY CABINET // BY V3",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-108.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(20260915-191907).html",
+      "sha256": "1865e45443945142ef6da9ce52aef259ae5758f1d0c3a729b5acf01cf0919de9",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FOUNDRY CABINET // BY V2",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-110.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(20260915-183138).html",
+      "sha256": "abdd92dcab499825a65880b7c9c53dc137a1437f60084b0154a2ce7b6492f9f9",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FOUNDRY CABINET // BY",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-113.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(20260915-174333).html",
+      "sha256": "ed13e450745d8dad4c20d613c375c02cae4c22528eefa5ae1969b7e1112cfe7e",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FOUNDRY CABINET // PROJECTION CONTRACT",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-115.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(20260915-171343).html",
+      "sha256": "ec0d81c75690ff3e31f98bf830a3d0e3bf182537cf368c6450831e6c600f13b1",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FOUNDRY CABINET // FEDERATION",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-116.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(10).html",
+      "sha256": "4c5b1ee17de3e490f4c9372f2b895ab87fae90a69000e0e1f80b798d5c2c1fed",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "Daily Work — Reconstruction Test",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/reconstruction-daily-work.html",
+      "note": "",
+      "section": "Work",
+      "source": "reconstruction_daily_work.html",
+      "sha256": "65ac1f1f6e7e2bbcb6703ce62123526faa00db0a22f9a95257d94b29b460201f",
+      "edition": "original"
+    },
+    {
+      "label": "RETURN — Directed Reconstruction",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/directed-reconstruction-return.html",
+      "note": "",
+      "section": "Work",
+      "source": "directed_reconstruction_return.html",
+      "sha256": "f2903c207286efe31899951b129aa7b0499c62097adefbccbc0de2c0853ad699",
+      "edition": "web"
+    },
+    {
+      "label": "RUNFIELD // Proof Harness v7",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/runfield-proof-harness-v7.html",
+      "note": "",
+      "section": "Work",
+      "source": "runfield_proof_harness_v7.html",
+      "sha256": "90306ceeb8b9c109fa9294817c5c3446e3677b06bbddd2203d7e6f65b7a44c74",
+      "edition": "original"
+    },
+    {
+      "label": "RETURN V7 // Trial Engine",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/return-v7-trial-engine.html",
+      "note": "",
+      "section": "Work",
+      "source": "return_v7_trial_engine.html",
+      "sha256": "b6a6711d75076a8773280034e53e81a650a7403037c4a856da59bd3924b22c49",
+      "edition": "original"
+    },
+    {
+      "label": "FOUNDRY CABINET // FEDERATION",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-133.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(9).html",
+      "sha256": "2176507ef4b1d23a4a159c7e220a65086df71f6cb3c65fca6a6f10d898950bef",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FOUNDRY CABINET // FEDERATION",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-138.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(8).html",
+      "sha256": "4ace24e555ae43512e3b2f71827e0abca179e974b0607fc590a591326197b2c7",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "E-WF01/02 — Workfield × Plain Ablation",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/ewf-ablation-lab-v0-1.html",
+      "note": "",
+      "section": "Work",
+      "source": "ewf_ablation_lab_v0.1.html",
+      "sha256": "02d2d91ca3f56f6edf268254d8bac74e0c845906f5cc56cca49925f3d7661643",
+      "edition": "original"
+    },
+    {
+      "label": "FOUNDRY CABINET",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cabinet-148.html",
+      "note": "",
+      "section": "Code",
+      "source": "index(7).html",
+      "sha256": "c65ffa797b45c86f47563751f4563e7b46845a8ae311b97518541d47dd8877fb",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "FOUNDRY // MARKET + SOLVER",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/foundry-market-solver.html",
+      "note": "",
+      "section": "Work",
+      "source": "foundry_market_solver.html",
+      "sha256": "d9b3f843e928677fe42f0f4e185a165aa576f09f912a8bb6e61786106cd50d7a",
+      "edition": "original"
+    },
+    {
+      "label": "RETURN V6 // Aperture",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/return-v6-aperture.html",
+      "note": "",
+      "section": "Work",
+      "source": "return_v6_aperture.html",
+      "sha256": "86a5fb0f49982972feb636d7d35cb933ae2db6875455f0634e3e1311c87abf40",
+      "edition": "original"
+    },
+    {
+      "label": "Living Painting",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/living-painting.html",
+      "note": "",
+      "section": "Atlas",
+      "source": "compiled(1).html",
+      "sha256": "a9da755c72ee00df63ab1ba8786d06a85fb7880fe889f2ed393ec17401860e54",
+      "edition": "original"
+    },
+    {
+      "label": "RUNFIELD // Return Engine v6",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/runfield-return-engine-v6.html",
+      "note": "",
+      "section": "Work",
+      "source": "runfield_return_engine_v6.html",
+      "sha256": "23fe8c4d57684a5bd4ba428217c18344ac62cc8e18efda51bb8d89fbc6dc7ea1",
+      "edition": "original"
+    },
+    {
+      "label": "CELL FOUNDRY // REFINED 2",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cell-foundry-refined.html",
+      "note": "",
+      "section": "Play",
+      "source": "cell_foundry_refined.html",
+      "sha256": "85bd0d44f0f6fbf007120f58e5af8814f035bbd91498e0d009339891a8cab25c",
+      "edition": "original"
+    },
+    {
+      "label": "RETURN // Inkline v5",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/return-inkline-v5.html",
+      "note": "",
+      "section": "Work",
+      "source": "return_inkline_v5.html",
+      "sha256": "1b128c3f958d7aa81f6cd582c1d1799e28fb215091a3c7d304d8f99fef618d26",
+      "edition": "original"
+    },
+    {
+      "label": "RETURN V5 // Atlas-Dayline × Law Game",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/return-v5-atlas-law-convergence.html",
+      "note": "",
+      "section": "Work",
+      "source": "return_v5_atlas_law_convergence.html",
+      "sha256": "6833abc5e0a1840e1e261410689b4e709f5ce7d8b6769025acae6f58dabb53de",
+      "edition": "original"
+    },
+    {
+      "label": "Sleeper Workfield v1.1 — One Thumb Interphase",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/sleeper-workfield-v1-1.html",
+      "note": "",
+      "section": "Read",
+      "source": "sleeper_workfield_v1.1.html",
+      "sha256": "0f87574a87fdb1c8ef3a4fc77c1a60588fa7d42404618952fdd4ddc98f2053a6",
+      "edition": "original"
+    },
+    {
+      "label": "MOTHER // ONE RETURN v0.2",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/mother-one-return-v0-2.html",
+      "note": "",
+      "section": "Read",
+      "source": "MOTHER_ONE_RETURN_v0_2.html",
+      "sha256": "d8d18c4ee5c31490874495119c73e20f9e8744131ba6f378be7d6dc801ee593c",
+      "edition": "web"
+    },
+    {
+      "label": "RETURN // Operator Convergence Console",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/convergence-operator-console.html",
+      "note": "",
+      "section": "Work",
+      "source": "convergence_operator_console.html",
+      "sha256": "2adf1c28df8440a99b703d78778d91ed039e017518b1e7e8223c1382d1a7d1ac",
+      "edition": "original"
+    },
+    {
+      "label": "POLY // Focus-Context Kernel v0",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/poly-focus-context-kernel-v0.html",
+      "note": "",
+      "section": "Atlas",
+      "source": "poly-focus-context-kernel-v0.html",
+      "sha256": "e03d9ebe477d47c9bff814b5fc4183e45c4ecf6d09d8d0b29b3746bbb3697ef0",
+      "edition": "original"
+    },
+    {
+      "label": "Sleeper Workfield v1 — Nine Gate Semantic Instrument",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/sleeper-workfield-v1.html",
+      "note": "",
+      "section": "Read",
+      "source": "sleeper_workfield_v1.html",
+      "sha256": "724f7f73f9bb913e9a7493449b7645d15b99695b595dbe32a8302daf85993276",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "ANTHROPY COMPOSER // SOURCE↔PATH↔GLYPH↔SCORE",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/anthropy-composer.html",
+      "note": "",
+      "section": "Play",
+      "source": "anthropy_composer.html",
+      "sha256": "a13bfe509363a70b8687796f102b191dcb0a01525e1d911d3b8eed9ea73b760f",
+      "edition": "original"
+    },
+    {
+      "label": "MOTHER // ONE RETURN v0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/mother-one-return-v0-1.html",
+      "note": "",
+      "section": "Read",
+      "source": "MOTHER_ONE_RETURN_v0_1.html",
+      "sha256": "96a826a17cbdfb9125e4a5c1646a5eefef6f4c2a217f4023ceb3cfdf153885cb",
+      "edition": "web",
+      "earlier": true
+    },
+    {
+      "label": "MOTHER // BOUND↔UNBOUND",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/mother.html",
+      "note": "",
+      "section": "Read",
+      "source": "mother.html",
+      "sha256": "a8a0be2017490e32d6b63d268abd006f23a8f9f914689a0bd9bab187cc167f77",
+      "edition": "original"
+    },
+    {
+      "label": "LAW ZOO // FIELD GUIDE",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/law-zoo-field-guide.html",
+      "note": "",
+      "section": "Play",
+      "source": "law_zoo_field_guide.html",
+      "sha256": "9f4555956943a57c3c64d127b44837f14520061c6c4644b8c5874364af4a73cf",
+      "edition": "original"
+    },
+    {
+      "label": "ASCII Sleeper — Semantic City Lab",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/ascii-sleeper-lab-original.html",
+      "note": "",
+      "section": "Read",
+      "source": "ascii_sleeper_lab_original.html",
+      "sha256": "b143fb773f5c3fc8c4a3b1494a461b01dd890118f698a30437101f8d82b14d41",
+      "edition": "web",
+      "earlier": true
+    },
+    {
+      "label": "ONE RETURN — Nine Gate City",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/one-return-nine-gate-rebuilt-v0-1.html",
+      "note": "",
+      "section": "Read",
+      "source": "one_return_nine_gate_rebuilt_v0.1.html",
+      "sha256": "d2d6a3193c72f1ff15be9e3a2ef6a17d898fd503a43028b66ab3dfdf4bfb3040",
+      "edition": "original"
+    },
+    {
+      "label": "ASCII Sleeper — Semantic City Lab v0.4 Recovery",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/ascii-sleeper-lab-v0-4-recovered.html",
+      "note": "",
+      "section": "Read",
+      "source": "ascii_sleeper_lab_v0.4_recovered.html",
+      "sha256": "e7eb5413cf823463df1eb002fba2488e64db4bba5180c17763aec0ec0a8e8199",
+      "edition": "web"
+    },
+    {
+      "label": "CAP-FIELD // Maneuverability Console",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/capfield-console.html",
+      "note": "",
+      "section": "Code",
+      "source": "capfield_console.html",
+      "sha256": "bc86ed3522a1d95a9acbce4230f028271a27aa7325e883d87164cbbf3c8aee2f",
+      "edition": "original"
+    },
+    {
+      "label": "Executable Text Fixture 0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/executable-text-fixture.html",
+      "note": "",
+      "section": "Read",
+      "source": "executable_text_fixture.html",
+      "sha256": "279ce30828d633baca2db988c1044a742a509d9115b4352f290c44cf89321e2d",
+      "edition": "original"
+    },
+    {
+      "label": "CAP-IR / ONE RETURN // CONVERGENCE v0.22",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cap-ir-workbench-v0-22.html",
+      "note": "",
+      "section": "Code",
+      "source": "cap_ir_workbench_v0.22.html",
+      "sha256": "1522587d7c3d263d71b53db8cfe7b8f297bba93fbe15e5e340dd6ee48825171d",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "CAP-IR / ONE RETURN // CONVERGENCE v0.30",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cap-ir-workbench-v0-30.html",
+      "note": "",
+      "section": "Code",
+      "source": "cap_ir_workbench_v0.30.html",
+      "sha256": "06407f445f0e00d3dc1a90499580133c8804bbe464a27752429a4cee9e549186",
+      "edition": "original"
+    },
+    {
+      "label": "CAP-IR / ONE RETURN Workbench v0.21",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/cap-ir-workbench-v0-21.html",
+      "note": "",
+      "section": "Code",
+      "source": "cap_ir_workbench_v0.21.html",
+      "sha256": "ad24ff945a5aabfa69dbc6350d4a10ca396bbe2ea5a6945f24f9085fee3971b6",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "POLY // Forward Field v1.1 — House OS Interphase",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/poly-forward-field-house-os-v1-1.html",
+      "note": "",
+      "section": "Work",
+      "source": "POLY_FORWARD_FIELD_HOUSE_OS_v1_1.html",
+      "sha256": "cd7f8e6ed86657e524cd6e139c58498bf2b14c4f4d81e44c6d5ee448b76de316",
+      "edition": "original"
+    },
+    {
+      "label": "POLY // Forward Field v1 — House Interphase",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/poly-forward-field-house-v1.html",
+      "note": "",
+      "section": "Work",
+      "source": "POLY_FORWARD_FIELD_HOUSE_v1.html",
+      "sha256": "011c5c15c55c7633e30dab35afa6a75ec0054e289a674852606fb0aa5ab544fe",
+      "edition": "original"
+    },
+    {
+      "label": "ANSWERABLE FLOW v0",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/answerable-flow-v0.html",
+      "note": "",
+      "section": "Work",
+      "source": "answerable_flow_v0.html",
+      "sha256": "3ffb7442366894e788316935b207440b6fa7dadba3e39e0342145ac8de13019f",
+      "edition": "original"
+    },
+    {
+      "label": "Ω Interphase 0.3 — Forward Center Mass",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/omega-interphase-v0-3.html",
+      "note": "",
+      "section": "Work",
+      "source": "omega-interphase-v0.3.html",
+      "sha256": "e90c0f7e83271ecac3b79bf0547c31ed888be3c30a6cebc39c1ea9fa66fc26fb",
+      "edition": "web",
+      "earlier": true
+    },
+    {
+      "label": "WAKE SWITCHBOARD v0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/wake-switchboard-v0-1.html",
+      "note": "",
+      "section": "Read",
+      "source": "WAKE_SWITCHBOARD_v0_1.html",
+      "sha256": "232d0caf83b2af9026bc173e45fd40aa805df0b96fae433a0552c3d49b8a62a4",
+      "edition": "web"
+    },
+    {
+      "label": "Prion 8-leaf fold",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/prion-8-leaf-fold-v0-1.html",
+      "note": "",
+      "section": "Make",
+      "source": "PRION_8_LEAF_FOLD_v0_1.html",
+      "sha256": "b8bb49073373ce3b5296ba140a8133b0ae4d38b46c80089b9366966374fd1b9b",
+      "edition": "web"
+    },
+    {
+      "label": "Prion Field Lab demo",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/prion-proto-demo-v0-1.html",
+      "note": "",
+      "section": "Play",
+      "source": "PRION_PROTO_DEMO_v0_1.html",
+      "sha256": "52cdcba5316aa1bca991ab5330f76df49cc8f9e7edfe90d8f77afa7cc757ed51",
+      "edition": "original"
+    },
+    {
+      "label": "YAW Kernel Deck v1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/yaw-kernel-deck-v1.html",
+      "note": "",
+      "section": "Play",
+      "source": "YAW_KERNEL_DECK_v1.html",
+      "sha256": "a075a3541b96bd0f3a223313e0cfab964d1dbc438f2e31e7bf1826d4679f9ef6",
+      "edition": "original"
+    },
+    {
+      "label": "YAW Engine Playground v1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/yaw-engine-playground-v1.html",
+      "note": "",
+      "section": "Play",
+      "source": "YAW_ENGINE_PLAYGROUND_v1.html",
+      "sha256": "58f547fa6819e031ddbeb926d65fc086538c1230ced890612ca1c9f14c3dd0c6",
+      "edition": "original"
+    },
+    {
+      "label": "WAKE / Layer-It Reader",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/wake-split-d-layer-it-reader-v0-1.html",
+      "note": "",
+      "section": "Read",
+      "source": "WAKE_SPLIT_D_LAYER_IT_READER_v0_1.html",
+      "sha256": "9ad435800e3c56109ed0e1719909c82be6021de61a31e6db651e2927ef519acc",
+      "edition": "original"
+    },
+    {
+      "label": "WAKE / POLY READER 0.3",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/wake-poly-reader-v0-3.html",
+      "note": "",
+      "section": "Read",
+      "source": "wake_poly_reader_v0_3.html",
+      "sha256": "eb5a7fe42e20d67e6fd5a98104ed45db32ca5be444be0bb4367c9a9bf03bf4c9",
+      "edition": "original"
+    },
+    {
+      "label": "ATLAS v0.1 — Living State Instrument",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/atlas-proto.html",
+      "note": "",
+      "section": "Atlas",
+      "source": "atlas_proto.html",
+      "sha256": "7a06d84658ad70a958fd2fceb6c995eeed6d950d99264bf0f7648451dc0c720d",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "POLY v0 — one-file organism",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/poly-v0.html",
+      "note": "",
+      "section": "Atlas",
+      "source": "poly-v0.html",
+      "sha256": "974b367d80540959b26b177a3ab1dc78cd7518d0c39b9647b7dbc418578f006d",
+      "edition": "original"
+    },
+    {
+      "label": "WAKE / seven loci test v2",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/wake-seven-loci-test-v2.html",
+      "note": "",
+      "section": "Read",
+      "source": "wake_seven_loci_test_v2.html",
+      "sha256": "ad8168db4e6ea6bee483c701ce22bf36d255cae159c3977e8e216e93b490c1eb",
+      "edition": "original"
+    },
+    {
+      "label": "YOU'RE A WAKE / engine v1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/wake-engine-v1.html",
+      "note": "",
+      "section": "Read",
+      "source": "wake_engine_v1.html",
+      "sha256": "3df07ebfd450009fcdb5acca7b2eec476bdd587e092eb2bd614d55612eec8761",
+      "edition": "original"
+    },
+    {
+      "label": "WAKE ENGINE v0",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/wake-engine-v0.html",
+      "note": "",
+      "section": "Read",
+      "source": "wake_engine_v0.html",
+      "sha256": "f431d2bc60097288a1616498bbde10288e507ac89db68133beea8c265f5bd222",
+      "edition": "original",
+      "earlier": true
+    },
+    {
+      "label": "SIN{GAP}ORE Foundry Terminal",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/11-sin-gap-ore-foundry-terminal.html",
+      "note": "",
+      "section": "Read",
+      "source": "11_SIN_GAP_ORE_Foundry_Terminal.html",
+      "sha256": "d9c5b8e88e05ea5ebd05ffa5f0bcbc9f70a7a9f73e062a55d42c84a7fbc96013",
+      "edition": "original"
+    },
+    {
+      "label": "Convergence Foundry Console v0.1",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/foundry-console.html",
+      "note": "",
+      "section": "Code",
+      "source": "foundry_console.html",
+      "sha256": "fec87a86aab86ebac7eca27d43b7ef0c372bd5fd2489f12647c031137d959468",
+      "edition": "web"
+    },
+    {
+      "label": "Interphase Bridge v0.2 — Folded Spatial Transduction Demo",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/interphase-bridge-v0-2.html",
+      "note": "",
+      "section": "Work",
+      "source": "interphase_bridge_v0_2.html",
+      "sha256": "6c0ffa2f7519f995a4aa44e4ee3da28c8502354306ae965cd56e39ba6f9e1a18",
+      "edition": "original"
+    },
+    {
+      "label": "Relative Score",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/relative-score.html",
+      "note": "",
+      "section": "Read",
+      "source": "Relative-Score.html",
+      "sha256": "9fb9c1a3e2d11be11502069de3e41df726e024e2640961d2a431bc12a031b2c9",
+      "edition": "web"
+    },
+    {
+      "label": "ENV-0 · One return",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/works/env0-resume-one-move.html",
+      "note": "",
+      "section": "Work",
+      "source": "ENV0_Resume_One_Move.html",
+      "sha256": "39086d47c141829177af0d3c854622ac951582056d9d0856a44fe6149b70d05d",
+      "edition": "web"
+    },
+    {
+      "label": "Morphology / Trace",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/morphology-trace.html",
+      "note": "Trace a word and export its geometry.",
+      "section": "Make"
+    },
+    {
+      "label": "Fulcrum / Pattern Bench",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/fulcrum-pattern-bench.html",
+      "note": "Generate a pattern and export its SVG.",
+      "section": "Make"
     },
     {
       "label": "Semantic Painting",
@@ -53,7 +1191,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/recovery/semantic-painting-v0.8/",
-      "note": "Revisit the Atlas Dayline ancestor."
+      "note": "Revisit the Atlas Dayline ancestor.",
+      "section": "Atlas"
     },
     {
       "label": "Painting / Path",
@@ -61,7 +1200,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/recovery/sleeper/painting-path/",
-      "note": "Trace image regions or follow a route."
+      "note": "Trace image regions or follow a route.",
+      "section": "Atlas"
     },
     {
       "label": "Projection contract",
@@ -69,7 +1209,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/recovery/path-grid/projection-harness/",
-      "note": "Switch layouts and inject a fault."
+      "note": "Switch layouts and inject a fault.",
+      "section": "Code"
     },
     {
       "label": "HET12",
@@ -77,7 +1218,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/spikes/003-het12-harness/",
-      "note": "Run the twelve-object projection laws."
+      "note": "Run the twelve-object projection laws.",
+      "section": "Code"
     },
     {
       "label": "FORGE / Below the Bell",
@@ -85,7 +1227,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/forge/",
-      "note": "Compare three bass rests over the same eight bars. Mark the beat."
+      "note": "Compare three bass rests over the same eight bars. Mark the beat.",
+      "section": "Make"
     },
     {
       "label": "FORGE / Hand on the Thing",
@@ -93,7 +1236,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/forge/wheel.html",
-      "note": "FORGE-wheel-v0.1.html · browser edition with local notes and JSON transfer."
+      "note": "FORGE-wheel-v0.1.html · browser edition with local notes and JSON transfer.",
+      "section": "Make"
     },
     {
       "label": "PROJECTION BENCH 0.2",
@@ -102,7 +1246,8 @@
       "basis": "ROUTE",
       "location": "/artifacts/interface-genome-01.html",
       "supersedes_label": "INTERFACE GENOME 0.1",
-      "note": "Fetches real CURRENT + showcase-manifest data, renders one normalized FIELD record three deterministic ways, and records browser-observed retrieval correctness/latency. Synthetic fixtures, random breeding, and advice were removed."
+      "note": "Fetches real CURRENT + showcase-manifest data, renders one normalized FIELD record three deterministic ways, and records browser-observed retrieval correctness/latency. Synthetic fixtures, random breeding, and advice were removed.",
+      "section": "Code"
     },
     {
       "label": "APP FOUNDRY / APP ATLAS",
@@ -110,7 +1255,8 @@
       "state": "PUBLIC_ROUTE",
       "basis": "ROUTE",
       "location": "/app-atlas/",
-      "note": "Existing public route; no additional role claim made here."
+      "note": "Existing public route; no additional role claim made here.",
+      "section": "Atlas"
     },
     {
       "label": "HOUSE / FIELD BUILD PACK",
@@ -126,7 +1272,8 @@
       "state": "PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE",
       "basis": "ROUTE",
       "location": "/sleeper/",
-      "note": "Existing public route; private/Library lineage remains separate."
+      "note": "Existing public route; private/Library lineage remains separate.",
+      "section": "Play"
     },
     {
       "label": "LACONIC / ICONIC",
@@ -134,7 +1281,8 @@
       "state": "PUBLIC_ROUTE_WITH_LIBRARY_LINEAGE",
       "basis": "ROUTE",
       "location": "/laconic/",
-      "note": "Existing public route; retained source distinctions remain outside this index."
+      "note": "Existing public route; retained source distinctions remain outside this index.",
+      "section": "Read"
     },
     {
       "label": "SCALE LENS",
@@ -190,7 +1338,8 @@
       "state": "PUBLIC_ROUTE",
       "basis": "ROUTE",
       "location": "/atlas-dayline/",
-      "note": "Existing public route; no additional role claim made here."
+      "note": "Existing public route; no additional role claim made here.",
+      "section": "Atlas"
     },
     {
       "label": "FIELD / PROOF",
@@ -262,7 +1411,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/INITI8-playable-return.html",
-      "note": "INITI8-playable-return.html"
+      "note": "INITI8-playable-return.html",
+      "section": "Read"
     },
     {
       "label": "WIT / 02 — Sliding poem",
@@ -270,7 +1420,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/WIT-02_optical-instrument.html",
-      "note": "WIT-02_optical-instrument.html"
+      "note": "WIT-02_optical-instrument.html",
+      "section": "Read"
     },
     {
       "label": "WIT / WHAT IS THIS — instrument 01",
@@ -278,7 +1429,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/WIT-instrument.html",
-      "note": "WIT-instrument.html"
+      "note": "WIT-instrument.html",
+      "section": "Read"
     },
     {
       "label": "VERSES / ONE MOMENT",
@@ -286,7 +1438,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/VERSES-return-card.html",
-      "note": "VERSES-return-card.html"
+      "note": "VERSES-return-card.html",
+      "section": "Read"
     },
     {
       "label": "FOLD//BLOOM — FOLD WEAVE 0.1",
@@ -294,7 +1447,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_fold_weave_01(1).html",
-      "note": "fold_bloom_fold_weave_01(1).html"
+      "note": "fold_bloom_fold_weave_01(1).html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "ASCII Sleeper — CUT v0.5",
@@ -302,7 +1457,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/ascii_sleeper_cut_v0.5.html",
-      "note": "ascii_sleeper_cut_v0.5.html"
+      "note": "ascii_sleeper_cut_v0.5.html",
+      "section": "Play"
     },
     {
       "label": "FOLD//BLOOM — Ecology Instrument 0.2",
@@ -310,7 +1466,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_ecology_instrument_02.html",
-      "note": "fold_bloom_ecology_instrument_02.html"
+      "note": "fold_bloom_ecology_instrument_02.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Critter Field 0.1",
@@ -318,7 +1476,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_critter_field_01.html",
-      "note": "fold_bloom_critter_field_01.html"
+      "note": "fold_bloom_critter_field_01.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Critter Field",
@@ -326,7 +1486,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_critter_field_focus.html",
-      "note": "fold_bloom_critter_field_focus.html"
+      "note": "fold_bloom_critter_field_focus.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -334,7 +1496,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_release_09.html",
-      "note": "fold_bloom_release_09.html"
+      "note": "fold_bloom_release_09.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -342,7 +1506,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_product_08.html",
-      "note": "fold_bloom_product_08.html"
+      "note": "fold_bloom_product_08.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -350,7 +1516,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_product_07.html",
-      "note": "fold_bloom_product_07.html"
+      "note": "fold_bloom_product_07.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — RC3 Aesthetic Field",
@@ -358,7 +1526,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_rc3_repaired.html",
-      "note": "fold_bloom_rc3_repaired.html"
+      "note": "fold_bloom_rc3_repaired.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -366,7 +1536,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_product_06.html",
-      "note": "fold_bloom_product_06.html"
+      "note": "fold_bloom_product_06.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -374,7 +1546,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_product_05.html",
-      "note": "fold_bloom_product_05.html"
+      "note": "fold_bloom_product_05.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -382,7 +1556,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_product.html",
-      "note": "fold_bloom_product.html"
+      "note": "fold_bloom_product.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — RC2 Attractor Lab",
@@ -390,7 +1566,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_rc2_attractor_lab.html",
-      "note": "fold_bloom_rc2_attractor_lab.html"
+      "note": "fold_bloom_rc2_attractor_lab.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -398,7 +1576,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_composition_engine.html",
-      "note": "fold_bloom_composition_engine.html"
+      "note": "fold_bloom_composition_engine.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Law Zoo 01",
@@ -406,7 +1586,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_law_zoo_archaeology_validated.html",
-      "note": "fold_bloom_law_zoo_archaeology_validated.html"
+      "note": "fold_bloom_law_zoo_archaeology_validated.html",
+      "section": "Play"
     },
     {
       "label": "FOLD//BLOOM — Instrument Field",
@@ -414,7 +1595,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_major_leap_validated.html",
-      "note": "fold_bloom_major_leap_validated.html"
+      "note": "fold_bloom_major_leap_validated.html",
+      "section": "Play"
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -422,7 +1604,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_phrase_duet.html",
-      "note": "fold_bloom_phrase_duet.html"
+      "note": "fold_bloom_phrase_duet.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -430,7 +1614,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_two_dial_livefield.html",
-      "note": "fold_bloom_two_dial_livefield.html"
+      "note": "fold_bloom_two_dial_livefield.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Instrument Field",
@@ -438,7 +1624,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_instrument_field_validated.html",
-      "note": "fold_bloom_instrument_field_validated.html"
+      "note": "fold_bloom_instrument_field_validated.html",
+      "section": "Play"
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -446,7 +1633,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_two_dial_instrument.html",
-      "note": "fold_bloom_two_dial_instrument.html"
+      "note": "fold_bloom_two_dial_instrument.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM RETURN FIELD BREEDER LAB — Complete",
@@ -454,7 +1643,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_return_field_validated.html",
-      "note": "fold_bloom_return_field_validated.html"
+      "note": "fold_bloom_return_field_validated.html",
+      "section": "Play"
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -462,7 +1652,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_two_dial_field.html",
-      "note": "fold_bloom_two_dial_field.html"
+      "note": "fold_bloom_two_dial_field.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM BREEDER LAB — Complete",
@@ -470,7 +1662,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_sensory_safe.html",
-      "note": "fold_bloom_sensory_safe.html"
+      "note": "fold_bloom_sensory_safe.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM BREEDER LAB — Complete",
@@ -478,7 +1672,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_synesthetic_generations.html",
-      "note": "fold_bloom_synesthetic_generations.html"
+      "note": "fold_bloom_synesthetic_generations.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM BREEDER LAB — Complete",
@@ -486,7 +1682,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_progression_volume.html",
-      "note": "fold_bloom_progression_volume.html"
+      "note": "fold_bloom_progression_volume.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -494,7 +1692,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_two_dial_soundfix.html",
-      "note": "fold_bloom_two_dial_soundfix.html"
+      "note": "fold_bloom_two_dial_soundfix.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM BREEDER LAB — Complete",
@@ -502,7 +1702,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_sound_fixed.html",
-      "note": "fold_bloom_sound_fixed.html"
+      "note": "fold_bloom_sound_fixed.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — TWO DIAL",
@@ -510,7 +1712,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_two_dial.html",
-      "note": "fold_bloom_two_dial.html"
+      "note": "fold_bloom_two_dial.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM BREEDER LAB — Complete",
@@ -518,7 +1722,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_repaired(1).html",
-      "note": "fold_bloom_repaired(1).html"
+      "note": "fold_bloom_repaired(1).html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM BREEDER LAB — Complete",
@@ -526,7 +1732,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_breeder_lab.html",
-      "note": "fold_bloom_breeder_lab.html"
+      "note": "fold_bloom_breeder_lab.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Harmonagon",
@@ -534,7 +1742,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_harmonagon.html",
-      "note": "fold_bloom_harmonagon.html"
+      "note": "fold_bloom_harmonagon.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Complete",
@@ -542,7 +1752,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_push.html",
-      "note": "fold_bloom_push.html"
+      "note": "fold_bloom_push.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Living Ring",
@@ -550,7 +1762,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_repaired.html",
-      "note": "fold_bloom_repaired.html"
+      "note": "fold_bloom_repaired.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Complete",
@@ -558,7 +1772,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_complete.html",
-      "note": "fold_bloom_complete.html"
+      "note": "fold_bloom_complete.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Living Ring",
@@ -566,7 +1782,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_full_game.html",
-      "note": "fold_bloom_full_game.html"
+      "note": "fold_bloom_full_game.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Living Ring",
@@ -574,7 +1792,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_progression.html",
-      "note": "fold_bloom_progression.html"
+      "note": "fold_bloom_progression.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM — Living Ring",
@@ -582,7 +1802,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_living_ring.html",
-      "note": "fold_bloom_living_ring.html"
+      "note": "fold_bloom_living_ring.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "FOLD//BLOOM",
@@ -590,7 +1812,9 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/fold_bloom_game.html",
-      "note": "fold_bloom_game.html"
+      "note": "fold_bloom_game.html",
+      "section": "Play",
+      "earlier": true
     },
     {
       "label": "CODE//CITY — Reachable States",
@@ -598,7 +1822,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/code_city_reachable_states.html",
-      "note": "code_city_reachable_states.html"
+      "note": "code_city_reachable_states.html",
+      "section": "Code"
     },
     {
       "label": "CODE//CITY — Experimental Rule Arcade",
@@ -606,7 +1831,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/code_city_rule_arcade.html",
-      "note": "code_city_rule_arcade.html"
+      "note": "code_city_rule_arcade.html",
+      "section": "Play"
     },
     {
       "label": "CODE//CITY — Singapore Executable Rule-Space",
@@ -614,7 +1840,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/code_city_singapore_rule_space.html",
-      "note": "code_city_singapore_rule_space.html"
+      "note": "code_city_singapore_rule_space.html",
+      "section": "Code"
     },
     {
       "label": "Capability Symbol Workbench v0.1",
@@ -622,7 +1849,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/capability_symbol_workbench_v0.1.html",
-      "note": "capability_symbol_workbench_v0.1.html"
+      "note": "capability_symbol_workbench_v0.1.html",
+      "section": "Code"
     },
     {
       "label": "SINDERESIS // 9-GATE TRANSDUCER",
@@ -630,7 +1858,8 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/pages/sinderesis_9gate_transducer_v02.html",
-      "note": "sinderesis_9gate_transducer_v02.html"
+      "note": "sinderesis_9gate_transducer_v02.html",
+      "section": "Work"
     },
     {
       "label": "Visual grammar",
@@ -640,7 +1869,8 @@
       "location": "/artifacts/pages/field_instrument.html",
       "note": "Change one source and export its geometry in different readings.",
       "action": "Draw",
-      "sha256": "b08d827ef9ec7beac0672df677064995ed34bb47722dd94b22038e4e918893ab"
+      "sha256": "b08d827ef9ec7beac0672df677064995ed34bb47722dd94b22038e4e918893ab",
+      "section": "Work"
     },
     {
       "label": "DataDisc",
@@ -650,7 +1880,8 @@
       "location": "/artifacts/pages/DataDisc.html",
       "note": "Find a work, mark a word and connect two records. Save the result as an SVG or an interactive HTML file.",
       "action": "Read",
-      "sha256": "2abf18144890a413dc9e9ac69a94f837ac12ff61b5b3951e1b4f79d3f9466adf"
+      "sha256": "2abf18144890a413dc9e9ac69a94f837ac12ff61b5b3951e1b4f79d3f9466adf",
+      "section": "Work"
     },
     {
       "label": "FIELD review",
@@ -660,7 +1891,8 @@
       "location": "/artifacts/pages/FIELD-review.html",
       "note": "Compare 1,049 PRs through #1070. Record decisions in a local copy.",
       "action": "Review",
-      "sha256": "30f5908ec01085ff8b4476c7f669c565ff46349c86c7a2175f40470646d32b21"
+      "sha256": "30f5908ec01085ff8b4476c7f669c565ff46349c86c7a2175f40470646d32b21",
+      "section": "Work"
     },
     {
       "label": "Interphase · executable map",
@@ -670,7 +1902,8 @@
       "location": "/artifacts/pages/interphase_executable_map.html",
       "note": "Keep one object selected as you switch between structure, leverage and failure. Scores are hypothetical.",
       "action": "Review",
-      "sha256": "87e3d36ae44baa0bbcdec71c58b18750edc686b1deb3ee77e55dfb70e1cd0bb0"
+      "sha256": "87e3d36ae44baa0bbcdec71c58b18750edc686b1deb3ee77e55dfb70e1cd0bb0",
+      "section": "Work"
     },
     {
       "label": "Interphase · executable difference",
@@ -680,7 +1913,8 @@
       "location": "/artifacts/pages/interphase-executable-difference.html",
       "note": "Compare two interventions against a fixed constraint. This is a simulation.",
       "action": "Review",
-      "sha256": "dde6f28eddcd2b8a5802ebb82cfa0e7125963593452c3bb7da8653ce39c3df66"
+      "sha256": "dde6f28eddcd2b8a5802ebb82cfa0e7125963593452c3bb7da8653ce39c3df66",
+      "section": "Work"
     },
     {
       "label": "One path, three readings",
@@ -690,7 +1924,8 @@
       "location": "/artifacts/pages/field_grammar.html",
       "note": "Follow the same path through terrain, inscription and orbit.",
       "action": "Draw",
-      "sha256": "2009b05ad19b5eb03462c66124cd12935eab9b60919b61e00815f98c6170b1f4"
+      "sha256": "2009b05ad19b5eb03462c66124cd12935eab9b60919b61e00815f98c6170b1f4",
+      "section": "Work"
     },
     {
       "label": "Aperiodic flow",
@@ -700,7 +1935,8 @@
       "location": "/artifacts/pages/field_study.html",
       "note": "Compare flow, vorticity and defects in a five-wave field.",
       "action": "Draw",
-      "sha256": "07e2c899dc23313bc62ac488e73ff247abfbfc4962a0f32724926540b1350c13"
+      "sha256": "07e2c899dc23313bc62ac488e73ff247abfbfc4962a0f32724926540b1350c13",
+      "section": "Work"
     },
     {
       "label": "Threshold atlas",
@@ -710,7 +1946,8 @@
       "location": "/artifacts/pages/threshold_atlas.html",
       "note": "Change the drawing while keeping the same topology.",
       "action": "Draw",
-      "sha256": "7caa33d237997450993dfd0ed66ab2b0761dddb324fd1827241eede15ef58a18"
+      "sha256": "7caa33d237997450993dfd0ed66ab2b0761dddb324fd1827241eede15ef58a18",
+      "section": "Atlas"
     },
     {
       "label": "The same path, two worlds",
@@ -720,7 +1957,8 @@
       "location": "/artifacts/pages/atlas_specimen.html",
       "note": "Compare two engravings of one network.",
       "action": "Draw",
-      "sha256": "4f840e5c7b3810ed0eaa26cab60c7b303bb6fa48ad04ba628f63043e8f22b86e"
+      "sha256": "4f840e5c7b3810ed0eaa26cab60c7b303bb6fa48ad04ba628f63043e8f22b86e",
+      "section": "Atlas"
     },
     {
       "label": "Glyph foundry",
@@ -730,7 +1968,8 @@
       "location": "/artifacts/pages/glyph-composer.html",
       "note": "Change a glyph and inspect its geometry.",
       "action": "Draw",
-      "sha256": "4f4bb81f0c8d4e1b250e39678eafb5e4043919a6645277a676ada614c7a84327"
+      "sha256": "4f4bb81f0c8d4e1b250e39678eafb5e4043919a6645277a676ada614c7a84327",
+      "section": "Make"
     },
     {
       "label": "Drift loom",
@@ -740,7 +1979,8 @@
       "location": "/artifacts/pages/driftloom.html",
       "note": "Bend a field of letters, tie a knot and save a PNG.",
       "action": "Draw",
-      "sha256": "2033e4bb8d29e5d26a9234778a09f3c6c766b1da6b3eb0da47efc254bea963f3"
+      "sha256": "2033e4bb8d29e5d26a9234778a09f3c6c766b1da6b3eb0da47efc254bea963f3",
+      "section": "Play"
     },
     {
       "label": "Silt",
@@ -750,7 +1990,8 @@
       "location": "/artifacts/pages/silt.html",
       "note": "Drag to leave a trace and watch the field respond.",
       "action": "Play",
-      "sha256": "e8cedd4484ddb113e37be1a28127c469d43348b809f52d363e791ad51f9840e6"
+      "sha256": "e8cedd4484ddb113e37be1a28127c469d43348b809f52d363e791ad51f9840e6",
+      "section": "Play"
     },
     {
       "label": "Palimpsest",
@@ -760,7 +2001,8 @@
       "location": "/artifacts/pages/palimpsest.html",
       "note": "Render type, sample it and choose its next alphabet.",
       "action": "Draw",
-      "sha256": "7e237727feb7057bcc63ec1df1e7efd56ce637a0998178def026a577a39187f8"
+      "sha256": "7e237727feb7057bcc63ec1df1e7efd56ce637a0998178def026a577a39187f8",
+      "section": "Work"
     },
     {
       "label": "Error garden",
@@ -770,7 +2012,8 @@
       "location": "/artifacts/pages/error_garden.html",
       "note": "Explore how numerical errors alter a species.",
       "action": "Play",
-      "sha256": "dbc5d1b9bddb4938d50c55a6f4945fa3532c8c825bb7beb6fbbb5a7683940ec1"
+      "sha256": "dbc5d1b9bddb4938d50c55a6f4945fa3532c8c825bb7beb6fbbb5a7683940ec1",
+      "section": "Work"
     },
     {
       "label": "Law districts",
@@ -780,7 +2023,8 @@
       "location": "/artifacts/pages/law_districts.html",
       "note": "Walk between four rule sets with arrow keys.",
       "action": "Play",
-      "sha256": "cec8a7397563bc3cd131b26777d7afe9ab04e3a25eac28e5e66bf08be90a6afa"
+      "sha256": "cec8a7397563bc3cd131b26777d7afe9ab04e3a25eac28e5e66bf08be90a6afa",
+      "section": "Work"
     },
     {
       "label": "Threadcutter",
@@ -790,7 +2034,8 @@
       "location": "/artifacts/pages/threadcutter.html",
       "note": "Choose a branch as the seed for another generation.",
       "action": "Play",
-      "sha256": "9d717b6af8640bbb6b1df1ed4e8f6c52a705f0eeddecb2cc80ddc1c7353a7870"
+      "sha256": "9d717b6af8640bbb6b1df1ed4e8f6c52a705f0eeddecb2cc80ddc1c7353a7870",
+      "section": "Read"
     },
     {
       "label": "One law, two senses",
@@ -800,7 +2045,8 @@
       "location": "/artifacts/pages/one_law_two_senses.html",
       "note": "Watch and hear two readings of one recurrence.",
       "action": "Sound",
-      "sha256": "02f0c0e14387bdc206671c6088ce6d92565208054df8696d0c33b201262388f5"
+      "sha256": "02f0c0e14387bdc206671c6088ce6d92565208054df8696d0c33b201262388f5",
+      "section": "Work"
     },
     {
       "label": "Parallax",
@@ -810,7 +2056,8 @@
       "location": "/artifacts/pages/PARALLAX.html",
       "note": "Rotate the sample line and compare complementary masks.",
       "action": "Sound",
-      "sha256": "d9021eba5e470f938f8c6d8eaf4ce59486de6459274b50987ce11c3bbac3babe"
+      "sha256": "d9021eba5e470f938f8c6d8eaf4ce59486de6459274b50987ce11c3bbac3babe",
+      "section": "Work"
     },
     {
       "label": "Attractor",
@@ -820,7 +2067,8 @@
       "location": "/artifacts/pages/attractor_instrument.html",
       "note": "Drag to bend an orbit and its pitch together.",
       "action": "Sound",
-      "sha256": "50c80a1ac12775518dbb30598d2822d742b580342ab508b83d171a436e15b6a5"
+      "sha256": "50c80a1ac12775518dbb30598d2822d742b580342ab508b83d171a436e15b6a5",
+      "section": "Work"
     },
     {
       "label": "Focus ring",
@@ -830,7 +2078,8 @@
       "location": "/artifacts/pages/lens_focus_ring_v0_1_specimen.html",
       "note": "Compare a preview with a committed focus.",
       "action": "Read",
-      "sha256": "a1a31d1d064b3e9ca3c759c3fc767706392d931dac204292502752d923e2f5e8"
+      "sha256": "a1a31d1d064b3e9ca3c759c3fc767706392d931dac204292502752d923e2f5e8",
+      "section": "Work"
     },
     {
       "label": "State × transform",
@@ -840,7 +2089,8 @@
       "location": "/artifacts/pages/state_transform_instrument_v0_3.html",
       "note": "Try the semantic rings and inspect a transformation.",
       "action": "Play",
-      "sha256": "a5be01683758031fe0f2b7280d0397c187dcb7c546e918817f861b4d5dcd65cb"
+      "sha256": "a5be01683758031fe0f2b7280d0397c187dcb7c546e918817f861b4d5dcd65cb",
+      "section": "Work"
     },
     {
       "label": "Grid path compiler",
@@ -850,7 +2100,8 @@
       "location": "/artifacts/pages/grid_path_compiler.html",
       "note": "Trace a reading through the verse matrix. Compare routes.",
       "action": "Read",
-      "sha256": "c4e95fa5e5458f8165869a10a4df3a4129e532e77e7fa8f4478f3a00e0be92a5"
+      "sha256": "c4e95fa5e5458f8165869a10a4df3a4129e532e77e7fa8f4478f3a00e0be92a5",
+      "section": "Code"
     },
     {
       "label": "Projection checks",
@@ -860,7 +2111,8 @@
       "location": "/artifacts/pages/projection_contract_harness.html",
       "note": "Inspect what stays fixed across Foundry views.",
       "action": "Review",
-      "sha256": "edc2e5f92e5bd928b75526543f607e46596f7e511b2cd7b87d00b918c7eb8485"
+      "sha256": "edc2e5f92e5bd928b75526543f607e46596f7e511b2cd7b87d00b918c7eb8485",
+      "section": "Code"
     },
     {
       "label": "Anthropy pathweaver",
@@ -870,7 +2122,8 @@
       "location": "/artifacts/pages/anthropy_pathweaver.html",
       "note": "Trace an addressed path and inspect the reading.",
       "action": "Read",
-      "sha256": "5135baf40876a0550a8c24c0227832c8a3b951d3dd27020b7efb5d89738bd396"
+      "sha256": "5135baf40876a0550a8c24c0227832c8a3b951d3dd27020b7efb5d89738bd396",
+      "section": "Work"
     },
     {
       "label": "Foundry federation",
@@ -880,7 +2133,8 @@
       "location": "/artifacts/pages/foundry_federation.html",
       "note": "Compare the retained map packs.",
       "action": "Read",
-      "sha256": "d773d4876ca12164708755def7775084c945bb304c0690ef12aac5c09d818820"
+      "sha256": "d773d4876ca12164708755def7775084c945bb304c0690ef12aac5c09d818820",
+      "section": "Work"
     },
     {
       "label": "Fold / Bloom · field sigil",
@@ -890,7 +2144,9 @@
       "location": "/artifacts/pages/fold_bloom_field_sigil_portrait_donor_2026-09-28.html",
       "note": "Explore the portrait ecology study.",
       "action": "Play",
-      "sha256": "15ab3266980b5a3997a7a75c620d270fe1d03c417c41081fc65319834ed54e21"
+      "sha256": "15ab3266980b5a3997a7a75c620d270fe1d03c417c41081fc65319834ed54e21",
+      "section": "Play",
+      "earlier": true
     }
   ]
 }

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>POLY // Forward Field v1.1 — House OS Interphase</title>
+<style>
+:root{
+  --void:#050505; --ink:#f3f0e8; --muted:#96938b; --dim:#5b5954;
+  --panel:#0c0c0c; --panel2:#101010; --line:#292929; --line2:#454545;
+  --orange:#ff6426; --blue:#315bff; --ok:#c5e86c; --danger:#ff666d; --warn:#f0be55;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box} html,body{height:100%;margin:0;background:var(--void);color:var(--ink);font-family:var(--sans)}
+body{overflow:hidden;background-image:radial-gradient(circle at 1px 1px,#171717 1px,transparent 0);background-size:24px 24px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}.mono{font-family:var(--mono)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.app{height:100vh;max-width:1900px;margin:auto;padding:8px;display:grid;grid-template-rows:56px 48px minmax(0,1fr);gap:8px}
+.top{border:1px solid var(--line);border-radius:var(--r);background:rgba(5,5,5,.96);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;min-width:0}
+.brand{min-width:0}.eyebrow{font:800 9px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+.title{margin-top:4px;font-size:clamp(19px,2vw,31px);line-height:.9;letter-spacing:-.045em;font-weight:850;white-space:nowrap}.orange{color:var(--orange)}.blue{color:var(--blue)}
+.mission{max-width:610px;text-align:right;font-size:12px;color:var(--muted)}
+.stagebar{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#080808}
+.stage{border:0;border-right:1px solid var(--line);background:transparent;padding:7px 10px;text-align:left;min-width:0}.stage:last-child{border-right:0}.stage b{display:block;font:850 10px/1 var(--mono);letter-spacing:.09em}.stage span{display:block;margin-top:4px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage.active{background:#17100d;box-shadow:inset 0 -2px 0 var(--orange)}
+.shell{min-height:0;display:grid;grid-template-columns:250px minmax(430px,1fr) 305px;gap:8px}
+.panel{min-height:0;border:1px solid var(--line);border-radius:var(--r);background:rgba(7,7,7,.97);overflow:hidden;display:flex;flex-direction:column}
+.panelHead{height:46px;flex:0 0 46px;padding:9px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}.panelHead h2{font-size:13px;margin:2px 0 0}.scroll{overflow:auto;min-height:0;padding:10px}.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:#2c2c2c;border-radius:8px}
+.btn{border:1px solid var(--line2);background:#0b0b0b;border-radius:7px;min-height:34px;padding:7px 9px;font-weight:750;font-size:11px}.btn:hover{border-color:#666}.btn.primary{border-color:var(--orange);background:#21100a}.btn.blue{border-color:var(--blue);background:#0b1024}.btn.ghost{background:transparent}.btn.danger{border-color:#612d31}.btn[aria-pressed="true"]{background:#171717;box-shadow:inset 0 0 0 1px var(--ink)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:8px}.label{font:800 9px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field{width:100%;border:1px solid var(--line);background:#090909;border-radius:7px;padding:8px 9px;font-size:12px}.field::placeholder{color:#666}textarea.field{resize:vertical;min-height:58px}
+.sourceBox{border:1px dashed var(--line2);border-radius:9px;padding:10px;background:#090909}.sourceName{font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.micro{font-size:10px;line-height:1.35;color:var(--muted)}
+.atomGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.tool{min-height:48px;text-align:left;border:1px solid var(--line);border-radius:7px;background:#0b0b0b;padding:7px}.tool strong{display:flex;align-items:center;gap:7px;font-size:11px}.tool span{display:block;margin-top:3px;font-size:9px;color:var(--muted)}.tool.active{border-color:var(--orange);background:#1b100b}
+.shapeIcon{width:14px;height:14px;display:inline-grid;place-items:center;position:relative;flex:0 0 14px}.shapeIcon.circle{border:2px solid var(--ink);border-radius:50%}.shapeIcon.square{border:2px solid var(--ink)}.shapeIcon.ring{border:2px solid var(--blue);border-radius:50%;box-shadow:inset 0 0 0 3px #0b0b0b}.shapeIcon.diamond{border:2px solid var(--ink);transform:rotate(45deg);width:11px;height:11px;margin:1px}.shapeIcon.hex{background:var(--ink);clip-path:polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0 50%)}.shapeIcon.cross:before,.shapeIcon.cross:after{content:"";position:absolute;width:16px;height:2px;background:var(--danger);top:6px;left:-1px}.shapeIcon.cross:before{transform:rotate(45deg)}.shapeIcon.cross:after{transform:rotate(-45deg)}
+.queue{display:grid;gap:5px}.qitem{border:1px solid var(--line);border-radius:7px;background:#090909;padding:7px;text-align:left}.qitem.active{border-color:var(--orange)}.qtop{display:flex;justify-content:space-between;gap:6px;align-items:center}.qid{font:800 10px/1 var(--mono)}.qname{font-size:11px;margin-top:4px}.qmeta{font-size:9px;color:var(--muted);margin-top:3px}
+.center{position:relative}.workspaceHead{height:46px;flex:0 0 46px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;min-width:0}.views{display:flex;gap:5px;min-width:0;overflow-x:auto}.viewBtn{border:1px solid var(--line);background:#080808;border-radius:6px;padding:7px 9px;font:800 9px/1 var(--mono);letter-spacing:.08em;white-space:nowrap;min-height:30px}.viewBtn.active{border-color:var(--ink);background:#151515}.viewMeta{font-size:9px;color:var(--muted);white-space:nowrap}
+.canvasWrap{position:relative;min-height:0;flex:1;overflow:hidden;background:#070707}.canvasStage{position:absolute;inset:0;display:grid;place-items:center;padding:12px}.imageFrame{position:relative;max-width:100%;max-height:100%;display:inline-block;box-shadow:0 0 0 1px #222}.imageFrame img{display:block;max-width:100%;max-height:calc(100vh - 188px);object-fit:contain;user-select:none;-webkit-user-drag:none}.overlay{position:absolute;inset:0;pointer-events:none}.overlay .marker{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 6px;border-radius:99px;border:1px solid var(--ink);background:#080808;color:var(--ink);font:900 9px/1 var(--mono);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 8px rgba(0,0,0,.8)}.overlay .marker.port{border-radius:4px;border-color:var(--orange)}.overlay .marker.void{border:2px double var(--blue);background:rgba(5,5,5,.82)}.overlay .marker.service{transform:translate(-50%,-50%) rotate(45deg);border-radius:3px;border-color:var(--blue)}.overlay .marker.service span{transform:rotate(-45deg)}.overlay .marker.home{clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);border-radius:0;background:#f3f0e8;color:#050505}.overlay .marker.block{border-color:var(--danger);color:var(--danger)}.overlay .marker.selected{box-shadow:0 0 0 3px var(--orange),0 1px 10px #000;z-index:4}.overlay svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.relLine{stroke:#b9b5aa;stroke-width:1.7;vector-effect:non-scaling-stroke}.relLine.derived{stroke-dasharray:7 5}.relLabel{fill:#f3f0e8;font:800 9px var(--mono);paint-order:stroke;stroke:#050505;stroke-width:4px;stroke-linejoin:round}.canvasHint{position:absolute;left:12px;bottom:12px;max-width:min(520px,calc(100% - 24px));background:rgba(5,5,5,.9);border:1px solid var(--line2);border-radius:7px;padding:8px 10px;font-size:11px;pointer-events:none}.dropHero{width:min(610px,90%);border:1px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;background:#090909}.dropHero h3{margin:0;font-size:22px;letter-spacing:-.03em}.dropHero p{font-size:13px;color:var(--muted);line-height:1.45;max-width:480px;margin:8px auto 0}.dropHero .arrow{font-size:34px;color:var(--orange);margin-bottom:8px}
+.focusCard{width:min(680px,92%);display:grid;gap:10px}.focusMass{border:1px solid var(--line2);border-radius:14px;padding:18px;background:#0b0b0b}.focusId{font:900 11px/1 var(--mono);color:var(--orange)}.focusTitle{font-size:25px;font-weight:850;letter-spacing:-.035em;margin-top:7px}.focusGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.miniCard{border:1px solid var(--line);border-radius:8px;padding:9px;background:#090909}.miniCard b{font-size:10px}.miniCard p{font-size:10px;color:var(--muted);margin:4px 0 0;line-height:1.35}
+.graphStage{width:100%;height:100%;padding:14px}.graphStage svg{width:100%;height:100%}.graphNode{fill:#0b0b0b;stroke:#eee;stroke-width:1.4}.graphNode.port{stroke:var(--orange)}.graphNode.void{stroke:var(--blue)}.graphText{fill:#f3f0e8;font:800 10px var(--mono)}.graphSub{fill:#96938b;font:9px var(--mono)}
+.proofGrid{width:min(900px,96%);max-height:100%;overflow:auto;display:grid;gap:8px;padding-right:4px}.proofCard{border:1px solid var(--line);background:#090909;border-radius:9px;padding:10px;display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:start}.badge{font:850 9px/1 var(--mono);border:1px solid var(--line2);border-radius:99px;padding:5px 7px;display:inline-block}.badge.pass{border-color:#52682a;color:var(--ok)}.badge.fail{border-color:#6b3034;color:var(--danger)}.badge.pending{color:var(--warn)}
+.returnSheet{width:min(880px,96%);max-height:100%;overflow:auto;border:1px solid var(--line2);background:#090909;border-radius:12px;padding:18px}.returnSheet h3{margin:0;font-size:21px}.returnGrid{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;margin-top:15px;font-size:12px}.returnGrid b{font:800 10px/1.3 var(--mono);color:var(--muted)}
+.nextBox{border:1px solid var(--orange);background:#160d09;border-radius:9px;padding:10px}.nextBox .next{font-size:14px;font-weight:850;line-height:1.28;margin-top:4px}.gateRow{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.gate{border:1px solid var(--line);border-radius:6px;padding:7px 3px;text-align:center;font:800 8px/1.25 var(--mono);color:var(--muted)}.gate.pass{color:var(--ok);border-color:#4d6328}.gate.ready{color:var(--warn);border-color:#70572a}.gate b{display:block;font-size:10px;margin-bottom:3px}
+.inspectorEmpty{border:1px dashed var(--line2);border-radius:8px;padding:12px;color:var(--muted);font-size:11px;line-height:1.45}.kv{display:grid;grid-template-columns:86px 1fr;gap:5px 8px;font-size:11px}.kv b{font:800 9px/1.4 var(--mono);color:var(--muted)}
+.statusDot{width:8px;height:8px;border-radius:50%;background:#555}.statusDot.hot{background:var(--orange)}.statusDot.ok{background:var(--ok)}
+.sep{height:1px;background:var(--line);margin:10px 0}.hidden{display:none!important}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:var(--void);border-radius:7px;padding:9px 11px;font:800 10px/1 var(--mono);z-index:99;opacity:0;transform:translateY(8px);pointer-events:none;transition:.18s}.toast.show{opacity:1;transform:none}
+@media(max-width:1050px){.shell{grid-template-columns:210px minmax(380px,1fr) 265px}.mission{display:none}}
+
+.houseWrap{width:min(1040px,98%);max-height:100%;overflow:auto;display:grid;gap:10px;padding-right:4px}.houseTop{display:grid;grid-template-columns:1fr auto;gap:10px}.houseHero{border:1px solid var(--line2);background:#090909;border-radius:12px;padding:14px}.houseHero h3{margin:2px 0 0;font-size:20px}.capRow{display:flex;gap:5px;flex-wrap:wrap}.capBtn{border:1px solid var(--line2);background:#090909;border-radius:7px;padding:7px 9px;font:800 9px/1 var(--mono);min-height:34px}.capBtn.active{border-color:var(--orange);background:#21100a}.houseStats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.hstat{border:1px solid var(--line);border-radius:8px;padding:9px;background:#0a0a0a}.hstat b{display:block;font:850 18px/1 var(--mono);margin-top:4px}.houseAdd{display:grid;grid-template-columns:1.5fr .8fr .8fr 1fr auto;gap:6px}.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.lane{border:1px solid var(--line);border-radius:9px;background:#080808;min-height:180px;padding:8px}.laneHead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px}.laneHead b{font:850 10px/1 var(--mono);letter-spacing:.1em}.taskCard{border:1px solid var(--line2);border-radius:8px;padding:8px;background:#0d0d0d;margin-bottom:6px}.taskCard .taskTitle{font-size:12px;font-weight:800}.taskMeta{font:700 9px/1.35 var(--mono);color:var(--muted);margin-top:4px}.taskActions{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}.taskActions button{border:1px solid var(--line);background:#080808;border-radius:6px;padding:5px 7px;font:800 8px/1 var(--mono);min-height:28px}.houseNote{border-left:3px solid var(--orange);background:#100d0b;padding:9px 10px;border-radius:0 8px 8px 0;font-size:11px}.quickHouse{border:1px solid var(--line);border-radius:8px;padding:9px;background:#090909}.quickHouse .qrow{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-top:5px}.quickHouse .qrow b{font-family:var(--mono)}
+@media(max-width:1050px){.houseAdd{grid-template-columns:1fr 1fr}.houseAdd .wide{grid-column:1/-1}.lanes{grid-template-columns:repeat(2,1fr)}.houseStats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.houseTop{grid-template-columns:1fr}.lanes{grid-template-columns:1fr}.houseAdd{grid-template-columns:1fr}.houseAdd .wide{grid-column:auto}.houseStats{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:780px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-rows:auto auto auto}.top{align-items:flex-start}.title{white-space:normal}.stagebar{grid-template-columns:repeat(5,minmax(95px,1fr));overflow:auto}.shell{display:grid;grid-template-columns:1fr;grid-template-areas:"center" "right" "left"}.panel{min-height:420px}.center{grid-area:center;height:70vh}.right{grid-area:right}.left{grid-area:left}.imageFrame img{max-height:calc(70vh - 70px)}.proofCard{grid-template-columns:1fr}.viewMeta{display:none}}
+@media print{body{overflow:visible;background:#fff;color:#000}.app{height:auto;display:block}.top,.stagebar,.left,.right,.workspaceHead,.canvasHint{display:none!important}.panel.center{border:0;background:#fff;overflow:visible}.canvasWrap{height:auto;overflow:visible;background:#fff}.canvasStage{position:relative;min-height:650px}.returnSheet{color:#000;background:#fff;border-color:#bbb}.returnSheet *{color:#000!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">Ω INTERPHASE × POLY × ONE RETURN × HOUSE ZONE</div>
+      <div class="title">FORWARD <span class="orange">FIELD</span> <span class="blue">v1.1</span></div>
+    </div>
+    <div class="mission"><b>Use:</b> reality map + household queue share one state spine. Photograph → mark → connect → do one thing → record what changed → return.</div>
+  </header>
+
+  <nav class="stagebar" aria-label="work cycle">
+    <button class="stage active" data-stage="input"><b>1 · INPUT</b><span>load witness</span></button>
+    <button class="stage" data-stage="xform"><b>2 · XFORM</b><span>mark + connect</span></button>
+    <button class="stage" data-stage="focus"><b>3 · FOCUS</b><span>choose one seam</span></button>
+    <button class="stage" data-stage="output"><b>4 · OUTPUT</b><span>test in reality</span></button>
+    <button class="stage" data-stage="return"><b>5 · RETURN</b><span>retain delta</span></button>
+  </nav>
+
+  <section class="shell">
+    <aside class="panel left">
+      <div class="panelHead"><div><div class="eyebrow">SOURCE / TOOLS</div><h2>Reality intake</h2></div><span id="sourceDot" class="statusDot"></span></div>
+      <div class="scroll">
+        <div class="sourceBox">
+          <div class="label">Current source</div>
+          <div id="sourceName" class="sourceName mt">No witness loaded</div>
+          <div id="sourceMeta" class="micro" style="margin-top:4px">No geometry will be assumed.</div>
+          <div class="row" style="margin-top:8px">
+            <button id="loadBtn" class="btn primary">LOAD PHOTO</button>
+            <button id="clearBtn" class="btn ghost">CLEAR</button>
+          </div>
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="sep"></div>
+        <div class="label">Mark real features</div>
+        <div class="atomGrid" style="margin-top:7px">
+          <button class="tool active" data-tool="OBS"><strong><i class="shapeIcon circle"></i>OBS</strong><span>directly observed feature</span></button>
+          <button class="tool" data-tool="PORT"><strong><i class="shapeIcon square"></i>PORT</strong><span>edge / hole / contact / mount</span></button>
+          <button class="tool" data-tool="VOID"><strong><i class="shapeIcon ring"></i>VOID</strong><span>usable empty volume</span></button>
+          <button class="tool" data-tool="SERVICE"><strong><i class="shapeIcon diamond"></i>SERVICE</strong><span>cable / light / air path</span></button>
+          <button class="tool" data-tool="HOME"><strong><i class="shapeIcon hex"></i>HOME</strong><span>stable parked / return state</span></button>
+          <button class="tool" data-tool="BLOCK"><strong><i class="shapeIcon cross"></i>BLOCK</strong><span>collision / unsafe / inaccessible</span></button>
+        </div>
+
+        <div class="sep"></div>
+        <div class="label">Relation tool</div>
+        <div class="stack" style="margin-top:7px">
+          <select id="relationType" class="field">
+            <option value="DOCKS">DOCKS — physical interface</option>
+            <option value="ROUTES">ROUTES — path / service</option>
+            <option value="ALIGNS">ALIGNS — datum / register</option>
+            <option value="SUPPORTS">SUPPORTS — load / placement</option>
+            <option value="RETURNS_TO">RETURNS_TO — home state</option>
+            <option value="BLOCKS">BLOCKS — obstruction</option>
+            <option value="ADJACENT">ADJACENT — observed only</option>
+          </select>
+          <button id="connectBtn" class="btn blue">CONNECT TWO MARKS</button>
+          <div id="connectHint" class="micro">Choose relation → click CONNECT → click source mark → target mark.</div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="label">Current marks</div>
+        <div id="markList" class="queue" style="margin-top:7px"></div>
+      </div>
+    </aside>
+
+    <main class="panel center">
+      <div class="workspaceHead">
+        <div class="views" aria-label="projections">
+          <button class="viewBtn active" data-view="FIELD">FIELD</button>
+          <button class="viewBtn" data-view="FOCUS">FOCUS</button>
+          <button class="viewBtn" data-view="DISC">DISC</button>
+          <button class="viewBtn" data-view="ROUTES">ROUTES</button>
+          <button class="viewBtn" data-view="PROOF">PROOF</button>
+          <button class="viewBtn" data-view="HOUSE">HOUSE</button>
+          <button class="viewBtn" data-view="RETURN">RETURN</button>
+        </div>
+        <div id="viewMeta" class="viewMeta">reads: source + observed marks · hides: proof detail</div>
+      </div>
+      <div class="canvasWrap" id="canvasWrap">
+        <div class="canvasStage" id="canvasStage"></div>
+      </div>
+    </main>
+
+    <aside class="panel right">
+      <div class="panelHead"><div><div class="eyebrow">DECISION / PROOF</div><h2>Do next</h2></div><span id="proofDot" class="statusDot"></span></div>
+      <div class="scroll">
+        <div class="nextBox">
+          <div class="label">Next necessary move</div>
+          <div class="next" id="nextAction">Load one current unstaged photo.</div>
+          <div class="micro" id="nextWhy" style="margin-top:6px">The system cannot lawfully infer current substrate geometry.</div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="quickHouse">
+          <div class="label">House OS / live load</div>
+          <div class="qrow"><span>capacity</span><b id="houseCapMini">NORMAL</b></div>
+          <div class="qrow"><span>NOW</span><b id="houseNowMini">—</b></div>
+          <div class="qrow"><span>open loops</span><b id="houseOpenMini">0</b></div>
+          <button id="openHouseBtn" class="btn ghost" style="width:100%;margin-top:8px">OPEN HOUSE</button>
+        </div>
+
+        <div class="sep"></div>
+        <div class="label">Canon gates</div>
+        <div class="gateRow" style="margin-top:7px">
+          <div class="gate" id="g0"><b>G0</b>TRUTH</div>
+          <div class="gate" id="g1"><b>G1</b>FIT</div>
+          <div class="gate" id="g2"><b>G2</b>REV</div>
+          <div class="gate" id="g3"><b>G3</b>PROOF</div>
+          <div class="gate" id="g4"><b>G4</b>RETURN</div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="label">Selected entity</div>
+        <div id="inspector" style="margin-top:7px"></div>
+
+        <div class="sep"></div>
+        <div class="label">Record physical test</div>
+        <div class="stack" style="margin-top:7px">
+          <select id="testTarget" class="field"><option value="">Select relation</option></select>
+          <input id="testExpected" class="field" placeholder="Expected observable behavior" />
+          <textarea id="testObserved" class="field" placeholder="Observed result / failure cue"></textarea>
+          <div class="row">
+            <button class="btn" id="passBtn">PASS</button>
+            <button class="btn danger" id="failBtn">FAIL</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="row">
+          <button class="btn" id="exportBtn">EXPORT JSON</button>
+          <button class="btn" id="copyBtn">COPY RETURN</button>
+          <button class="btn ghost" id="printBtn">PRINT</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const KEY='poly-forward-house-v1';
+const DEFAULT={version:'house-field.v1.1',source:null,marks:[],relations:[],tests:[],selected:null,view:'FIELD',tool:'OBS',connectMode:false,connectFrom:null,stage:'input',residue:'exact substrate dimensions, forces and attachment tolerances remain unresolved until measured',house:{capacity:'normal',queue:[],note:'Parked does not mean neglected. One project at a time; maintenance and care stay visible.'}};
+let state=load();
+const markKinds={
+ OBS:{name:'Observed feature',cls:'obs'},PORT:{name:'Port / contact',cls:'port'},VOID:{name:'Usable void',cls:'void'},SERVICE:{name:'Service path',cls:'service'},HOME:{name:'Return home',cls:'home'},BLOCK:{name:'Block / hazard',cls:'block'}
+};
+const views={
+ FIELD:{reads:'source + observed marks',hides:'proof detail',hint:'FIELD · click the photo to mark only what is physically visible or directly known.'},
+ FOCUS:{reads:'selected identity + local state',hides:'whole-field clutter',hint:'FOCUS · one entity at center mass. Choose the next transformation, not the whole room.'},
+ DISC:{reads:'selected identity + neighborhood',hides:'absolute screen position semantics',hint:'DISC · radial neighborhood is a projection. Identity stays fixed; angle is not quantity.'},
+ ROUTES:{reads:'typed relations + direction',hides:'decorative proximity',hint:'ROUTES · lines mean only explicit relations. Dashed = untested / derived.'},
+ PROOF:{reads:'tests + gate state',hides:'unneeded source texture',hint:'PROOF · a clever idea earns promotion only after an observable test.'},
+ HOUSE:{reads:'capacity + household queue + selected spatial context',hides:'archive and speculative modules',hint:'HOUSE · visible load, one active project, clear return conditions. Parked is sequenced, not abandoned.'},
+ RETURN:{reads:'source + events + delta + residue + house load',hides:'possibility-space noise',hint:'RETURN · preserve what changed, what failed, and what remains unresolved.'}
+};
+function cloneDefault(){return JSON.parse(JSON.stringify(DEFAULT))}
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return cloneDefault();const base=cloneDefault(),got=JSON.parse(raw),s=Object.assign(base,got);s.house=Object.assign(base.house,got.house||{});s.house.queue=Array.isArray(got.house?.queue)?got.house.queue:[];return s}catch{return cloneDefault()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('local save full; export JSON soon')}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),1400)}
+function nextId(type){let n=1;while(state.marks.some(m=>m.id===`${type}-${String(n).padStart(3,'0')}`))n++;return `${type}-${String(n).padStart(3,'0')}`}
+function relationId(){let n=1;while(state.relations.some(r=>r.id===`REL-${String(n).padStart(3,'0')}`))n++;return `REL-${String(n).padStart(3,'0')}`}
+function testId(){let n=1;while(state.tests.some(r=>r.id===`TST-${String(n).padStart(3,'0')}`))n++;return `TST-${String(n).padStart(3,'0')}`}
+function houseTaskId(){let n=1;while(state.house.queue.some(t=>t.id===`H-${String(n).padStart(3,'0')}`))n++;return `H-${String(n).padStart(3,'0')}`}
+function houseNow(){return state.house.queue.filter(t=>t.state==='now')}
+function houseOpen(){return state.house.queue.filter(t=>t.state!=='done')}
+function activeProject(){return state.house.queue.find(t=>t.type==='project'&&t.state==='now')||null}
+function selectedMark(){return state.marks.find(m=>m.id===state.selected)||null}
+function relationLabel(r){return `${r.id} · ${r.from} ${r.type} ${r.to}`}
+function relationTested(id){return state.tests.some(t=>t.target===id)}
+function gateState(){
+ const g0=!!state.source&&state.marks.length>0;
+ const g1=state.relations.length>0;
+ const g2=state.relations.length>0 && state.relations.every(r=>r.reversibility!=='irreversible');
+ const g3=state.tests.length>0;
+ const g4=g3;
+ return [g0,g1,g2,g3,g4];
+}
+function nextAction(){
+ if(!state.source)return ['Load one current unstaged photo.','The system cannot lawfully infer current substrate geometry.'];
+ if(state.marks.length<3)return ['Mark 3–5 things that are definitely real.','Prefer one PORT/edge, one VOID or HOME, and one obstacle/service path.'];
+ if(!state.relations.length)return ['Connect one pair with a typed relation.','Choose the relation that would create the largest useful state change with the smallest added interface.'];
+ if(!state.tests.length)return ['Test one seam in reality.','State an expected observable behavior, try the reversible move, record pass or fail.'];
+ return ['Open RETURN and decide: retain, revise, or retire.','A tested relation is now more valuable than another speculative module.'];
+}
+function setStage(s){state.stage=s;$$('.stage').forEach(b=>b.classList.toggle('active',b.dataset.stage===s));save()}
+function renderAll(){renderSource();renderTools();renderList();renderWorkspace();renderInspector();renderTests();renderNext();renderGates();renderStageFromState();save()}
+function renderStageFromState(){
+ let s='input';if(state.source)s='xform';if(state.relations.length)s='focus';if(state.tests.length)s='output';if(state.view==='RETURN')s='return';setStage(s)
+}
+function renderSource(){
+ $('#sourceName').textContent=state.source?state.source.name:'No witness loaded';
+ $('#sourceMeta').textContent=state.source?`${state.source.w}×${state.source.h} stored as local downsample · source image only`:'No geometry will be assumed.';
+ $('#sourceDot').className='statusDot'+(state.source?' ok':'');
+}
+function renderTools(){
+ $$('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===state.tool));
+ $('#connectBtn').setAttribute('aria-pressed',state.connectMode?'true':'false');
+ $('#connectHint').textContent=state.connectMode?(state.connectFrom?`Source ${state.connectFrom} selected → click target mark.`:'Click source mark, then target mark.'):'Choose relation → click CONNECT → click source mark → target mark.';
+}
+function renderList(){
+ const box=$('#markList');
+ if(!state.marks.length){box.innerHTML='<div class="inspectorEmpty">No marks yet. The map stays empty until you observe something.</div>';return}
+ box.innerHTML=state.marks.map(m=>`<button class="qitem ${m.id===state.selected?'active':''}" data-select="${m.id}"><div class="qtop"><span class="qid">${m.id}</span><span class="micro">${esc(m.face||'—')}</span></div><div class="qname">${esc(m.label||markKinds[m.type].name)}</div><div class="qmeta">${esc(m.type)} · ${Math.round(m.x*100)}%, ${Math.round(m.y*100)}%</div></button>`).join('');
+ $$('[data-select]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.select;renderAll()});
+}
+function renderWorkspace(){
+ $$('.viewBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
+ $('#viewMeta').textContent=`reads: ${views[state.view].reads} · hides: ${views[state.view].hides}`;
+ if(state.view==='FIELD')renderField();
+ else if(state.view==='FOCUS')renderFocus();
+ else if(state.view==='DISC')renderDisc();
+ else if(state.view==='ROUTES')renderRoutes();
+ else if(state.view==='PROOF')renderProof();
+ else if(state.view==='HOUSE')renderHouse();
+ else renderReturn();
+}
+function renderField(){
+ const st=$('#canvasStage');
+ if(!state.source){
+  st.innerHTML=`<div class="dropHero"><div class="arrow">↓</div><h3>Start from reality.</h3><p>Load one current room/object photo. Nothing structural is inferred. Then click directly on the image to mark ports, voids, service paths, return homes, blocks and observed features.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="heroLoad">LOAD PHOTO</button></div></div>`;
+  $('#heroLoad').onclick=()=>$('#fileInput').click();return;
+ }
+ st.innerHTML=`<div class="imageFrame" id="imageFrame"><img id="sourceImg" src="${state.source.data}" alt="Current source witness"/><div class="overlay" id="overlay"><svg id="relSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div id="markerLayer"></div></div></div><div class="canvasHint">${views.FIELD.hint}</div>`;
+ const frame=$('#imageFrame'), layer=$('#markerLayer'), svg=$('#relSvg');
+ layer.innerHTML=state.marks.map(m=>`<button class="marker ${markKinds[m.type].cls} ${m.id===state.selected?'selected':''}" data-mid="${m.id}" style="left:${m.x*100}%;top:${m.y*100}%"><span>${m.type}</span></button>`).join('');
+ svg.innerHTML=state.relations.map(r=>{const a=state.marks.find(m=>m.id===r.from),b=state.marks.find(m=>m.id===r.to);if(!a||!b)return'';const x1=a.x*1000,y1=a.y*1000,x2=b.x*1000,y2=b.y*1000,mx=(x1+x2)/2,my=(y1+y2)/2,tested=relationTested(r.id);return `<line class="relLine ${tested?'':'derived'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text class="relLabel" x="${mx}" y="${my-8}" text-anchor="middle">${esc(r.type)}</text>`}).join('');
+ frame.onclick=e=>{
+   const marker=e.target.closest('[data-mid]');
+   if(marker){e.stopPropagation();handleMarkClick(marker.dataset.mid);return}
+   if(state.connectMode)return;
+   const rect=frame.getBoundingClientRect();
+   const x=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y=Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height));
+   const id=nextId(state.tool);state.marks.push({id,type:state.tool,x,y,label:markKinds[state.tool].name,note:'',face:'',orientation:0,evidence:'attested'});state.selected=id;renderAll();
+ };
+}
+function handleMarkClick(id){
+ if(state.connectMode){
+   if(!state.connectFrom){state.connectFrom=id;renderTools();renderWorkspace();return}
+   if(state.connectFrom===id){toast('choose a different target');return}
+   const type=$('#relationType').value;const rid=relationId();state.relations.push({id:rid,from:state.connectFrom,to:id,type,reversibility:type==='BLOCKS'?'easy':'easy',status:'proposed',note:''});state.selected=id;state.connectMode=false;state.connectFrom=null;toast(`${rid} created`);renderAll();return;
+ }
+ state.selected=id;renderAll();
+}
+function renderFocus(){
+ const st=$('#canvasStage'),m=selectedMark();
+ if(!m){st.innerHTML=`<div class="dropHero"><div class="arrow">◎</div><h3>Select one mark.</h3><p>FOCUS suppresses the rest of the field so one entity and its legal next moves become obvious.</p></div>`;return}
+ const rels=state.relations.filter(r=>r.from===m.id||r.to===m.id);const tested=rels.filter(r=>relationTested(r.id)).length;
+ st.innerHTML=`<div class="focusCard"><div class="focusMass"><div class="focusId">${m.id} · ${m.type}</div><div class="focusTitle">${esc(m.label||markKinds[m.type].name)}</div><div class="micro" style="margin-top:7px">Stable identity across FIELD / DISC / ROUTES / RETURN. Orientation may change; meaning does not.</div></div><div class="focusGrid"><div class="miniCard"><b>RELATIONS</b><p>${rels.length} explicit seam${rels.length===1?'':'s'}.</p></div><div class="miniCard"><b>PROOF</b><p>${tested}/${rels.length||0} adjacent seams tested.</p></div><div class="miniCard"><b>NEXT</b><p>${rels.length?'Test or reject the highest-leverage seam.':'Connect this to the host/home it actually needs.'}</p></div></div></div><div class="canvasHint">${views.FOCUS.hint}</div>`;
+}
+function renderDisc(){
+ const st=$('#canvasStage'),m=selectedMark();if(!m){renderFocus();return}
+ const neigh=state.relations.filter(r=>r.from===m.id||r.to===m.id).map(r=>{const other=r.from===m.id?r.to:r.from;return {r,n:state.marks.find(x=>x.id===other)}}).filter(x=>x.n);
+ const W=800,H=600,cx=400,cy=300,R=200;
+ const nodes=neigh.map((x,i)=>{const a=(i/Math.max(1,neigh.length))*Math.PI*2-Math.PI/2;return {...x,x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R}});
+ st.innerHTML=`<div class="graphStage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Radial neighborhood"><circle cx="${cx}" cy="${cy}" r="245" fill="none" stroke="#222"/><circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="#333" stroke-dasharray="5 5"/>${nodes.map(x=>`<line x1="${cx}" y1="${cy}" x2="${x.x}" y2="${x.y}" stroke="#777" ${relationTested(x.r.id)?'':'stroke-dasharray="6 5"'}/>`).join('')}<circle cx="${cx}" cy="${cy}" r="54" fill="#f3f0e8"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#050505" class="graphText">${m.id}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" fill="#050505" class="graphSub">CENTER MASS</text>${nodes.map(x=>`<g><circle cx="${x.x}" cy="${x.y}" r="33" class="graphNode ${markKinds[x.n.type].cls}"/><text x="${x.x}" y="${x.y-2}" text-anchor="middle" class="graphText">${x.n.id}</text><text x="${x.x}" y="${x.y+14}" text-anchor="middle" class="graphSub">${esc(x.r.type)}</text></g>`).join('')}</svg></div><div class="canvasHint">${views.DISC.hint}</div>`;
+}
+function renderRoutes(){
+ const st=$('#canvasStage');if(!state.marks.length){renderField();return}
+ const W=1000,H=700;
+ st.innerHTML=`<div class="graphStage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Typed route graph">${state.relations.map(r=>{const a=state.marks.find(m=>m.id===r.from),b=state.marks.find(m=>m.id===r.to);if(!a||!b)return'';const x1=80+a.x*840,y1=70+a.y*560,x2=80+b.x*840,y2=70+b.y*560,mx=(x1+x2)/2,my=(y1+y2)/2;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#aaa" stroke-width="2" ${relationTested(r.id)?'':'stroke-dasharray="7 6"'}/><text x="${mx}" y="${my-8}" text-anchor="middle" class="graphSub">${esc(r.type)} · ${r.id}</text>`}).join('')}${state.marks.map(m=>{const x=80+m.x*840,y=70+m.y*560;return `<g><circle cx="${x}" cy="${y}" r="28" class="graphNode ${markKinds[m.type].cls}"/><text x="${x}" y="${y-2}" text-anchor="middle" class="graphText">${m.id}</text><text x="${x}" y="${y+14}" text-anchor="middle" class="graphSub">${m.type}${m.face?' · '+m.face:''}</text></g>`}).join('')}</svg></div><div class="canvasHint">${views.ROUTES.hint}</div>`;
+}
+function renderProof(){
+ const st=$('#canvasStage');
+ const cards=state.relations.length?state.relations.map(r=>{const t=state.tests.filter(x=>x.target===r.id).slice(-1)[0];return `<div class="proofCard"><div><span class="badge ${t?t.result:'pending'}">${t?t.result.toUpperCase():'UNTESTED'}</span><div class="qid" style="margin-top:7px">${r.id}</div></div><div><b>${esc(r.from)} ${esc(r.type)} ${esc(r.to)}</b><div class="micro" style="margin-top:5px">Expected: ${esc(t?.expected||'not specified')}</div><div class="micro">Observed: ${esc(t?.observed||'—')}</div></div><div class="micro">${esc(r.reversibility)}</div></div>`}).join(''):'<div class="dropHero"><div class="arrow">T</div><h3>No seam exists to test.</h3><p>Connect two observed marks first. A test belongs to an explicit relation, not to a vibe.</p></div>';
+ st.innerHTML=`<div class="proofGrid">${cards}</div><div class="canvasHint">${views.PROOF.hint}</div>`;
+}
+function houseRecommendation(){
+ const cap=state.house.capacity,now=houseNow(),maint=houseOpen().filter(t=>t.type==='maintenance'||t.type==='care'),proj=activeProject();
+ if(now.length)return [`RUN NOW · ${now[0].title}`,now[0].returnCond||'Finish, explicitly park with a return condition, or mark done.'];
+ if(cap==='low'&&maint.length)return [`LOW CAPACITY · ${maint[0].title}`,'Choose the smallest maintenance/care action that visibly improves restart conditions.'];
+ if(proj)return [`PROJECT ACTIVE · ${proj.title}`,'Do not open a second house project.'];
+ const next=state.house.queue.find(t=>t.state==='next');
+ if(next)return [`PROMOTE NEXT · ${next.title}`,'Move exactly one item into NOW.'];
+ return ['HOUSE CLEAR','No queued household action. Capture only work that would otherwise be forgotten.'];
+}
+function renderHouse(){
+ const st=$('#canvasStage'),q=state.house.queue,now=q.filter(t=>t.state==='now'),next=q.filter(t=>t.state==='next'),parked=q.filter(t=>t.state==='parked'),done=q.filter(t=>t.state==='done'),proj=activeProject(),rec=houseRecommendation(),ctx=selectedMark();
+ const lane=(name,items)=>`<div class="lane"><div class="laneHead"><b>${name}</b><span class="micro">${items.length}</span></div>${items.length?items.map(t=>`<div class="taskCard"><div class="taskTitle">${esc(t.title)}</div><div class="taskMeta">${esc(t.id)} · ${esc(t.type.toUpperCase())}${t.context?' · '+esc(t.context):''}</div>${t.returnCond?`<div class="micro" style="margin-top:5px">RETURN: ${esc(t.returnCond)}</div>`:''}<div class="taskActions">${name!=='NOW'?`<button data-hmove="now" data-htask="${t.id}">NOW</button>`:''}${name!=='NEXT'?`<button data-hmove="next" data-htask="${t.id}">NEXT</button>`:''}${name!=='PARKED'?`<button data-hmove="parked" data-htask="${t.id}">PARK</button>`:''}${name!=='DONE'?`<button data-hmove="done" data-htask="${t.id}">DONE</button>`:''}<button data-hdel="${t.id}">×</button></div></div>`).join(''):'<div class="micro">empty</div>'}</div>`;
+ st.innerHTML=`<div class="houseWrap"><div class="houseTop"><div class="houseHero"><div class="eyebrow">HOUSE OS / LOW-TRIGGER RETURN PATHS</div><h3>${esc(rec[0])}</h3><p class="micro" style="margin-top:6px">${esc(rec[1])}</p><div class="houseNote" style="margin-top:10px">${esc(state.house.note)}</div></div><div><div class="label">Capacity mode</div><div class="capRow" style="margin-top:7px"><button class="capBtn" data-cap="low">LOW</button><button class="capBtn" data-cap="normal">NORMAL</button><button class="capBtn" data-cap="high">HIGH</button></div><div class="micro" style="margin-top:7px">Capacity changes recommendation, not worth or blame.</div></div></div><div class="houseStats"><div class="hstat"><span class="label">OPEN LOOPS</span><b>${houseOpen().length}</b></div><div class="hstat"><span class="label">NOW</span><b>${now.length}</b></div><div class="hstat"><span class="label">PROJECT</span><b>${proj?'1':'0'}</b></div><div class="hstat"><span class="label">SPATIAL CONTEXT</span><b style="font-size:12px">${ctx?esc(ctx.id):'HOUSE'}</b></div></div><div class="houseAdd"><input id="hTitle" class="field wide" placeholder="Capture one real household action…"/><select id="hType" class="field"><option value="maintenance">maintenance</option><option value="care">care</option><option value="project">project</option><option value="supply">supply</option><option value="admin">admin</option></select><select id="hState" class="field"><option value="next">NEXT</option><option value="now">NOW</option><option value="parked">PARKED</option></select><input id="hReturn" class="field wide" placeholder="Return condition if parked / interrupted"/><button id="hAdd" class="btn primary">ADD</button></div><div class="lanes">${lane('NOW',now)}${lane('NEXT',next)}${lane('PARKED',parked)}${lane('DONE',done)}</div><div class="micro">HOUSE invariant: maintenance/care remain visible; a project entering NOW cannot silently create a second active project; every parked item may carry a return condition; selected spatial mark can become its context.</div></div><div class="canvasHint">${views.HOUSE.hint}</div>`;
+ $$('.capBtn').forEach(b=>{b.classList.toggle('active',b.dataset.cap===state.house.capacity);b.onclick=()=>{state.house.capacity=b.dataset.cap;renderAll()}});
+ $('#hAdd').onclick=()=>{const title=$('#hTitle').value.trim();if(!title){toast('name the household action');return}const type=$('#hType').value,desired=$('#hState').value;let hs=desired;if(type==='project'&&desired==='now'&&activeProject()){hs='next';toast('one project already NOW → added to NEXT')}state.house.queue.push({id:houseTaskId(),title,type,state:hs,returnCond:$('#hReturn').value.trim(),context:selectedMark()?.id||'',createdAt:new Date().toISOString()});renderAll()};
+ $$('[data-hmove]').forEach(b=>b.onclick=()=>{const t=state.house.queue.find(x=>x.id===b.dataset.htask);if(!t)return;const dest=b.dataset.hmove;if(t.type==='project'&&dest==='now'&&activeProject()&&activeProject().id!==t.id){toast('one project at a time');return}t.state=dest;renderAll()});
+ $$('[data-hdel]').forEach(b=>b.onclick=()=>{state.house.queue=state.house.queue.filter(x=>x.id!==b.dataset.hdel);renderAll()});
+}
+function returnText(){
+ const g=gateState();const tested=state.tests.filter(t=>t.result==='pass').length,failed=state.tests.filter(t=>t.result==='fail').length;
+ return `POLY // FORWARD FIELD v1.1 — RETURN ARTIFACT\nsource: ${state.source?.name||'NONE'}\nmarks: ${state.marks.length}\nrelations: ${state.relations.length}\ntests: ${state.tests.length} (${tested} pass / ${failed} fail)\nhouse: capacity ${state.house.capacity.toUpperCase()} · open ${houseOpen().length} · now ${houseNow().map(t=>t.title).join(' | ')||'none'}\ngates: G0 ${g[0]?'PASS':'OPEN'} · G1 ${g[1]?'PASS':'OPEN'} · G2 ${g[2]?'PASS':'OPEN'} · G3 ${g[3]?'PASS':'OPEN'} · G4 ${g[4]?'READY':'OPEN'}\nretained: ${state.tests.filter(t=>t.result==='pass').map(t=>t.target).join(', ')||'none yet'}\nrejected/revise: ${state.tests.filter(t=>t.result==='fail').map(t=>t.target).join(', ')||'none yet'}\nresidue: ${state.residue}\nnext physical: ${nextAction()[0]}\nnext household: ${houseRecommendation()[0]}`
+}
+function renderReturn(){
+ const st=$('#canvasStage'),g=gateState(),pass=state.tests.filter(t=>t.result==='pass'),fail=state.tests.filter(t=>t.result==='fail');
+ st.innerHTML=`<div class="returnSheet"><div class="eyebrow">RETURN ARTIFACT / LIVE PREVIEW</div><h3>Retained difference, not a completion badge.</h3><div class="returnGrid"><b>SOURCE</b><span>${esc(state.source?.name||'No witness')}</span><b>MARKS</b><span>${state.marks.length} observed entities</span><b>SEAMS</b><span>${state.relations.length} explicit relations</span><b>TESTS</b><span>${state.tests.length} recorded · ${pass.length} pass · ${fail.length} fail</span><b>RETAIN</b><span>${esc(pass.map(t=>t.target).join(', ')||'nothing promoted yet')}</span><b>REVISE / RETIRE</b><span>${esc(fail.map(t=>t.target).join(', ')||'none yet')}</span><b>HOUSE CAPACITY</b><span>${esc(state.house.capacity.toUpperCase())}</span><b>HOUSE NOW</b><span>${esc(houseNow().map(t=>t.title).join(' · ')||'none')}</span><b>HOUSE OPEN</b><span>${houseOpen().length} visible loops</span><b>RESIDUE</b><span>${esc(state.residue)}</span><b>NEXT PHYSICAL</b><span>${esc(nextAction()[0])}</span><b>NEXT HOUSE</b><span>${esc(houseRecommendation()[0])}</span></div><div class="sep"></div><div class="row"><span class="badge ${g.every(Boolean)?'pass':'pending'}">${g.every(Boolean)?'RETURN READY':'RETURN INCOMPLETE'}</span><span class="micro">Source identity, delta, evidence and unresolved residue remain visible.</span></div></div><div class="canvasHint">${views.RETURN.hint}</div>`;
+}
+function renderInspector(){
+ const box=$('#inspector'),m=selectedMark();
+ if(!m){box.innerHTML='<div class="inspectorEmpty">Select a mark in FIELD, ROUTES or the left list. The inspector edits only that entity; it never changes the source photo.</div>';return}
+ box.innerHTML=`<div class="stack"><div class="kv"><b>ID</b><span class="mono">${m.id}</span><b>TYPE</b><span>${m.type}</span></div><label class="label">Label<input id="editLabel" class="field" value="${esc(m.label||'')}" /></label><label class="label">Note<textarea id="editNote" class="field">${esc(m.note||'')}</textarea></label><div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label class="label">POLY face<select id="editFace" class="field"><option value="">— none —</option>${['-X','+X','-Y','+Y','-Z','+Z'].map(f=>`<option ${m.face===f?'selected':''}>${f}</option>`).join('')}</select></label><label class="label">R / turn<select id="editR" class="field">${[0,1,2,3].map(n=>`<option value="${n}" ${m.orientation===n?'selected':''}>${n} × 90°</option>`).join('')}</select></label></div><div class="micro">Face semantics are intrinsic only when you assign them. Rotation R changes orientation, not identity.</div><button id="deleteMark" class="btn danger">DELETE MARK</button></div>`;
+ $('#editLabel').oninput=e=>{m.label=e.target.value;save();renderList()};$('#editNote').oninput=e=>{m.note=e.target.value;save()};$('#editFace').onchange=e=>{m.face=e.target.value;save();renderWorkspace()};$('#editR').onchange=e=>{m.orientation=Number(e.target.value);save()};$('#deleteMark').onclick=()=>{state.relations=state.relations.filter(r=>r.from!==m.id&&r.to!==m.id);state.tests=state.tests.filter(t=>state.relations.some(r=>r.id===t.target));state.marks=state.marks.filter(x=>x.id!==m.id);state.selected=null;renderAll()};
+}
+function renderTests(){
+ const sel=$('#testTarget');const cur=sel.value;sel.innerHTML='<option value="">Select relation</option>'+state.relations.map(r=>`<option value="${r.id}">${esc(relationLabel(r))}</option>`).join('');if(state.relations.some(r=>r.id===cur))sel.value=cur;
+}
+function renderNext(){const [a,w]=nextAction();$('#nextAction').textContent=a;$('#nextWhy').textContent=w;$('#proofDot').className='statusDot'+(state.tests.length?' ok':state.relations.length?' hot':'');$('#houseCapMini').textContent=state.house.capacity.toUpperCase();$('#houseNowMini').textContent=houseNow()[0]?.title||'—';$('#houseOpenMini').textContent=houseOpen().length}
+function renderGates(){gateState().forEach((v,i)=>{const el=$(`#g${i}`);el.classList.remove('pass','ready');if(v)el.classList.add(i===4?'ready':'pass')})}
+async function importImage(file){
+ if(!file)return;const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const max=1800,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const data=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);state.source={name:file.name,w,h,data,loadedAt:new Date().toISOString()};state.marks=[];state.relations=[];state.tests=[];state.selected=null;state.view='FIELD';toast('source loaded');renderAll()};img.src=url;
+}
+function clearAll(){if(!confirm('Clear source, marks, relations, tests, and House OS queue?'))return;state=cloneDefault();localStorage.removeItem(KEY);renderAll()}
+function addTest(result){const target=$('#testTarget').value;if(!target){toast('select a relation');return}const expected=$('#testExpected').value.trim(),observed=$('#testObserved').value.trim();if(!expected||!observed){toast('state expected + observed');return}state.tests.push({id:testId(),target,expected,observed,result,at:new Date().toISOString()});$('#testObserved').value='';toast(`test ${result}`);state.view='PROOF';renderAll()}
+function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`poly-forward-house-os-return-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function copyReturn(){try{await navigator.clipboard.writeText(returnText());toast('return copied')}catch{const ta=document.createElement('textarea');ta.value=returnText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('return copied')}}
+$('#loadBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=e=>importImage(e.target.files[0]);$('#clearBtn').onclick=clearAll;$('#openHouseBtn').onclick=()=>{state.view='HOUSE';renderAll()};
+$$('.tool').forEach(b=>b.onclick=()=>{state.tool=b.dataset.tool;state.connectMode=false;state.connectFrom=null;renderTools();save()});
+$('#connectBtn').onclick=()=>{if(state.marks.length<2){toast('mark at least two real features');return}state.connectMode=!state.connectMode;state.connectFrom=null;renderTools();save()};
+$$('.viewBtn').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;renderAll()});$$('.stage').forEach(b=>b.onclick=()=>{const map={input:'FIELD',xform:'FIELD',focus:'FOCUS',output:'PROOF',return:'RETURN'};state.view=map[b.dataset.stage];renderAll()});
+$('#passBtn').onclick=()=>addTest('pass');$('#failBtn').onclick=()=>addTest('fail');$('#exportBtn').onclick=exportJSON;$('#copyBtn').onclick=copyReturn;$('#printBtn').onclick=()=>{state.view='RETURN';renderAll();setTimeout(()=>window.print(),80)};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase();if(k==='1')state.view='FIELD';else if(k==='2')state.view='FOCUS';else if(k==='3')state.view='DISC';else if(k==='4')state.view='ROUTES';else if(k==='5')state.view='PROOF';else if(k==='6')state.view='RETURN';else if(k==='7')state.view='HOUSE';else return;renderAll()});
+renderAll();
+})();
+</script>
+</body>
+</html>

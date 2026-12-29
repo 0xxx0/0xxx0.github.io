@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>YOU'RE A WAKE / engine v1</title>
+<style>
+:root{
+  --night:#07090d; --ink:#eee8d9; --mute:#777d85; --blue:#6b89a7; --red:#945348;
+  --line:#20262d; --paper:#d7cfb9; --black:#111419;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink)}
+body{font-family:Georgia,'Times New Roman',serif}
+button{font:inherit}
+#field{min-height:100vh;position:relative;padding:clamp(34px,7vw,92px);display:flex;align-items:center}
+#page{width:min(860px,100%);margin:0 auto}
+#mark{font:700 10px/1.2 'Courier New',monospace;letter-spacing:.22em;color:var(--blue);margin-bottom:24px}
+#text{font-size:clamp(20px,2.45vw,33px);line-height:1.48;letter-spacing:.006em;white-space:pre-line}
+#text .cut{display:block;margin:1.2em 0;font-style:italic}
+#text .mono{font-family:'Courier New',monospace;font-size:.78em;letter-spacing:.04em}
+#actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:38px}
+.action{border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--mute);padding:8px 2px;cursor:pointer;font:700 10px 'Courier New',monospace;letter-spacing:.13em;text-transform:uppercase}
+.action:hover,.action:focus{color:var(--ink);border-color:var(--blue);outline:none}.action.red:hover{border-color:var(--red)}
+#topEdge{position:fixed;top:0;left:0;right:0;height:22px;cursor:n-resize;z-index:10}
+#topEdge:after{content:"";position:absolute;left:50%;top:8px;width:46px;height:1px;background:var(--line);transform:translateX(-50%)}
+.scratch{position:fixed;top:10px;width:17px;height:2px;background:var(--red);opacity:.45;transform:rotate(-13deg);z-index:11}
+.s1{left:31%}.s2{left:33%}.s3{left:35%}
+#traceToggle{position:fixed;right:18px;bottom:14px;border:0;background:none;color:#4f5862;font:10px 'Courier New',monospace;letter-spacing:.16em;cursor:pointer}
+#tracePanel{position:fixed;right:0;top:0;bottom:0;width:min(330px,86vw);padding:34px 24px;background:#080b10f2;border-left:1px solid var(--line);transform:translateX(102%);transition:.25s;z-index:30;font:11px/1.55 'Courier New',monospace;color:var(--mute);overflow:auto}
+#tracePanel.open{transform:none}.traceRow{padding:8px 0;border-bottom:1px solid #141a21}.traceRow b{color:var(--ink);font-weight:400}
+.metric{margin:16px 0}.metric strong{display:block;color:var(--ink);font-size:18px;font-weight:400}
+#noteWrap{display:none;margin:28px 0 8px;perspective:900px}
+#note{width:min(560px,88vw);min-height:250px;padding:24px;background:var(--paper);color:var(--black);border:1px solid #827b69;box-shadow:0 18px 70px #0008;position:relative;transform:rotate(0);transition:.7s ease;font:14px/1.55 'Courier New',monospace}
+#note.rot{transform:rotate(90deg) scale(.78)}
+#note .under{position:absolute;inset:24px;opacity:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;letter-spacing:.05em;color:#2f4050;transition:.5s}
+#note.rot .surface{opacity:.07}#note.rot .under{opacity:1}
+#recall{display:none;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font:12px/1.5 'Courier New',monospace;color:var(--mute)}
+#recall input{width:100%;padding:10px;background:#090d13;color:var(--ink);border:0;border-bottom:1px solid var(--line);font:14px 'Courier New',monospace;margin:8px 0 10px}
+#ouro{position:fixed;left:22px;bottom:18px;width:94px;height:94px;opacity:.22}
+@media(max-width:760px){#field{padding:32px 24px 70px}#ouro{display:none}}
+</style>
+</head>
+<body>
+<div id="topEdge" aria-label="look above"></div><i class="scratch s1"></i><i class="scratch s2"></i><i class="scratch s3"></i>
+<div id="field"><main id="page"><div id="mark"></div><div id="text"></div><div id="noteWrap"><div id="note"><div class="surface"></div><div class="under">IF BOTH SIDES REQUIRE THE WALL,<br>TURN THE WALL.</div></div></div><div id="actions"></div><div id="recall"><div>AFTERIMAGE</div><p>Without returning, name the places you remember.</p><input id="recallInput" placeholder="grain, ..."/><button class="action" id="check">check trace</button><div id="recallOut"></div></div></main></div>
+<button id="traceToggle">TRACE</button>
+<aside id="tracePanel"><div>WAKE / LOCAL TRACE</div><div class="metric">VISIBLE SCORE<strong id="score">0</strong></div><div class="metric">OPEN MOVES<strong id="moves">5</strong></div><button class="action" id="prov">claim types</button><button class="action" id="sound">sa / moom</button><button class="action" id="export">export</button><div id="trace"></div></aside>
+<svg id="ouro" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="72" fill="none" stroke="#6b89a7" stroke-width="2" stroke-dasharray="348 105" transform="rotate(-38 100 100)"/><path d="M143 44 l24 2 -12 20" fill="none" stroke="#6b89a7" stroke-width="2"/><circle cx="100" cy="100" r="46" fill="none" stroke="#945348" stroke-width="1" stroke-dasharray="6 8"/></svg>
+<script>
+const scenes=[
+ {m:'0/5 · GRAIN', html:`You're a wake.\n\nCoarse brown grit caked on skin is ground off as you rub your face and tilt the world arise. A metallic brightness hangs close to sweat and dust; memory colours it before place arrives.\n\n<span class="cut">In grain.</span>`, claim:'SENSED: grit / skin / odour-flavour impression · INFERRED: source / place'},
+ {m:'0/5 · SPINE', html:`Rolling into the modest seat of two tucked feet, you press down, lift, lengthen, listen: cracks and crunches cascading somewhere between relief and report. A cold wet stream seems to travel where no stream is seen.\n\nBreathe, breathe, breathe...\n\n<span class="cut">In pain.</span>`, claim:'SENSED: pressure / tingling / sound · INFERRED: cause'},
+ {m:'0/5 · ROOM', html:`You're a loan not alone. In a body, in a room; no mementos, only moments locked in matters that matter, each object waiting to become evidence if you let it.\n\nOne hand pulls. One waits against the edge it receives.\n\n<span class="cut">Again.</span>`, claim:'OUTSIDE / SENSORY / INTERNAL / ACTIVE'},
+ {m:'1/5 · STREET', html:`The path thickens with humanity until many voices resemble one voice and many directions one current. Everybody can help; therefore nobody has yet been assigned.\n\nThe crowd has mass.\nGive it joints.`, claim:'OPERATOR: mass → coordinates'},
+ {m:'2/5 · NOTE', html:`The note says most people do not attend to what is directly above. Gravity is their master.\n\nThe route is coherent. Coherence is not proof.\n\nTurn the page, or let the page keep turning you.`, claim:'REPORTED: note · INFERRED: author / chronology · TEST: rotation'},
+ {m:'4/5 · CHAMBER', html:`Whatever you answer, the voice replies: Exactly.\n\nAgree. Exactly.\nRefuse. Exactly.\nStay silent. Exactly.\n\nA story may eat its reader simply by giving every door the same destination.\n\nThree cinnabar scratches wait above the frame.`, claim:'SELF-SEALING MODEL · LIVE POSSIBILITY: scratches'},
+ {m:'5/5 · OPEN AIR', html:`A loose plane lifts. Service stair. Duct. Daylight.\n\nThe scratches are maintenance paint. One beautiful pattern fails. Good.\n\nA familiar stranger forgets the story and keeps holding the door.\n\n<span class="cut">Enough remains.</span>`, claim:'TESTED: route / decoy · OBSERVED: ongoing task'},
+ {m:'0/5 · AGAIN', html:`Later, earlier — poor little words. A room waits. A door sticks where it stuck before. You lift while pulling; less than the width of a thought is enough.\n\nA remembered correction.\n\nYou're a wake.`, claim:'TRACE → NEXT PRIOR'}
+];
+let i=0,score=0,moves=5,prov=false,rot=false; const trace=[];
+const $=s=>document.querySelector(s);
+function log(type,msg){trace.push({time:Date.now(),scene:i,type,msg});renderTrace()}
+function renderTrace(){ $('#trace').innerHTML=trace.slice().reverse().map(x=>`<div class="traceRow"><b>${x.type}</b> ${x.msg}</div>`).join(''); $('#score').textContent=score; $('#moves').textContent=moves; }
+function action(label,fn,cls='action'){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;$('#actions').appendChild(b)}
+function render(){const s=scenes[i];$('#mark').textContent=s.m;$('#text').innerHTML=s.html + (prov?`\n\n<span class="mono">${s.claim}</span>`:'');$('#actions').innerHTML='';$('#noteWrap').style.display=i===4?'block':'none';if(i!==7)action('next',()=>advance('sample'));
+ if(i===3){action('address everyone',()=>closeMove('mass'),'action red');action('choose coordinates',()=>{moves++;log('ROTATE','crowd → coordinates');advance('assign')})}
+ if(i===4){action('rotate [R]',rotate);action('shortest route',()=>closeMove('shortest'),'action red')}
+ if(i===5){action('agree',()=>closeMove('agreement'),'action red');action('refuse',()=>closeMove('refusal'),'action red');action('look up [↑]',lookUp)}
+ if(i===6){action('afterimage',()=>{$('#recall').style.display='block';log('TRACE','recall opened')});action('again',()=>advance('return'))}
+ if(i===7)action('again',reset);
+ log('STATE',s.m);}
+function advance(reason){if(i<scenes.length-1){i++;log('MOVE',reason);render()}}
+function closeMove(kind){score++;moves=Math.max(0,moves-1);log('SCORE',kind+' / visible score↑ / open moves↓');renderTrace()}
+function rotate(){rot=!rot;$('#note').classList.toggle('rot',rot);if(rot){moves++;score=Math.max(0,score-1);log('ROTATE','page gained another side')}renderTrace()}
+function lookUp(){moves+=2;score=Math.max(0,score-2);log('EXIT','attention left scoring plane');i=6;render()}
+function reset(){i=0;score=0;moves=5;rot=false;$('#note').classList.remove('rot');$('#recall').style.display='none';log('AGAIN','trace retained / model released');render()}
+$('#topEdge').onclick=()=>{log('LOOK','top edge');if(i===5)lookUp();}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&i===5)lookUp();if((e.key==='r'||e.key==='R')&&i===4)rotate();if(e.key==='.')$('#tracePanel').classList.toggle('open')})
+$('#traceToggle').onclick=()=>$('#tracePanel').classList.toggle('open');
+$('#prov').onclick=()=>{prov=!prov;log('VIEW','claim types '+(prov?'shown':'hidden'));render()}
+$('#export').onclick=()=>{const blob=new Blob([JSON.stringify({version:'wake-engine-v1',trace},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wake-trace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),200)}
+$('#check').onclick=()=>{const s=$('#recallInput').value.toLowerCase();const keys=['grain','spine','room','street','note','chamber','air'];const hits=keys.filter(k=>s.includes(k));$('#recallOut').textContent=`${hits.length}/7 loci detected · ${hits.join(' · ')||'none yet'}`;log('RECALL',hits.length+'/7')}
+$('#sound').onclick=()=>saMoom();
+function saMoom(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();const n=Math.floor(ac.sampleRate*.24),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let j=0;j<n;j++)d[j]=(Math.random()*2-1)*(1-j/n);const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;hp.type='highpass';hp.frequency.value=1500;g.gain.value=.08;src.connect(hp).connect(g).connect(ac.destination);src.start();setTimeout(()=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='sine';o.frequency.value=78;gg.gain.setValueAtTime(.0001,ac.currentTime);gg.gain.exponentialRampToValueAtTime(.06,ac.currentTime+.08);gg.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.15);o.connect(gg).connect(ac.destination);o.start();o.stop(ac.currentTime+1.2);setTimeout(()=>ac.close(),1400)},480);log('AUDIO','SA / MOOM')}
+render();
+</script>
+</body>
+</html>

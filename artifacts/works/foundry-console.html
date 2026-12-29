@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convergence Foundry Console v0.1</title>
+<style>
+:root{--bg:#0e0f10;--panel:#17191b;--panel2:#202327;--text:#ece8dc;--muted:#aaa69c;--gold:#c7a45a;--line:#363a3f;--bad:#d36b66;--good:#84b58a}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+header{padding:24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,15,16,.95);z-index:5}
+h1{margin:0;font-size:20px;letter-spacing:.08em;text-transform:uppercase} .sub{color:var(--muted);margin-top:6px;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.tab{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 11px;border-radius:7px;cursor:pointer}.tab.active{border-color:var(--gold);color:var(--gold)}
+main{max-width:1180px;margin:auto;padding:22px}.view{display:none}.view.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+h2,h3{margin-top:0} h2{font-size:18px} h3{font-size:15px;color:var(--gold)}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:9px;font:inherit}textarea{min-height:84px;resize:vertical}
+button{background:var(--gold);color:#111;border:0;padding:9px 12px;border-radius:6px;font-weight:650;cursor:pointer}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.tiny{font-size:12px;color:var(--muted)}
+.score-row{display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center;margin:8px 0}
+input[type=range]{padding:0}.metric{font-size:13px}.scorebox{font-variant-numeric:tabular-nums;color:var(--gold)}
+.result{padding:12px;border-left:3px solid var(--gold);background:var(--panel2);margin-top:12px}
+.good{border-left-color:var(--good)}.bad{border-left-color:var(--bad)}
+.glyph-wrap{display:grid;grid-template-columns:minmax(280px,520px) 1fr;gap:18px}@media(max-width:900px){.glyph-wrap{grid-template-columns:1fr}}
+.glyph-grid{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;border:1px solid var(--line);background:#fff;touch-action:none}
+.cell{border:1px solid #d8d8d8;background:#fff;cursor:pointer}.cell.on{background:#111}.cell.bridge{background:#c7a45a}
+pre{white-space:pre-wrap;background:#101214;border:1px solid var(--line);padding:12px;border-radius:8px;overflow:auto}
+.protocol{border-left:3px solid var(--gold);padding-left:12px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--line);padding:7px;text-align:left}th{color:var(--gold)}
+footer{padding:22px;color:var(--muted);text-align:center;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Convergence Foundry Console v0.1</h1>
+  <div class="sub">source → canon → operator → artifact → test → failure → transfer</div>
+  <nav id="nav"></nav>
+</header>
+<main>
+<section class="view active" data-view="gate">
+  <div class="card"><h2>Artifact Gate</h2><div class="tiny">One artifact. One governing operator. One test capable of failure.</div></div>
+  <div class="grid" id="gateFields"></div>
+  <div class="card row"><button onclick="saveAll()">Save locally</button><button class="secondary" onclick="exportPacket()">Export continuation JSON</button><button class="secondary" onclick="clearGate()">Clear gate</button></div>
+</section>
+
+<section class="view" data-view="proof">
+  <div class="card"><h2>Proof Harness</h2><div class="tiny">Core pass: F/E/T/R each ≥3, product ≥81; secondary mean ≥2.5.</div></div>
+  <div class="card" id="scores"></div>
+  <div id="scoreResult" class="result"></div>
+  <div class="card">
+    <h3>One-variable forge</h3>
+    <div class="grid" id="forgeFields"></div>
+  </div>
+</section>
+
+<section class="view" data-view="glyph">
+  <div class="card"><h2>Glyph Grid Lab</h2><div class="tiny">Tap: black route. Shift-click/right-click: bridge. Export as SVG and JSON.</div></div>
+  <div class="glyph-wrap">
+    <div class="glyph-grid" id="glyphGrid"></div>
+    <div class="card">
+      <label>Glyph name</label><input id="glyphName" value="Untitled Route">
+      <label>Script / family</label><input id="glyphScript" placeholder="Latin / Chinese / Arabic / Tamil / other">
+      <label>Source form</label><input id="glyphSource" placeholder="Plain source glyph">
+      <label>Operator</label><select id="glyphOperator"><option>FOLD</option><option>ROUTE</option><option>GATE</option><option>MIRROR</option></select>
+      <label>Reading path / notes</label><textarea id="glyphNotes"></textarea>
+      <div class="row"><button onclick="exportGlyphSVG()">Export SVG</button><button class="secondary" onclick="exportGlyphJSON()">Export JSON</button><button class="secondary" onclick="transformGlyph('rotate')">Rotate</button><button class="secondary" onclick="transformGlyph('mirror')">Mirror</button><button class="secondary" onclick="clearGlyph()">Clear</button></div>
+      <div id="glyphStats" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" data-view="house">
+  <div class="card">
+    <h2>House Return Card</h2>
+    <blockquote>No harm. No abandonment threats. No indefinite disappearance. No forced processing. Pause is allowed. Pursuit during pause is not allowed. Return is required.</blockquote>
+    <div class="tiny">Cats are household members. House projects are an execution queue, not a guilt pile.</div>
+  </div>
+  <div class="grid" id="houseProtocols"></div>
+  <div class="card">
+    <h3>Scenario test</h3>
+    <label>Scenario</label><select id="scenario"><option>Argument before sleep</option><option>One person sick and house disordered</option><option>Pause followed by anxious pursuit</option></select>
+    <label>Ambiguity or failure discovered</label><textarea id="scenarioFailure"></textarea>
+    <label>One clause to change</label><textarea id="scenarioChange"></textarea>
+    <button onclick="addScenario()">Record scenario</button>
+    <pre id="scenarioLog"></pre>
+  </div>
+</section>
+
+<section class="view" data-view="motion">
+  <div class="card"><h2>One-Axis Motion Logger</h2><div class="tiny">Use only low-voltage enclosed DC power. No cutting/heating payloads in v0.1.</div></div>
+  <div class="card">
+    <div class="row">
+      <div><label>Commanded distance</label><input id="cmdDist" type="number" step="0.01"></div>
+      <div><label>Actual distance</label><input id="actDist" type="number" step="0.01"></div>
+      <div><label>Payload mass</label><input id="payload" type="number" step="0.1"></div>
+      <div><label>Zero error</label><input id="zeroErr" type="number" step="0.01"></div>
+    </div>
+    <label>Anomaly / temperature / missed step note</label><textarea id="motionNote"></textarea>
+    <button onclick="addMotionRun()">Add run</button>
+  </div>
+  <div class="card"><table><thead><tr><th>#</th><th>Command</th><th>Actual</th><th>Error</th><th>Payload</th><th>Zero error</th><th>Note</th></tr></thead><tbody id="motionRows"></tbody></table><div id="motionStats" class="result"></div></div>
+</section>
+
+<section class="view" data-view="failure">
+  <div class="card"><h2>Failure Ledger Entry</h2></div>
+  <div class="grid" id="failureFields"></div>
+  <div class="card row"><button onclick="addFailure()">Add failure</button><button class="secondary" onclick="exportFailures()">Export ledger JSON</button></div>
+  <div id="failureList"></div>
+</section>
+
+<section class="view" data-view="transfer">
+  <div class="card"><h2>Transfer Checksum</h2><div class="tiny">A receiving process should answer all eight without the full archive.</div></div>
+  <div class="card" id="checksum"></div>
+  <div class="card row"><button onclick="exportPacket()">Export continuation JSON</button><button class="secondary" onclick="copyPacket()">Copy JSON</button></div>
+  <pre id="packetPreview"></pre>
+</section>
+</main>
+<footer>Build forms that remember their source, survive their test, alter the world, and retain a path home.</footer>
+<script>
+const tabs=[['gate','Artifact Gate'],['proof','Proof'],['glyph','Glyph Lab'],['house','House Return'],['motion','Motion'],['failure','Failures'],['transfer','Transfer']];
+const nav=document.getElementById('nav');
+tabs.forEach(([id,label],i)=>{let b=document.createElement('button');b.className='tab'+(i?'':' active');b.textContent=label;b.onclick=()=>show(id,b);nav.appendChild(b)});
+function show(id,b){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===id));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active'); if(id==='transfer')renderPacket()}
+const gateDefs=[
+['name','Artifact name'],['version','Version'],['user','Intended user'],['encounter','Encounter'],['change','Change produced'],['operator','Governing operator'],
+['minimum_content','Minimum content'],['invalid_form','Invalid form'],['baseline','Baseline'],['test','Falsifying test'],['reversal','Reversal mechanism'],['owner','Owner'],['review_condition','Review condition'],['next_physical_move','Next physical move']];
+const ops=['RETURN','STAY','CLOSE','BEGIN','FILTER','REPAIR','EXTRACT','FOLD','ROUTE','ANCHOR','MIRROR','GATE','LAYER','PROVE','TRANSFER'];
+function buildFields(parent,defs,prefix){
+  defs.forEach(([id,label])=>{let c=document.createElement('div');c.className='card';let l=document.createElement('label');l.textContent=label;c.appendChild(l);
+    let el=id==='operator'?document.createElement('select'):document.createElement(['version','name','owner'].includes(id)?'input':'textarea');
+    el.id=prefix+id;if(id==='operator')ops.forEach(o=>{let op=document.createElement('option');op.textContent=o;el.appendChild(op)});
+    c.appendChild(el);parent.appendChild(c)})
+}
+buildFields(document.getElementById('gateFields'),gateDefs,'g_');
+
+const metrics=[['F','Fidelity'],['E','Executability'],['T','Transfer'],['R','Robustness'],['C','Compression'],['L','Legibility'],['V','Reversibility'],['Y','Yield']];
+metrics.forEach(([id,label])=>{let d=document.createElement('div');d.className='score-row';d.innerHTML=`<span class="metric">${label} (${id})</span><input id="s_${id}" type="range" min="0" max="4" step="1" value="0"><span id="v_${id}" class="scorebox">0</span>`;document.getElementById('scores').appendChild(d);d.querySelector('input').oninput=score});
+function score(){let v={};metrics.forEach(([id])=>{v[id]=+document.getElementById('s_'+id).value;document.getElementById('v_'+id).textContent=v[id]});let product=v.F*v.E*v.T*v.R;let sec=(v.C+v.L+v.V+v.Y)/4;let pass=[v.F,v.E,v.T,v.R].every(x=>x>=3)&&product>=81&&sec>=2.5;let el=document.getElementById('scoreResult');el.className='result '+(pass?'good':'bad');el.innerHTML=`Core product: <b>${product}/256</b><br>Secondary mean: <b>${sec.toFixed(2)}/4</b><br>Status: <b>${pass?'PASS':'NOT YET'}</b>`;saveAll()}
+const forgeDefs=[['held','Held constant'],['variable','Variable changed'],['prediction','Prediction'],['measurement','Measurement'],['result','Result'],['interpretation','Interpretation'],['rule','Rule update'],['next','Next test']];
+buildFields(document.getElementById('forgeFields'),forgeDefs,'f_');
+
+let glyph=Array(81).fill(0);
+const gg=document.getElementById('glyphGrid');
+for(let i=0;i<81;i++){let c=document.createElement('div');c.className='cell';c.oncontextmenu=e=>{e.preventDefault();glyph[i]=(glyph[i]+1)%3;paintGlyph();};c.onclick=e=>{glyph[i]=e.shiftKey?2:(glyph[i]?0:1);paintGlyph()};gg.appendChild(c)}
+function paintGlyph(){[...gg.children].forEach((c,i)=>c.className='cell'+(glyph[i]===1?' on':glyph[i]===2?' bridge':''));let on=glyph.filter(x=>x===1).length,br=glyph.filter(x=>x===2).length;document.getElementById('glyphStats').innerHTML=`Route cells: <b>${on}</b> · Bridge cells: <b>${br}</b> · Occupancy: <b>${((on+br)/81*100).toFixed(1)}%</b>`;saveAll()}
+function clearGlyph(){glyph=Array(81).fill(0);paintGlyph()}
+function transformGlyph(t){let n=Array(81).fill(0);for(let r=0;r<9;r++)for(let c=0;c<9;c++){let nr,nc;if(t==='rotate'){nr=c;nc=8-r}else{nr=r;nc=8-c}n[nr*9+nc]=glyph[r*9+c]}glyph=n;paintGlyph()}
+function glyphSVG(){let s=90,rects='';glyph.forEach((v,i)=>{if(v){let x=(i%9)*10,y=Math.floor(i/9)*10;rects+=`<rect x="${x}" y="${y}" width="10" height="10" fill="${v===2?'#c7a45a':'#111'}"/>`}});return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><rect width="90" height="90" fill="white"/>${rects}</svg>`}
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function exportGlyphSVG(){download((document.getElementById('glyphName').value||'glyph')+'.svg',glyphSVG(),'image/svg+xml')}
+function glyphData(){return {name:val('glyphName'),script:val('glyphScript'),source:val('glyphSource'),operator:val('glyphOperator'),notes:val('glyphNotes'),grid:glyph}}
+function exportGlyphJSON(){download((val('glyphName')||'glyph')+'.json',JSON.stringify(glyphData(),null,2),'application/json')}
+
+const protocols=[['Escalation','Signal, immediate safe move, prohibited move, exit.'],['Pause','Duration/review, contact remaining, return trigger, no pursuit.'],['Return','Capacity, issue preserved, first repair, close or re-pause.'],['Low Capacity','Bodies, medicine, water, food, sleep, cats, essential logistics.'],['Household Recovery','Safety, cats, hazards, sleep path, visible reset, queue.']];
+protocols.forEach(([n,h],i)=>{let c=document.createElement('div');c.className='card protocol';c.innerHTML=`<h3>${n}</h3><div class="tiny">${h}</div><label>Local wording / implementation</label><textarea id="hp_${i}"></textarea>`;document.getElementById('houseProtocols').appendChild(c)});
+let scenarios=[];
+function addScenario(){scenarios.push({scenario:val('scenario'),failure:val('scenarioFailure'),change:val('scenarioChange'),date:new Date().toISOString()});document.getElementById('scenarioFailure').value='';document.getElementById('scenarioChange').value='';renderScenarios();saveAll()}
+function renderScenarios(){document.getElementById('scenarioLog').textContent=JSON.stringify(scenarios,null,2)}
+
+let motion=[];
+function addMotionRun(){let c=+val('cmdDist'),a=+val('actDist');motion.push({command:c,actual:a,error:a-c,payload:+val('payload'),zero_error:+val('zeroErr'),note:val('motionNote'),date:new Date().toISOString()});renderMotion();saveAll()}
+function renderMotion(){let tb=document.getElementById('motionRows');tb.innerHTML='';motion.forEach((r,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${r.command}</td><td>${r.actual}</td><td>${r.error.toFixed(3)}</td><td>${r.payload}</td><td>${r.zero_error}</td><td>${r.note}</td>`;tb.appendChild(tr)});let mae=motion.length?motion.reduce((s,r)=>s+Math.abs(r.error),0)/motion.length:0;let max=motion.length?Math.max(...motion.map(r=>Math.abs(r.error))):0;document.getElementById('motionStats').innerHTML=`Runs: <b>${motion.length}</b> · Mean absolute error: <b>${mae.toFixed(3)}</b> · Maximum absolute error: <b>${max.toFixed(3)}</b>`}
+
+const failDefs=[['id','Failure ID'],['project','Project'],['artifact','Artifact version'],['operator','Operator'],['expected','Expected result'],['actual','Actual result'],['class','Failure class E1–E15'],['detection','Detection method'],['evidence','Evidence'],['cost','Cost'],['recoverability','Recoverability'],['rule','Rule changed'],['retest','Retest'],['status','Status']];
+buildFields(document.getElementById('failureFields'),failDefs,'x_');
+let failures=[];
+function addFailure(){let o={date:new Date().toISOString()};failDefs.forEach(([id])=>o[id]=val('x_'+id));failures.push(o);renderFailures();saveAll()}
+function renderFailures(){let p=document.getElementById('failureList');p.innerHTML='';failures.forEach((f,i)=>{let c=document.createElement('div');c.className='card';c.innerHTML=`<h3>${f.id||'Failure '+(i+1)} · ${f.class||'unclassified'}</h3><div><b>Expected:</b> ${esc(f.expected)}</div><div><b>Actual:</b> ${esc(f.actual)}</div><div><b>Rule:</b> ${esc(f.rule)}</div><div class="tiny">${f.date}</div>`;p.appendChild(c)})}
+function exportFailures(){download('failure_ledger.json',JSON.stringify(failures,null,2),'application/json')}
+
+const checksumQs=['What is being built?','What must not change?','What may change?','Which claims are source, inference, and proposal?','What is missing?','What failed most recently?','What is the next physical move?','What triggers review or reversal?'];
+checksumQs.forEach((q,i)=>{let l=document.createElement('label');l.textContent=(i+1)+'. '+q;let t=document.createElement('textarea');t.id='c_'+i;document.getElementById('checksum').append(l,t)});
+
+function val(id){let e=document.getElementById(id);return e?e.value:''}
+function esc(s){return (s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function packet(){let gate={};gateDefs.forEach(([id])=>gate[id]=val('g_'+id));let scores={};metrics.forEach(([id])=>scores[id]=+val('s_'+id));let forge={};forgeDefs.forEach(([id])=>forge[id]=val('f_'+id));let house=protocols.map((p,i)=>({name:p[0],implementation:val('hp_'+i)}));let checksum=checksumQs.map((q,i)=>({question:q,answer:val('c_'+i)}));return {meta:{tool:'Convergence Foundry Console',version:'0.1',exported:new Date().toISOString()},artifact_gate:gate,scores,one_variable_forge:forge,glyph:glyphData(),house_protocols:house,scenario_tests:scenarios,motion_runs:motion,failures,transfer_checksum:checksum}}
+function renderPacket(){document.getElementById('packetPreview').textContent=JSON.stringify(packet(),null,2)}
+function exportPacket(){download('foundry_continuation_packet.json',JSON.stringify(packet(),null,2),'application/json')}
+async function copyPacket(){await navigator.clipboard.writeText(JSON.stringify(packet(),null,2));renderPacket()}
+function saveAll(){localStorage.setItem('foundry_v01',JSON.stringify(packet()))}
+function loadAll(){let raw=localStorage.getItem('foundry_v01');if(!raw)return;try{let d=JSON.parse(raw);Object.entries(d.artifact_gate||{}).forEach(([k,v])=>{let e=document.getElementById('g_'+k);if(e)e.value=v});Object.entries(d.scores||{}).forEach(([k,v])=>{let e=document.getElementById('s_'+k);if(e)e.value=v});Object.entries(d.one_variable_forge||{}).forEach(([k,v])=>{let e=document.getElementById('f_'+k);if(e)e.value=v});if(d.glyph){glyph=d.glyph.grid||glyph;['Name','Script','Source','Operator','Notes'].forEach(k=>{let e=document.getElementById('glyph'+k);let key=k.toLowerCase();if(e&&d.glyph[key]!=null)e.value=d.glyph[key]})} (d.house_protocols||[]).forEach((x,i)=>{let e=document.getElementById('hp_'+i);if(e)e.value=x.implementation||''});scenarios=d.scenario_tests||[];motion=d.motion_runs||[];failures=d.failures||[];(d.transfer_checksum||[]).forEach((x,i)=>{let e=document.getElementById('c_'+i);if(e)e.value=x.answer||''});}catch(e){console.error(e)}}
+function clearGate(){gateDefs.forEach(([id])=>{let e=document.getElementById('g_'+id);if(e)e.value=''});saveAll()}
+loadAll();paintGlyph();score();renderScenarios();renderMotion();renderFailures();
+</script>
+</body>
+</html>

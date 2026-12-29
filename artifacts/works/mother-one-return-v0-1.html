@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MOTHER // ONE RETURN v0.1</title>
+<style>
+:root{
+  --bg:#0b0d10; --panel:#11151a; --panel2:#151a20; --ink:#f4f6f8; --muted:#98a2ad;
+  --line:#29323b; --orange:#ff7a1a; --blue:#4ea1ff; --good:#b9f28d; --bad:#ff9a9a;
+  --r:14px; --gap:12px; --shadow:0 16px 40px rgba(0,0,0,.28);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button,select,input{font:inherit}
+button{background:#191f26;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
+button:hover{border-color:#56616d} button.primary{background:var(--ink);color:#0b0d10;border-color:var(--ink);font-weight:800}
+button.orange{border-color:var(--orange)} button.blue{border-color:var(--blue)} button:disabled{opacity:.38;cursor:not-allowed}
+.app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:var(--gap);padding:12px}
+header{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;background:linear-gradient(180deg,#12171d,#0f1318);box-shadow:var(--shadow)}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}.brand h1{font-size:18px;letter-spacing:.08em;margin:0;white-space:nowrap}.brand .mark{color:var(--orange)}
+.brand small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.headspacer{flex:1}.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:var(--muted);white-space:nowrap}.pill b{color:var(--ink)}
+.shell{display:grid;grid-template-columns:minmax(210px, .78fr) minmax(420px,1.75fr) minmax(250px,1fr);gap:var(--gap);min-height:0}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden;min-height:0;box-shadow:var(--shadow)}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:#101419}.panelhead h2{font-size:12px;letter-spacing:.1em;margin:0;color:#dce2e7}.sub{color:var(--muted);font-size:11px}
+.scroll{overflow:auto;max-height:calc(100vh - 188px);padding:11px}
+section.block{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px;margin-bottom:10px}section.block:last-child{margin-bottom:0}
+.kicker{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}.big{font-size:22px;font-weight:850;line-height:1.08;margin:5px 0}.target{border-left:3px solid var(--orange);padding-left:10px}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:7px}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 7px;font-size:11px;color:#d6dbe0}.chip.good{border-color:#557b45}.chip.bad{border-color:#784343}.chip.blue{border-color:#315a82}.chip.orange{border-color:#8a4d20}.chip .dot{width:6px;height:6px;border-radius:50%;background:#7a8691}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:11px}.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.route{border:1px solid var(--line);border-radius:11px;padding:9px;background:#101419;margin-bottom:8px}.route.selected{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.route.rejected{opacity:.58}.routehead{display:flex;justify-content:space-between;gap:10px}.routepath{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}.step{padding:4px 6px;border:1px solid var(--line);border-radius:7px;font-size:10px}.arrow{color:#60707e}.vector{font-size:10px;color:var(--muted);margin-top:6px}
+.focus{display:grid;grid-template-rows:auto auto 1fr;gap:10px}.nextbox{border:1px solid #42505d;background:linear-gradient(135deg,#161c23,#11161c);border-radius:14px;padding:14px;position:relative;overflow:hidden}.nextbox:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--orange),var(--blue))}
+.nexttitle{font-size:20px;font-weight:900;margin:4px 0 7px}.reason{color:var(--muted);font-size:12px}.checklist{display:grid;gap:5px;margin:9px 0}.check{display:flex;align-items:center;gap:7px;font-size:11px}.check .ok{color:var(--good)}.check .no{color:var(--bad)}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:9px;border:1px solid var(--line);border-radius:10px;background:#0e1217;color:#c8d0d8}.notice.wait{border-color:var(--orange)}.notice.fail{border-color:#7a3a3a}.notice.pass{border-color:#486b3e}
+.event{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:7px 0;border-bottom:1px dotted #25303a}.event:last-child{border-bottom:0}.seq{color:#6f7b86}.etype{font-weight:800;font-size:11px}.epayload{font-size:10px;color:var(--muted);word-break:break-word}
+.ob{padding:7px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px}.ob:last-child{margin-bottom:0}.obhead{display:flex;justify-content:space-between;gap:8px;font-size:11px}.ob small{display:block;color:var(--muted);margin-top:4px}
+.status-OPEN{color:#ffd18d}.status-SUPPORTED{color:var(--good)}.status-REJECTED{color:var(--bad)}.status-STALE{color:#bbb}
+.tabs{display:flex;gap:5px}.tab{padding:6px 8px;font-size:10px}.tab.active{border-color:var(--orange);color:#fff}.view{display:none}.view.active{display:block}
+pre{white-space:pre-wrap;word-break:break-word;font:10px/1.45 ui-monospace,monospace;background:#0a0d10;border:1px solid var(--line);padding:9px;border-radius:9px;max-height:280px;overflow:auto}
+footer{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;background:#101419}.footerline{flex:1;color:var(--muted);font-size:11px}.footerline b{color:var(--ink)}
+.bound .left,.bound .right{display:none}.bound .shell{grid-template-columns:1fr}.bound .scroll{max-height:calc(100vh - 188px)}.bound .audit-only{display:none!important}
+.bound .focusgrid{max-width:880px;margin:0 auto}.bound .route-list{display:none}
+@media(max-width:980px){.shell{grid-template-columns:1fr}.scroll{max-height:none}.brand small{display:none}.bound .shell{display:block}}
+/* narrow */@media screen and (max-width:680px){body *{min-width:0;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;max-width:100%}.fan{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:12px}input,select,button,textarea{max-width:100%}}</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <div class="brand"><h1>MOTHER<span class="mark">//</span>ONE RETURN</h1><small>verified maneuverability · one consequential move at a time</small></div>
+  <div class="headspacer"></div>
+  <div class="meta">
+    <span class="pill">WORLD <b id="worldHash">—</b></span>
+    <span class="pill">RUN <b id="runState">COLD</b></span>
+    <button id="boundBtn" class="blue">BOUND</button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="panel left">
+    <div class="panelhead"><div><h2>CASSETTE / WORLD</h2><div class="sub">load → reconstruct → inspect</div></div></div>
+    <div class="scroll">
+      <section class="block">
+        <div class="kicker">Cassette</div>
+        <select id="cassetteSelect" style="width:100%;margin-top:6px"></select>
+        <div class="controls"><button id="resetBtn">RESET</button><button id="exportCassetteBtn">EXPORT</button></div>
+      </section>
+      <section class="block">
+        <div class="kicker">Target</div><div id="leftTarget" class="target" style="margin-top:7px"></div>
+      </section>
+      <section class="block">
+        <div class="kicker">Facts</div><div id="facts" class="row" style="margin-top:7px"></div>
+      </section>
+      <section class="block">
+        <div class="kicker">Resources</div><dl id="resources" class="kv" style="margin-top:7px"></dl>
+      </section>
+      <section class="block">
+        <div class="kicker">Authority</div><div id="authority" class="row" style="margin-top:7px"></div>
+      </section>
+    </div>
+  </aside>
+
+  <main class="panel center">
+    <div class="panelhead">
+      <div><h2 id="centerTitle">FOCUS</h2><div class="sub" id="centerSub">bounded operational aperture</div></div>
+      <div class="tabs audit-only"><button class="tab active" data-view="focus">FOCUS</button><button class="tab" data-view="routes">ROUTES</button><button class="tab" data-view="ledger">LEDGER</button><button class="tab" data-view="return">RETURN</button></div>
+    </div>
+    <div class="scroll">
+      <div class="view active" id="view-focus">
+        <div class="focusgrid focus">
+          <section class="block">
+            <div class="kicker">Q0 / Purpose</div><div class="big" id="taskTitle"></div><div class="reason" id="taskPurpose"></div>
+          </section>
+          <section class="nextbox">
+            <div class="kicker">Next admissible move</div>
+            <div class="nexttitle" id="nextTitle">PLAN</div>
+            <div class="reason" id="nextReason">No route selected yet.</div>
+            <div id="checklist" class="checklist"></div>
+            <div id="evidencePrompt"></div>
+            <div class="controls">
+              <button id="planBtn" class="primary">PLAN</button>
+              <button id="stepBtn" class="orange">EXECUTE ONE</button>
+              <button id="supportBtn" class="orange" style="display:none">EVIDENCE SUPPORTS</button>
+              <button id="rejectBtn" style="display:none">EVIDENCE REJECTS</button>
+              <button id="injectBtn" class="audit-only">INJECT CHANGE</button>
+              <button id="rollbackBtn" class="audit-only">ROLL BACK LAST</button>
+            </div>
+          </section>
+          <section class="block audit-only">
+            <div class="kicker">Selected route</div><div id="focusRoute" class="routepath" style="margin-top:8px"></div>
+          </section>
+        </div>
+      </div>
+      <div class="view" id="view-routes"><div class="kicker">Pareto survivors + rejected alternatives</div><div id="routeList" class="route-list" style="margin-top:8px"></div></div>
+      <div class="view" id="view-ledger"><div class="split"><div><div class="kicker">Evidence obligations</div><div id="obligations" style="margin-top:8px"></div></div><div><div class="kicker">Event ledger</div><div id="events" style="margin-top:8px"></div></div></div></div>
+      <div class="view" id="view-return"><div class="kicker">Receipt</div><div id="returnStatus" class="notice" style="margin-top:8px">No RETURN yet.</div><pre id="receipt">{}</pre></div>
+    </div>
+  </main>
+
+  <aside class="panel right">
+    <div class="panelhead"><div><h2>AUDIT / WHY</h2><div class="sub">rejections, evidence, invariants</div></div></div>
+    <div class="scroll">
+      <section class="block"><div class="kicker">Policy</div><select id="policySelect" style="width:100%;margin-top:6px"></select><div id="policyDetail" class="reason" style="margin-top:7px"></div></section>
+      <section class="block"><div class="kicker">Why not?</div><div id="whyNot" style="margin-top:7px"></div></section>
+      <section class="block"><div class="kicker">Kernel laws active</div><div class="stack" style="margin-top:7px;font-size:11px;color:#cbd2d8"><div>OBSERVE ≠ INTERPRET ≠ DECIDE ≠ EXECUTE</div><div>policy cannot override a hard gate</div><div>verification is evidence, not a label</div><div>execute one → re-observe → replan</div><div>projection ≠ evidence</div><div>RETURN or incomplete</div></div></section>
+      <section class="block"><div class="kicker">Self-test</div><div id="selftest" class="notice">not run</div></section>
+    </div>
+  </aside>
+</div>
+<footer>
+  <div class="footerline"><b id="footerState">COLD</b> · <span id="footerText">load a cassette, then PLAN.</span></div>
+  <button id="downloadReceiptBtn" disabled>RECEIPT</button>
+  <button id="runTestBtn">SELF-TEST</button>
+</footer>
+</div>
+<script>
+'use strict';
+
+const COST_SCHEMA=['time','cash','effort','irreversibility','adaptability_debt'];
+const SAFETY_ORDER={low:0,medium:1,high:2};
+const nowIso=()=>new Date().toISOString();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sorted=s=>[...s].sort();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function canonical(o){ if(Array.isArray(o)) return '['+o.map(canonical).join(',')+']'; if(o&&typeof o==='object'){return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canonical(o[k])).join(',')+'}'} return JSON.stringify(o) }
+function hashString(str){let h1=0x811c9dc5,h2=0x9e3779b9;for(let i=0;i<str.length;i++){h1^=str.charCodeAt(i);h1=Math.imul(h1,16777619);h2^=(str.charCodeAt(i)+i);h2=Math.imul(h2,2246822519)}return ((h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0')).slice(0,16)}
+const h=o=>hashString(canonical(o));
+function download(name,obj){const blob=new Blob([typeof obj==='string'?obj:JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+
+const CASSETTES={
+ archive:{
+  id:'cassette/archive-cold-return@1', title:'ARCHIVE // cold return', purpose:'Condense a bounded source packet into a reviewed canon patch without laundering summaries into evidence.',
+  target:['return/archive_patch'], policies:{
+   CAREFUL:{label:'CAREFUL',allowed_authorities:['self'],max_safety:'low',require_reversible:true,hard_max:{time:20,cash:0},priority:['irreversibility','adaptability_debt','time','effort']},
+   FAST:{label:'FAST',allowed_authorities:['self'],max_safety:'low',require_reversible:true,hard_max:{time:12,cash:0},priority:['time','effort','adaptability_debt','irreversibility']}
+  },
+  initial_events:[
+   {kind:'FACT_SET',payload:{id:'source_packet_loaded',value:true,provenance:'cassette/input'},valid_at:'2026-09-14T04:00:00Z'},
+   {kind:'FACT_SET',payload:{id:'policy_loaded',value:true,provenance:'cassette/policy'},valid_at:'2026-09-14T04:00:00Z'},
+   {kind:'AUTHORITY_SET',payload:{id:'self',enabled:true}}
+  ],
+  obligations:{
+   'evidence/source_trace':{claim:'Every promoted fragment returns to an original source span.',blocking_for:['return/archive_patch'],acceptable_verifiers:['verify_source_trace','verify_recovered_trace']},
+   'evidence/contradictions':{claim:'Competing claims are classified without forced synthesis.',blocking_for:['return/archive_patch'],acceptable_verifiers:['review_contradictions','review_scoped_contradictions']},
+   'evidence/patch_review':{claim:'The proposed canon patch was reviewed before RETURN.',blocking_for:['return/archive_patch'],acceptable_verifiers:['review_patch']}
+  },
+  actions:[
+   {id:'extract_fragments',label:'Extract typed fragments',requires:['source_packet_loaded','policy_loaded'],adds:['fragments_extracted'],introduces:['evidence/source_trace'],cost:{time:2,effort:1},authority:'self',safety:'low',reversible:true,rollback:'undo_extract',rationale:'Create claims/mechanisms with source pointers before any consolidation.'},
+   {id:'verify_source_trace',label:'Verify source return',requires:['fragments_extracted'],verify:'evidence/source_trace',on_support:{adds:['source_trace_verified']},on_reject:{adds:['source_trace_gap']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_trace_review',rationale:'Evidence must license promotion; selecting a verifier is not itself proof.'},
+   {id:'recover_source_spans',label:'Recover missing spans',requires:['source_trace_gap'],adds:['source_spans_recovered'],removes:['source_trace_gap'],reopen:['evidence/source_trace'],cost:{time:3,effort:2,adaptability_debt:0},authority:'self',safety:'low',reversible:true,rollback:'discard_recovered_spans',rationale:'Repair provenance rather than lowering the evidence bar.'},
+   {id:'verify_recovered_trace',label:'Verify recovered spans',requires:['source_spans_recovered'],verify:'evidence/source_trace',on_support:{adds:['source_trace_verified']},on_reject:{adds:['source_trace_gap']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_trace_review',rationale:'Repeat the check against the repaired source packet.'},
+   {id:'dedupe_fragments',label:'Dedupe without erasure',requires:['source_trace_verified'],adds:['clusters_ready'],cost:{time:2,effort:1},authority:'self',safety:'low',reversible:true,rollback:'restore_precluster_view',rationale:'Cluster near-duplicates but preserve lineage and independent roots.'},
+   {id:'map_contradictions',label:'Map contradictions',requires:['clusters_ready'],adds:['contradictions_mapped'],introduces:['evidence/contradictions'],cost:{time:2,effort:1},authority:'self',safety:'low',reversible:true,rollback:'discard_contradiction_map',rationale:'Do not synthesize disagreement before scope is checked.'},
+   {id:'review_contradictions',label:'Review contradiction map',requires:['contradictions_mapped'],verify:'evidence/contradictions',on_support:{adds:['contradictions_reviewed']},on_reject:{adds:['contradictions_need_scope']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_contradiction_review',rationale:'Human/fixture evidence decides whether the map is adequate.'},
+   {id:'split_contradiction_scope',label:'Split scopes',requires:['contradictions_need_scope'],adds:['contradictions_scoped'],removes:['contradictions_need_scope'],reopen:['evidence/contradictions'],cost:{time:2,effort:1},authority:'self',safety:'low',reversible:true,rollback:'merge_scope_draft',rationale:'Convert false contradiction into explicit scope instead of compromise.'},
+   {id:'review_scoped_contradictions',label:'Review scoped map',requires:['contradictions_scoped'],verify:'evidence/contradictions',on_support:{adds:['contradictions_reviewed']},on_reject:{adds:['contradictions_need_scope']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_contradiction_review',rationale:'Re-check after scope repair.'},
+   {id:'propose_patch',label:'Propose canon patch',requires:['contradictions_reviewed'],adds:['patch_ready'],introduces:['evidence/patch_review'],cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'discard_patch',rationale:'Promotion is a proposal until independently reviewed.'},
+   {id:'review_patch',label:'Review patch',requires:['patch_ready'],verify:'evidence/patch_review',on_support:{adds:['patch_reviewed']},on_reject:{adds:['patch_rejected']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_patch_review',rationale:'Explicit acceptance gate before RETURN.'},
+   {id:'revise_patch',label:'Revise rejected patch',requires:['patch_rejected'],adds:['patch_ready'],removes:['patch_rejected'],reopen:['evidence/patch_review'],cost:{time:2,effort:1},authority:'self',safety:'low',reversible:true,rollback:'restore_rejected_patch',rationale:'Repair and re-enter review rather than bypass it.'},
+   {id:'return_archive_patch',label:'RETURN reviewed patch',requires:['patch_reviewed'],adds:['return/archive_patch'],cost:{time:.5,effort:.2},authority:'self',safety:'low',reversible:true,rollback:'withdraw_return_marker',rationale:'Close the loop with an auditable receipt and explicit residue.'}
+  ]
+ },
+ model:{
+  id:'cassette/model-gap@1', title:'MODEL GAP // measurement decides', purpose:'Use a tiny model only when its prediction can be falsified by an independent observation and change the route.', target:['return/placement'],
+  policies:{NOW:{label:'NOW',allowed_authorities:['self'],max_safety:'low',require_reversible:true,hard_max:{time:10,cash:0},priority:['time','effort','adaptability_debt','irreversibility']},ROBUST:{label:'ROBUST',allowed_authorities:['self'],max_safety:'low',require_reversible:true,hard_max:{time:16,cash:0},priority:['adaptability_debt','irreversibility','time','effort']}},
+  initial_events:[{kind:'FACT_SET',payload:{id:'target_defined',value:true,provenance:'cassette/input'}},{kind:'FACT_SET',payload:{id:'model_prediction_available',value:true,provenance:'model/revA'}},{kind:'FACT_SET',payload:{id:'measurement_available',value:true,provenance:'fixture'}},{kind:'AUTHORITY_SET',payload:{id:'self',enabled:true}}],
+  obligations:{'position/verify':{claim:'Observed placement satisfies the declared tolerance.',blocking_for:['return/placement'],acceptable_verifiers:['verify_physical_contract','verify_manual_position']},'model/recalibrate':{claim:'Model prediction remains inside its declared observable tolerance.',blocking_for:[],acceptable_verifiers:['verify_model_fit']}},
+  actions:[
+   {id:'place_from_model',label:'Place from model prediction',requires:['target_defined','model_prediction_available'],adds:['positioned'],introduces:['position/verify','model/recalibrate'],cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'restore_previous_position',rationale:'Model proposes; measurement disposes.'},
+   {id:'verify_physical_contract',label:'Measure physical contract',requires:['positioned','measurement_available'],verify:'position/verify',on_support:{adds:['position_verified','measurement_recorded']},on_reject:{adds:['position_outside_tolerance','measurement_recorded']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_measurement',rationale:'Did the observed physical outcome satisfy the intended-use tolerance? This says nothing yet about whether the model predicted it.'},
+   {id:'verify_model_fit',label:'Compare model to measurement',requires:['measurement_recorded','model_prediction_available'],verify:'model/recalibrate',on_support:{adds:['model_binding_supported']},on_reject:{adds:['model_binding_rejected']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_model_comparison',rationale:'Did reality agree with the model inside its declared observable tolerance? This remains independent of physical acceptability.'},
+   {id:'manual_adjust',label:'Manual adjustable fallback',requires:['position_outside_tolerance'],adds:['positioned_manual'],removes:['position_outside_tolerance'],reopen:['position/verify'],cost:{time:3,effort:2,adaptability_debt:1},authority:'self',safety:'low',reversible:true,rollback:'restore_previous_position',rationale:'Fallback repairs the physical outcome without laundering or erasing model evidence.'},
+   {id:'verify_manual_position',label:'Measure fallback placement',requires:['positioned_manual','measurement_available'],verify:'position/verify',on_support:{adds:['position_verified']},on_reject:{adds:['position_outside_tolerance']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_measurement',rationale:'Independent physical contract check.'},
+   {id:'return_placement',label:'RETURN placement result',requires:['position_verified'],adds:['return/placement'],cost:{time:.5,effort:.2},authority:'self',safety:'low',reversible:true,rollback:'withdraw_return_marker',rationale:'Return result even if model recalibration remains open and non-blocking.'}
+  ]
+ },
+ glyph:{
+  id:'cassette/channel-trial@1', title:'GLYPH // earn the encoding', purpose:'Choose an encoding only if it beats a minimal text baseline on a declared retrieval task.', target:['return/channel_choice'],
+  policies:{LEAN:{label:'LEAN',allowed_authorities:['self'],max_safety:'low',require_reversible:true,hard_max:{time:12,cash:0},priority:['time','effort','adaptability_debt','irreversibility']}},
+  initial_events:[{kind:'FACT_SET',payload:{id:'task_defined',value:true,provenance:'cassette/task'}},{kind:'FACT_SET',payload:{id:'text_baseline_available',value:true,provenance:'baseline'}},{kind:'FACT_SET',payload:{id:'glyph_candidate_available',value:true,provenance:'projection/glyph'}},{kind:'AUTHORITY_SET',payload:{id:'self',enabled:true}}],
+  obligations:{'trial/result':{claim:'The chosen encoding is supported by a comparative task result.',blocking_for:['return/channel_choice'],acceptable_verifiers:['run_text_trial','run_glyph_trial','compare_trials']}},
+  actions:[
+   {id:'run_text_trial',label:'Run text baseline trial',requires:['task_defined','text_baseline_available'],adds:['text_trial_ready'],cost:{time:2,effort:1},authority:'self',safety:'low',reversible:true,rollback:'discard_text_trial',rationale:'The baseline must exist before novelty can claim value.'},
+   {id:'run_glyph_trial',label:'Run glyph trial',requires:['task_defined','glyph_candidate_available'],adds:['glyph_trial_ready'],cost:{time:3,effort:2},authority:'self',safety:'low',reversible:true,rollback:'discard_glyph_trial',rationale:'Treat beauty as a hypothesis about performance.'},
+   {id:'compare_trials',label:'Compare retrieval performance',requires:['text_trial_ready','glyph_trial_ready'],verify:'trial/result',on_support:{adds:['channel_choice_supported']},on_reject:{adds:['glyph_not_better','channel_choice_supported']},cost:{time:1,effort:1},authority:'self',safety:'low',reversible:true,rollback:'invalidate_trial_comparison',rationale:'A rejection is still useful: it licenses the simpler baseline.'},
+   {id:'return_channel_choice',label:'RETURN channel choice',requires:['channel_choice_supported'],adds:['return/channel_choice'],cost:{time:.5,effort:.2},authority:'self',safety:'low',reversible:true,rollback:'withdraw_return_marker',rationale:'Return the tested choice, not the prettier artifact.'}
+  ]
+ }
+};
+
+let cassette,policyName,ledger=[],world,pendingEvidence=null,planResult=null,selectedRoute=null,lastReceipt=null,lastExecuted=null,runId=0;
+
+function blankWorld(){return {facts:new Map(),resources:new Map(),authority:new Set(),obligations:new Map(),evidence:new Map(),actions:[],recorded_at:null}}
+function normalizeOb(id,base={}){return {id,claim:base.claim||id,blocking_for:base.blocking_for||[],acceptable_verifiers:base.acceptable_verifiers||[],status:'OPEN',introduced_by:null,evidence_refs:[],scope:cassette?.id||'cassette'}}
+function append(kind,payload={},valid_at=null){const ev={seq:ledger.length+1,id:`ev/${runId}/${ledger.length+1}`,kind,payload:clone(payload),recorded_at:nowIso(),valid_at:valid_at||nowIso()};ledger.push(ev);world=reduceLedger(ledger);return ev}
+function reduceLedger(events){const w=blankWorld(); for(const ev of events){w.recorded_at=ev.recorded_at; const p=ev.payload||{}; switch(ev.kind){
+ case'FACT_SET': if(p.value===false)w.facts.delete(p.id);else w.facts.set(p.id,{id:p.id,value:p.value??true,provenance:p.provenance||ev.id,valid_at:ev.valid_at});break;
+ case'RESOURCE_SET': w.resources.set(p.id,{id:p.id,value:p.value,unit:p.unit||'',provenance:p.provenance||ev.id});break;
+ case'AUTHORITY_SET': if(p.enabled)w.authority.add(p.id);else w.authority.delete(p.id);break;
+ case'OBLIGATION_OPEN':{const base=cassette.obligations[p.id]||{};const existing=w.obligations.get(p.id);if(existing && !p.reopen)break;const prior=existing||normalizeOb(p.id,base);w.obligations.set(p.id,{...prior,status:'OPEN',introduced_by:p.introduced_by||prior.introduced_by,evidence_refs:prior.evidence_refs||[]});break}
+ case'OBLIGATION_STATUS':{const base=cassette.obligations[p.id]||{};const prior=w.obligations.get(p.id)||normalizeOb(p.id,base);w.obligations.set(p.id,{...prior,status:p.status,evidence_refs:[...(prior.evidence_refs||[]),...(p.evidence_ref?[p.evidence_ref]:[])]});break}
+ case'EVIDENCE_RECORDED':w.evidence.set(p.id,clone(p));break;
+ case'ACTION_APPLIED':w.actions.push({action:p.action,event:ev.id});break;
+ }
+ } return w}
+function worldSnapshot(w=world){return {facts:sorted(w.facts.keys()),resources:[...w.resources.values()].sort((a,b)=>a.id.localeCompare(b.id)),authority:sorted(w.authority),obligations:[...w.obligations.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({id:x.id,status:x.status,evidence_refs:x.evidence_refs})),actions:w.actions}}
+function worldHash(){return h(worldSnapshot())}
+function fact(id){return world.facts.has(id)}
+function obligation(id){return world.obligations.get(id)||normalizeOb(id,cassette.obligations[id])}
+function blockingOpen(w=world){const target=new Set(cassette.target);return [...w.obligations.values()].filter(o=>o.status!=='SUPPORTED' && (o.blocking_for||[]).some(x=>target.has(x)))}
+function targetReached(w=world){return cassette.target.every(x=>w.facts.has(x)) && blockingOpen(w).length===0}
+
+function getAction(id){return cassette.actions.find(a=>a.id===id)}
+function actionAllowed(a,w=world,p=policy()){if(!p.allowed_authorities.includes(a.authority))return [false,`authority ${a.authority} not permitted`];if(!w.authority.has(a.authority))return [false,`authority ${a.authority} absent in WORLD`];if(SAFETY_ORDER[a.safety] > SAFETY_ORDER[p.max_safety])return [false,`safety class ${a.safety} exceeds policy`];if(p.require_reversible && (!a.reversible||!a.rollback))return [false,'policy requires a declared rollback'];for(const r of a.requires||[])if(!w.facts.has(r))return [false,`missing ${r}`];for(const f of a.forbids||[])if(w.facts.has(f))return [false,`forbidden by ${f}`];if(a.verify){const o=w.obligations.get(a.verify);if(!o)return [false,`verification obligation ${a.verify} is not open`];if(o.status!=='OPEN')return [false,`verification obligation ${a.verify} is ${o.status}; reopen explicitly before re-verifying`]}return [true,'admissible']}
+function policy(){return cassette.policies[policyName]}
+function completeCost(cost={}){const out={};for(const k of COST_SCHEMA)out[k]=Number(cost[k]??0);return out}
+function addCost(a,b){const o={};for(const k of COST_SCHEMA)o[k]=Number(a[k]||0)+Number(b[k]||0);return o}
+function withinBudget(c,p){return Object.entries(p.hard_max||{}).every(([k,v])=>Number(c[k]||0)<=Number(v))}
+function compareLex(a,b,priority){for(const k of priority||[]){const d=Number(a[k]||0)-Number(b[k]||0);if(d!==0)return d}return 0}
+function dominates(a,b){let better=false;for(const k of COST_SCHEMA){if((a[k]||0)>(b[k]||0))return false;if((a[k]||0)<(b[k]||0))better=true}return better}
+
+function simulateAction(a,state){const s={facts:new Set(state.facts),cost:addCost(state.cost,completeCost(a.cost)),path:[...state.path,a.id],open:new Map(state.open)};for(const r of a.removes||[])s.facts.delete(r);for(const x of a.adds||[])s.facts.add(x);for(const oid of a.introduces||[])if(!s.open.has(oid))s.open.set(oid,'OPEN');for(const oid of a.reopen||[])s.open.set(oid,'OPEN');if(a.verify){ // optimistic planning: verifier may support; runtime evidence can reject and force replan
+  s.open.set(a.verify,'SUPPORTED'); for(const x of (a.on_support?.adds||[]))s.facts.add(x); for(const x of (a.on_support?.removes||[]))s.facts.delete(x);
+  if(a.also_verify)s.open.set(a.also_verify,'SUPPORTED');
+ }
+ return s}
+function stateKey(s){return JSON.stringify([sorted(s.facts),[...s.open.entries()].sort()])}
+function candidateRoutes(){const p=policy();const startOpen=new Map([...world.obligations.entries()].map(([id,o])=>[id,o.status]));const start={facts:new Set(world.facts.keys()),open:startOpen,cost:completeCost({}),path:[]};const q=[start],seen=new Map(),routes=[],maxSteps=12;const rejections=[];
+ function simTarget(s){if(!cassette.target.every(x=>s.facts.has(x)))return false;for(const [oid,status] of s.open){const base=cassette.obligations[oid];if(status!=='SUPPORTED' && base?.blocking_for?.some(x=>cassette.target.includes(x)))return false}return true}
+ while(q.length){const s=q.shift(); if(s.path.length>maxSteps)continue; if(simTarget(s)){routes.push(s);continue}
+   for(const a of cassette.actions){const fakeWorld={facts:new Map([...s.facts].map(x=>[x,{id:x}])),authority:world.authority,obligations:new Map([...s.open].map(([id,status])=>[id,{...normalizeOb(id,cassette.obligations[id]),status}]))};const [ok,why]=actionAllowed(a,fakeWorld,p); if(!ok){if(s.path.length===0)rejections.push({action:a.id,reason:why});continue}const ns=simulateAction(a,s);if(!withinBudget(ns.cost,p)){if(s.path.length===0)rejections.push({action:a.id,reason:'hard budget exceeded'});continue}const key=stateKey(ns);const prior=seen.get(key);if(prior && !dominates(ns.cost,prior))continue;seen.set(key,ns.cost);q.push(ns)}
+ }
+ const pareto=routes.filter(r=>!routes.some(o=>o!==r&&dominates(o.cost,r.cost)));pareto.sort((a,b)=>compareLex(a.cost,b.cost,p.priority)||a.path.length-b.path.length||a.path.join().localeCompare(b.path.join()));return {routes,pareto,rejections,best:pareto[0]||null}}
+function plan(){pendingEvidence=null;planResult=candidateRoutes();selectedRoute=planResult.best;append('PLAN',{policy:policyName,candidate_count:planResult.routes.length,pareto_count:planResult.pareto.length,selected:selectedRoute?.path||null,start_hash:worldHash()});setRunState(selectedRoute?'PLANNED':'BLOCKED');render()}
+
+function applyEffectList(effect={}){for(const id of effect.removes||[])append('FACT_SET',{id,value:false,provenance:'runtime/action'});for(const id of effect.adds||[])append('FACT_SET',{id,value:true,provenance:'runtime/action'});for(const oid of effect.reopen||[])append('OBLIGATION_OPEN',{id:oid,introduced_by:'runtime/reopen',reopen:true})}
+function executeOne(){if(pendingEvidence)return;if(!selectedRoute||!selectedRoute.path.length){plan();return}const aid=selectedRoute.path[0],a=getAction(aid);const [ok,why]=actionAllowed(a,world,policy());if(!ok){append('ACTION_BLOCKED',{action:aid,reason:why,state_hash:worldHash()});setRunState('REPLAN');plan();return}
+ const pre=worldHash();for(const id of a.removes||[])append('FACT_SET',{id,value:false,provenance:`action/${aid}`});for(const id of a.adds||[])append('FACT_SET',{id,value:true,provenance:`action/${aid}`});for(const oid of a.introduces||[])append('OBLIGATION_OPEN',{id:oid,introduced_by:aid,reopen:false});for(const oid of a.reopen||[])append('OBLIGATION_OPEN',{id:oid,introduced_by:aid,reopen:true});append('ACTION_APPLIED',{action:aid,pre_hash:pre,rollback:a.rollback,cost:completeCost(a.cost)});lastExecuted={action:aid,pre_snapshot:pre};
+ if(a.verify){pendingEvidence={action:a.id,obligation:a.verify,also:a.also_verify||null,prompt:cassette.obligations[a.verify]?.claim||a.verify};setRunState('WAIT_EVIDENCE');selectedRoute=null;planResult=null;render();return}
+ if(targetReached()){finishReturn();return} // crucial: do not continue precomputed route; re-observe and replan
+ setRunState('REPLAN');plan();}
+function recordEvidence(supports){if(!pendingEvidence)return;const a=getAction(pendingEvidence.action);const evid=`evidence/${runId}/${ledger.length+1}`;append('EVIDENCE_RECORDED',{id:evid,verifier:a.id,result:supports?'SUPPORT':'REJECT',claim:pendingEvidence.obligation,world_hash_before:worldHash(),source:'interactive-fixture'});append('OBLIGATION_STATUS',{id:pendingEvidence.obligation,status:supports?'SUPPORTED':'REJECTED',evidence_ref:evid});if(pendingEvidence.also)append('OBLIGATION_STATUS',{id:pendingEvidence.also,status:supports?'SUPPORTED':'REJECTED',evidence_ref:evid});applyEffectList(supports?(a.on_support||{}):(a.on_reject||{}));append('VERIFY',{action:a.id,result:supports?'SUPPORT':'REJECT',evidence_ref:evid});pendingEvidence=null;if(targetReached()){finishReturn();return}setRunState('REPLAN');plan()}
+function injectChange(){// adversarial but harmless: revoke then restore via a distinct recovery action in the ledger
+ if(world.authority.has('self')){append('AUTHORITY_SET',{id:'self',enabled:false});append('EXTERNAL_CHANGE',{reason:'authority token revoked after planning'});setRunState('BLOCKED');selectedRoute=null;planResult=null}else{append('AUTHORITY_SET',{id:'self',enabled:true});append('EXTERNAL_CHANGE',{reason:'authority token restored'});setRunState('REPLAN');plan()}render()}
+function rollbackLast(){if(!lastExecuted){append('ROLLBACK_DENIED',{reason:'no executed action in this run'});render();return}const a=getAction(lastExecuted.action);if(!a?.reversible||!a.rollback){append('ROLLBACK_DENIED',{action:lastExecuted.action,reason:'no executable rollback contract'});render();return} // demo inverse uses declared action effects where safe to infer from immediate action only
+ for(const id of a.adds||[])append('FACT_SET',{id,value:false,provenance:`rollback/${a.id}`});for(const id of a.removes||[])append('FACT_SET',{id,value:true,provenance:`rollback/${a.id}`});for(const oid of a.introduces||[])append('OBLIGATION_STATUS',{id:oid,status:'STALE'});append('ROLLBACK',{action:a.id,rollback:a.rollback,invariant:'immediate declared facts restored',post_hash:worldHash()});lastExecuted=null;pendingEvidence=null;setRunState('REPLAN');plan()}
+function finishReturn(){const open=blockingOpen();const goal=cassette.target.every(x=>world.facts.has(x));const complete=goal&&open.length===0;const dependencyHash=h({cassette:cassette.id,actions:cassette.actions,policy:policy(),cost_schema:COST_SCHEMA});const core={schema:'mother/one-return-receipt@0.1',cassette:cassette.id,run_id:runId,dependency_hash:dependencyHash,policy_snapshot:clone(policy()),world_hash:worldHash(),goal_satisfied:goal,open_blocking:open.map(o=>o.id),open_nonblocking:[...world.obligations.values()].filter(o=>o.status!=='SUPPORTED'&&!open.some(x=>x.id===o.id)).map(o=>({id:o.id,status:o.status})),events:clone(ledger)};const execution_hash=h(core);lastReceipt={...core,execution_hash,returned:complete};append('RETURN',{execution_hash,returned:complete,residue:lastReceipt.open_nonblocking});setRunState(complete?'RETURNED':'INCOMPLETE');render()}
+
+function setRunState(s){document.getElementById('runState').textContent=s;document.getElementById('footerState').textContent=s}
+function loadCassette(key){cassette=clone(CASSETTES[key]);policyName=Object.keys(cassette.policies)[0];runId++;ledger=[];world=blankWorld();pendingEvidence=null;planResult=null;selectedRoute=null;lastReceipt=null;lastExecuted=null;for(const e of cassette.initial_events)append(e.kind,e.payload,e.valid_at||null);append('LOAD',{cassette:cassette.id,dependency_hash:h({actions:cassette.actions,obligations:cassette.obligations})});setRunState('COLD');populatePolicies();render()}
+function populatePolicies(){const el=document.getElementById('policySelect');el.innerHTML='';for(const [k,p] of Object.entries(cassette.policies)){const o=document.createElement('option');o.value=k;o.textContent=p.label||k;el.appendChild(o)}el.value=policyName}
+
+function render(){document.getElementById('worldHash').textContent=worldHash();document.getElementById('taskTitle').textContent=cassette.title;document.getElementById('taskPurpose').textContent=cassette.purpose;document.getElementById('leftTarget').innerHTML=cassette.target.map(x=>`<div>${esc(x)} ${fact(x)?'✓':''}</div>`).join('');
+ document.getElementById('facts').innerHTML=sorted(world.facts.keys()).map(x=>`<span class="chip ${x.startsWith('return/')?'orange':''}">${esc(x)}</span>`).join('')||'<span class="sub">none</span>';
+ document.getElementById('resources').innerHTML=[...world.resources.values()].map(r=>`<dt>${esc(r.id)}</dt><dd>${esc(r.value)} ${esc(r.unit)}</dd>`).join('')||'<dt>—</dt><dd>none</dd>';
+ document.getElementById('authority').innerHTML=sorted(world.authority).map(x=>`<span class="chip good">${esc(x)}</span>`).join('')||'<span class="chip bad">none</span>';
+ const p=policy();document.getElementById('policySelect').value=policyName;document.getElementById('policyDetail').textContent=`hard gates: authority=${p.allowed_authorities.join(',')} · safety≤${p.max_safety} · reversible=${p.require_reversible}; priority: ${p.priority.join(' → ')}`;
+ renderFocus();renderRoutes();renderLedger();renderReturn();renderWhyNot();document.getElementById('downloadReceiptBtn').disabled=!lastReceipt;
+}
+function renderFocus(){let a=null;if(pendingEvidence){document.getElementById('nextTitle').textContent='EVIDENCE REQUIRED';document.getElementById('nextReason').textContent=pendingEvidence.prompt;document.getElementById('checklist').innerHTML=`<div class="check"><span class="ok">✓</span> verifier ${esc(pendingEvidence.action)}</div><div class="check"><span class="ok">✓</span> scoped obligation ${esc(pendingEvidence.obligation)}</div>`;document.getElementById('evidencePrompt').innerHTML='<div class="notice wait">Reality gets the turn. Record what the observation supports; the old route is no longer authoritative.</div>';toggleEvidence(true);return}
+ if(selectedRoute?.path?.length)a=getAction(selectedRoute.path[0]);document.getElementById('nextTitle').textContent=a?a.label:(targetReached()?'RETURN COMPLETE':'PLAN');document.getElementById('nextReason').textContent=a?a.rationale:(targetReached()?'Target and blocking evidence obligations are satisfied.':'Generate alternatives from the current WORLD, not from the previous plan.');
+ if(a){const [ok,why]=actionAllowed(a);const checks=[...[...(a.requires||[])].map(r=>[fact(r),`requires ${r}`]),[world.authority.has(a.authority),`authority ${a.authority}`],[a.reversible&&!!a.rollback,`rollback ${a.rollback||'missing'}`],[ok,why]];document.getElementById('checklist').innerHTML=checks.map(([yes,t])=>`<div class="check"><span class="${yes?'ok':'no'}">${yes?'✓':'×'}</span>${esc(t)}</div>`).join('')}else document.getElementById('checklist').innerHTML='';document.getElementById('evidencePrompt').innerHTML='';toggleEvidence(false);document.getElementById('stepBtn').disabled=!a;document.getElementById('focusRoute').innerHTML=selectedRoute?selectedRoute.path.map((id,i)=>`<span class="step ${i===0?'blue':''}">${esc(id)}</span>${i<selectedRoute.path.length-1?'<span class="arrow">→</span>':''}`).join(''):'<span class="sub">none</span>'}
+function toggleEvidence(on){document.getElementById('supportBtn').style.display=on?'inline-block':'none';document.getElementById('rejectBtn').style.display=on?'inline-block':'none';document.getElementById('stepBtn').style.display=on?'none':'inline-block';document.getElementById('planBtn').style.display=on?'none':'inline-block'}
+function renderRoutes(){const box=document.getElementById('routeList');if(!planResult){box.innerHTML='<div class="notice">No plan from current WORLD.</div>';return}let html='';for(const [i,r] of planResult.pareto.entries()){html+=`<div class="route ${i===0?'selected':''}"><div class="routehead"><b>${i===0?'SELECTED':'PARETO'}</b><span>${r.path.length} steps</span></div><div class="routepath">${r.path.map((id,j)=>`<span class="step">${esc(id)}</span>${j<r.path.length-1?'<span class="arrow">→</span>':''}`).join('')}</div><div class="vector">${COST_SCHEMA.map(k=>`${k}:${r.cost[k]||0}`).join(' · ')}</div></div>`}
+ if(planResult.rejections.length){html+=`<div class="kicker" style="margin:12px 0 6px">Rejected at current WORLD</div>`+planResult.rejections.slice(0,12).map(x=>`<div class="route rejected"><b>${esc(x.action)}</b><div class="reason">${esc(x.reason)}</div></div>`).join('')}box.innerHTML=html||'<div class="notice fail">No admissible route reaches the target under the current policy.</div>'}
+function renderLedger(){document.getElementById('obligations').innerHTML=[...world.obligations.values()].map(o=>`<div class="ob"><div class="obhead"><b>${esc(o.id)}</b><span class="status-${o.status}">${esc(o.status)}</span></div><small>${esc(o.claim)}${o.blocking_for?.length?` · blocks ${esc(o.blocking_for.join(','))}`:''}</small></div>`).join('')||'<div class="sub">none yet</div>';document.getElementById('events').innerHTML=ledger.slice().reverse().slice(0,60).map(e=>`<div class="event"><div class="seq">${e.seq}</div><div><div class="etype">${esc(e.kind)}</div><div class="epayload">${esc(JSON.stringify(e.payload))}</div></div></div>`).join('')}
+function renderReturn(){const rs=document.getElementById('returnStatus');if(lastReceipt){rs.className='notice '+(lastReceipt.returned?'pass':'fail');rs.textContent=lastReceipt.returned?'RETURNED — replayable receipt emitted.':'INCOMPLETE — residue remains explicit.';document.getElementById('receipt').textContent=JSON.stringify(lastReceipt,null,2)}else{rs.className='notice';rs.textContent='No RETURN yet.';document.getElementById('receipt').textContent='{}'}}
+function renderWhyNot(){const reasons=[];if(planResult?.rejections)reasons.push(...planResult.rejections);if(!world.authority.has('self'))reasons.unshift({action:'ALL SELF ACTIONS',reason:'authority self is currently absent'});document.getElementById('whyNot').innerHTML=reasons.slice(0,9).map(x=>`<div class="ob"><div class="obhead"><b>${esc(x.action)}</b></div><small>${esc(x.reason)}</small></div>`).join('')||'<div class="sub">Nothing rejected at the current aperture.</div>';document.getElementById('footerText').textContent=pendingEvidence?'record evidence; then the system replans.':targetReached()?'target satisfied.':selectedRoute?`next: ${selectedRoute.path[0]}`:'PLAN from current WORLD.'}
+
+function switchView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('centerTitle').textContent=v.toUpperCase()}
+function runSelfTest(){const results=[];function t(name,fn){try{results.push([name,!!fn()])}catch(e){results.push([name,false,e.message])}}
+ const oldKey=document.getElementById('cassetteSelect').value,oldPolicy=policyName;
+ loadCassette('archive'); t('cold WORLD reconstructed from events',()=>fact('source_packet_loaded')&&ledger.some(e=>e.kind==='LOAD')); plan();t('planner exposes a route',()=>selectedRoute?.path?.[0]==='extract_fragments');executeOne();t('one action causes replan instead of route autoplay',()=>world.actions.length===1 && selectedRoute?.path?.[0]==='verify_source_trace');executeOne();t('verifier waits for observed evidence',()=>pendingEvidence?.obligation==='evidence/source_trace');recordEvidence(false);t('rejected evidence creates fallback route',()=>fact('source_trace_gap')&&selectedRoute?.path?.[0]==='recover_source_spans');t('producer cannot launder rejected evidence',()=>!selectedRoute?.path?.includes('extract_fragments'));
+ injectChange();t('execution authority can be revoked',()=>!world.authority.has('self')&&selectedRoute===null);injectChange();t('authority restoration replans',()=>world.authority.has('self')&&!!selectedRoute);
+ const a=getAction('recover_source_spans');t('declared reversal contract exists',()=>a.reversible&&!!a.rollback);
+ loadCassette('model');plan();executeOne();executeOne();recordEvidence(false);t('physical rejection leaves model-fit obligation independent',()=>obligation('position/verify').status==='REJECTED'&&obligation('model/recalibrate').status==='OPEN');t('physical rejection replans to manual fallback',()=>selectedRoute?.path?.[0]==='manual_adjust');
+ const pass=results.filter(x=>x[1]).length;document.getElementById('selftest').className='notice '+(pass===results.length?'pass':'fail');document.getElementById('selftest').innerHTML=`<b>${pass}/${results.length} PASS</b><br>`+results.map(x=>`${x[1]?'✓':'×'} ${esc(x[0])}`).join('<br>');loadCassette(oldKey);policyName=oldPolicy;populatePolicies();render();return results}
+window.__motherSelfTest=runSelfTest;
+
+// UI wiring
+const csel=document.getElementById('cassetteSelect');for(const [k,c] of Object.entries(CASSETTES)){const o=document.createElement('option');o.value=k;o.textContent=c.title;csel.appendChild(o)}
+csel.onchange=()=>loadCassette(csel.value);document.getElementById('policySelect').onchange=e=>{policyName=e.target.value;planResult=null;selectedRoute=null;setRunState('REPLAN');plan()};
+document.getElementById('planBtn').onclick=plan;document.getElementById('stepBtn').onclick=executeOne;document.getElementById('supportBtn').onclick=()=>recordEvidence(true);document.getElementById('rejectBtn').onclick=()=>recordEvidence(false);document.getElementById('injectBtn').onclick=injectChange;document.getElementById('rollbackBtn').onclick=rollbackLast;document.getElementById('resetBtn').onclick=()=>loadCassette(csel.value);document.getElementById('exportCassetteBtn').onclick=()=>download(cassette.id.replaceAll('/','_')+'.json',cassette);document.getElementById('downloadReceiptBtn').onclick=()=>lastReceipt&&download('one-return-receipt.json',lastReceipt);document.getElementById('runTestBtn').onclick=runSelfTest;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));document.getElementById('boundBtn').onclick=()=>{const a=document.getElementById('app');a.classList.toggle('bound');document.getElementById('boundBtn').textContent=a.classList.contains('bound')?'UNBOUND':'BOUND'};
+
+loadCassette('archive');
+</script>
+</body>
+</html>

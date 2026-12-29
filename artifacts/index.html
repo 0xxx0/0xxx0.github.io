@@ -1,26 +1,76 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b0f">
-<title>FIELD / ARTIFACTS</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Artifacts · Field Index</title>
 <style>
-:root{color-scheme:dark;--bg:#090b0f;--panel:#0e1116;--ink:#f2f4f5;--mut:#8c96a2;--line:#29313b;--hot:#ef7b4e;--cool:#77bce8;--ok:#98d49b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}*{box-sizing:border-box;border-radius:0}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:11px/1.45 var(--mono)}body{padding:14px}a{color:inherit;text-decoration:none}main{max-width:1080px;margin:auto}header{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;padding:20px 0 12px;border-bottom:1px solid var(--line)}.ey{font-size:8px;letter-spacing:.18em;color:var(--mut)}h1{font:780 clamp(38px,8vw,76px)/.88 system-ui,sans-serif;letter-spacing:-.065em;margin:6px 0 12px}.lede{max-width:78ch;color:var(--mut)}.lede b{color:var(--ink);font-weight:600}.back{border:1px solid var(--line);padding:8px 10px}.status{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:12px 0}.status>div{padding:9px;border-right:1px solid var(--line)}.status>div:last-child{border-right:0}.status b{display:block;font-size:15px}.status span{font-size:7px;letter-spacing:.12em;color:var(--mut)}.group{margin-top:22px}.group h2{font-size:8px;letter-spacing:.17em;color:var(--cool);margin:0 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}article{background:var(--panel);padding:12px;min-height:132px;display:flex;flex-direction:column}.meta{font-size:7px;letter-spacing:.11em;color:var(--mut)}article h3{font:720 15px/1.15 system-ui;margin:8px 0}article p{color:var(--mut);margin:0;flex:1}.open{margin-top:13px;padding-top:8px;border-top:1px solid var(--line);font-size:8px;letter-spacing:.1em;color:var(--hot)}.basis{display:inline-block;border:1px solid var(--line);padding:2px 5px;margin-left:5px;color:var(--mut)}.warn{margin-top:15px;padding:10px;border-left:2px solid var(--hot);color:var(--mut)}.warn b{color:var(--ink)}.error{border:1px solid #814b55;padding:12px;color:#efa0aa}@media(max-width:600px){header{grid-template-columns:1fr}.status{grid-template-columns:1fr}.status>div{border-right:0;border-bottom:1px solid var(--line)}.status>div:last-child{border-bottom:0}}
+*{box-sizing:border-box}body{background:#121614;color:#eeeede;margin:0;font:16px/1.4 system-ui,sans-serif;--sub:#afbbaf;--line:#39423b;--lime:#d6f699}
+main{max-width:950px;margin:auto;padding:0 16px 60px}a{color:inherit;text-decoration:none}nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav,footer{font:12px monospace;padding:16px 0;color:var(--sub)}nav a,footer a{padding:9px 0}nav a:last-child{color:var(--lime)}
+h1{font-size:clamp(34px,7vw,64px);line-height:1;letter-spacing:-.055em;margin:10px 0 18px}
+#quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+#quick img{width:100%;aspect-ratio:1.68;object-fit:cover;display:block;margin-bottom:9px;background:#e4e7cb}
+#quick b{font-size:clamp(13px,2.6vw,20px)}small{font:12px/1.5 system-ui;display:block;color:var(--sub)}
+input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:0;background:#1b221d;min-height:44px}
+input{display:block;width:100%;padding:12px;font-size:16px}button{padding:7px 7px;font-size:13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--lime);color:#182817}#filters{display:flex;gap:3px;flex-wrap:wrap;padding:10px 0}
+.row{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:55px;padding:11px 2px;overflow-wrap:anywhere}
+.row small{margin-top:4px}.row span{flex:1}.row em{font:11px monospace;color:var(--lime)}
+a:hover,summary:hover{color:var(--lime)}.row:hover{background:#1c251d}summary{padding:15px 0;cursor:pointer;border-top:1px solid var(--line)}
+output,details{color:var(--sub)}output{display:block;margin:8px 0 12px;font:12px monospace}
+:focus-visible{outline:3px solid #ffc974;outline-offset:2px}footer{border-top:1px solid var(--line)}[hidden]{display:none!important}
 </style>
-</head>
-<body>
 <main>
-<header><div><div class="ey">FIELD INDEX / RETAINED OUTPUTS</div><h1>ARTIFACTS</h1><div class="lede">Search by name or filename. <a href="/20261007-art-atlas/#studio">Preview and refine in Art Atlas →</a></div></div><a class="back" href="/">← FIELD</a></header>
-<div class="status"><div><span>CATALOG</span><b id="catalogState">LOADING</b></div><div><span>ENTRIES</span><b id="entryCount">—</b></div><div><span>RULE</span><b>NO EVIDENCE → NO CLAIM</b></div></div>
-<nav style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0"><a class="back" href="/forge/">FORGE →</a><a class="back" href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer">PRIVATE ARTIFACTS ↗</a><a class="back" href="https://forge-pages.metaname.chatgpt.site/#tracks" rel="noreferrer">MUSIC · SIGN IN ↗</a><input id="findArt" type="search" aria-label="Find an artifact" placeholder="Find an artifact…" style="background:var(--panel);color:inherit;border:1px solid var(--line);padding:10px;flex:1;min-width:170px"></nav>
-<div id="groups"></div><details><summary>History · Projection Bench</summary>The former “INTERFACE GENOME 0.1” synthetic breeding demo has been replaced by Projection Bench 0.2.</details>
+<nav><a href="/">← FIELD INDEX</a><a href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer">Private collection ↗</a></nav>
+<h1>Artifacts</h1>
+<div id="quick">
+<a href="/converge/"><img alt="" src="/converge/tiles-repeat.svg"><b>Make</b><small>Tiles → paper</small></a>
+<a href="/artifacts/works/atlas.html"><img alt="" src="/20261007-art-atlas/plates/fan.webp"><b>Atlas</b><small>Painting → fan</small></a>
+<a href="/artifacts/works/confluence-fold.html"><img alt="" src="/20261007-art-atlas/plates/city.webp"><b>Confluence</b><small>Review the work</small></a>
+</div>
+<input type="search" id="findArt" aria-label="Search artifacts" placeholder="Find by name, file or task…" autocomplete="off">
+<div id="filters" aria-label="Filter by collection"></div>
+<output id="count">Loading…</output><section id="groups"></section>
+<details id="other"><summary>Earlier versions</summary><div></div></details>
+<details id="notes"><summary>Sources without public pages</summary><div></div></details>
+<footer><a href="/20261007-art-atlas/#studio">Art Atlas studio</a><a href="/forge/">Forge</a><a href="https://forge-pages.metaname.chatgpt.site/#tracks" rel="noreferrer">Music · sign in</a><a href="./catalog.json">Catalog JSON</a></footer>
+<details><summary>About this collection</summary>NO EVIDENCE → NO CLAIM. A listed page may be an experiment. The former “INTERFACE GENOME 0.1” synthetic breeding demo has been replaced by Projection Bench 0.2. Web editions can omit private references or include compatibility fixes. The top illustrations use the tile repeat and Art Atlas plates.</details>
 </main>
 <script>
-(()=>{'use strict';const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ORDER=['ROUTE','LIBRARY_INDEX','RETAINED_NAME','QUARANTINE'];const TITLE={ROUTE:'PUBLIC / EXACT ROUTE',LIBRARY_INDEX:'LIBRARY / INDEXED SOURCE',RETAINED_NAME:'RETAINED NAME / LOCATION NOT ASSERTED',QUARANTINE:'QUARANTINE'};
-async function load(){try{const r=await fetch('./catalog.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=await r.json();$('#catalogState').textContent=c.schema||'OK';$('#entryCount').textContent=String(c.entries?.length||0);const root=$('#groups');root.innerHTML='';ORDER.forEach(basis=>{const rows=(c.entries||[]).filter(x=>x.basis===basis);if(!rows.length)return;const s=document.createElement('section');s.className='group';s.innerHTML=`<h2>${esc(TITLE[basis]||basis)}</h2><div class="grid"></div>`;const g=s.querySelector('.grid');rows.forEach(x=>{const a=document.createElement('article');a.innerHTML=`<div class="meta">${esc(x.state)} <span class="basis">${esc(x.basis)}</span></div><h3>${esc(x.label)}</h3><p>${esc(x.note||'')}</p>${x.location?`<a class="open" href="${esc(x.location)}">OPEN EXACT ROUTE →</a><a class="open" href="/20261007-art-atlas/?work=${encodeURIComponent(x.location)}#studio">VIEW IN ATLAS →</a>`:'<div class="open">NO PUBLIC LOCATION ASSERTED</div>'}`;g.appendChild(a)});root.appendChild(s)});}catch(e){$('#catalogState').textContent='FAILED';$('#groups').innerHTML=`<div class="error">catalog load failed · ${esc(e?.message||e)} · no synthetic fallback</div>`}}
-const find=$('#findArt');function filter(){let count=0;document.querySelectorAll('.group').forEach(g=>{let shown=0;g.querySelectorAll('article').forEach(a=>{let match=a.textContent.toLowerCase().includes(find.value.trim().toLowerCase());a.style.display=match?'':'none';if(match)shown++});g.hidden=!shown;count+=shown});$('#entryCount').textContent=count}find.oninput=filter;load().then(filter);})();
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s),find=$('#findArt'),params=new URLSearchParams(location.search);
+let filter=params.get('group')||'All',items=[];
+find.value=params.get('q')||'';
+const filters=['All','Make','Atlas','Read','Play','Work','Code'];
+if(!filters.includes(filter))filter='All';
+for(const name of filters){
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{filter=name;draw()};$('#filters').append(b)
+}
+function row(x){
+ const a=document.createElement(x.location?'a':'div'),s=document.createElement('span'),n=document.createElement('small');
+ a.className='row';s.textContent=x.label;a.append(s);
+ n.textContent=x.note||x.source||x.location||x.basis;s.append(n);
+ if(x.location){
+  a.href=x.location;const em=document.createElement('em');em.textContent=x.section+' ↗';a.append(em)
+ }
+ return a
+}
+function draw(){
+ const q=find.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const url=new URL(location.href);for(const [k,v] of [['group',filter==='All'?'':filter],['q',find.value]])v?url.searchParams.set(k,v):url.searchParams.delete(k);
+ history.replaceState(null,'',url);
+ for(const b of $('#filters').children)b.setAttribute('aria-pressed',String(b.textContent===filter));
+ const hit=items.filter(x=>(filter==='All'||x.section===filter)&&q.every(w=>x.search.includes(w)));
+ const live=hit.filter(x=>x.location),note=hit.filter(x=>!x.location),fold=!q.length;
+ const top=live.filter(x=>!fold||!x.earlier),rest=live.filter(x=>fold&&x.earlier);
+ $('#quick').hidden=!!q.length||filter!=='All';
+ $('#count').textContent=live.length+' pages'+(rest.length?' · '+rest.length+' earlier version'+(rest.length===1?'':'s')+' below':'')+(live.length?'':' · clear search or try another group');
+ $('#groups').replaceChildren(...top.map(row));
+ for(const [selector,list,title] of [['#other',rest,'Earlier versions'],['#notes',note,'Sources without public pages']]){
+  const d=$(selector);d.hidden=!list.length;d.querySelector('summary').textContent=title+' · '+list.length;
+  d.querySelector('div').replaceChildren(...list.map(row))
+ }
+}
+fetch('./catalog.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{
+ items=c.entries.map(x=>({...x,search:[x.source,x.label,x.location,x.note,x.section].join(' ').toLowerCase()}));
+ find.oninput=draw;draw()
+}).catch(()=>$('#count').textContent='Catalog unavailable. The three links above still work.')
+</script></html>

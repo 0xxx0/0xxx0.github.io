@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WAKE SWITCHBOARD v0.1</title>
+  <style>
+    :root {
+      --void: #09090d;
+      --ink: #f0ecdf;
+      --muted: #aaa69c;
+      --blue: #2448ff;
+      --red: #cf3b2e;
+      --gold: #bb9550;
+      --panel: #111116;
+      --line: #36343b;
+      --soft: #1a1920;
+      --focus: #9aacff;
+      --stage-hue: var(--blue);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--void); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 74% 12%, rgba(36,72,255,.11), transparent 32rem),
+        var(--void);
+      color: var(--ink);
+      font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    button, input, textarea, select {
+      color: var(--ink);
+      background: #0c0c11;
+      border: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    button {
+      min-height: 42px;
+      padding: .65rem .82rem;
+      cursor: pointer;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    button:hover { border-color: var(--ink); }
+    button[aria-pressed="true"], button.primary { background: var(--ink); color: var(--void); }
+    button.danger:hover { border-color: var(--red); color: #ff877c; }
+
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: .76rem;
+    }
+
+    textarea { min-height: 94px; resize: vertical; }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: .73rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    label > input, label > textarea, label > select { margin-top: .42rem; }
+    input::placeholder, textarea::placeholder { color: #6f6b70; }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(210px, 1fr) auto;
+      gap: 1rem;
+      align-items: end;
+      padding: 1.15rem 1.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; gap: .85rem; align-items: center; }
+    .brand h1 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.32rem); letter-spacing: .14em; }
+    .brand small { color: var(--gold); }
+
+    .ring {
+      --gap: 38deg;
+      position: relative;
+      width: 48px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: conic-gradient(var(--stage-hue) 0 calc(360deg - var(--gap)), transparent 0);
+      transform: rotate(-70deg);
+      flex: 0 0 auto;
+    }
+
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--void);
+    }
+
+    .top-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .45rem; }
+
+    main {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr) 230px;
+      min-height: 0;
+    }
+
+    .stage-rail {
+      border-right: 1px solid var(--line);
+      padding: 1rem .75rem;
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+
+    .stage-tab {
+      display: grid;
+      grid-template-columns: 1.8rem 1fr;
+      align-items: center;
+      text-align: left;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .stage-tab span:first-child { color: var(--gold); }
+    .stage-tab[aria-selected="true"] { border-color: var(--stage-hue); background: rgba(36,72,255,.08); }
+
+    .stage-area {
+      min-width: 0;
+      padding: clamp(1rem, 3vw, 2.7rem);
+      overflow-y: auto;
+    }
+
+    .stage-panel { display: none; max-width: 860px; margin: 0 auto; }
+    .stage-panel.active { display: block; animation: appear 150ms ease-out; }
+
+    @keyframes appear { from { opacity: 0; transform: translateY(3px); } }
+
+    .kicker { color: var(--gold); letter-spacing: .15em; text-transform: uppercase; font-size: .72rem; }
+    .stage-panel h2 { margin: .35rem 0 .2rem; font: 500 clamp(2.1rem, 8vw, 5.6rem)/.95 Georgia, serif; letter-spacing: -.035em; }
+    .stage-panel .law { max-width: 60ch; color: var(--muted); margin: .6rem 0 2rem; }
+
+    .grid { display: grid; gap: 1rem; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      background: rgba(17,17,22,.76);
+      padding: 1rem;
+    }
+
+    .card h3 { margin: 0 0 .8rem; font-size: .84rem; letter-spacing: .1em; text-transform: uppercase; }
+    .stack { display: grid; gap: .9rem; }
+
+    .model {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .7rem;
+      align-items: start;
+      padding: .85rem 0;
+      border-top: 1px dashed var(--line);
+    }
+    .model:first-child { border-top: 0; padding-top: 0; }
+    .model-fields { display: grid; gap: .65rem; }
+    .icon-button { min-width: 42px; padding: .45rem; }
+
+    .checkbox-line {
+      display: flex;
+      gap: .65rem;
+      align-items: center;
+      color: var(--ink);
+      font-size: .82rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .checkbox-line input { width: auto; margin: 0; accent-color: var(--blue); }
+
+    .stage-nav { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1.4rem; }
+
+    .sidecar {
+      border-left: 1px solid var(--line);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .sidecar h2 { font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; color: var(--gold); }
+    .trace-title { font: 500 1.35rem/1.15 Georgia, serif; margin: 1rem 0 .5rem; word-break: break-word; }
+    .quiet { color: var(--muted); font-size: .78rem; }
+
+    .readout { display: grid; gap: .55rem; margin: 1.25rem 0; }
+    .readout div { border-top: 1px solid var(--line); padding-top: .5rem; }
+    .readout dt { color: var(--muted); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; }
+    .readout dd { margin: .18rem 0 0; font-size: .8rem; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .7rem 1.3rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .7rem;
+    }
+
+    dialog {
+      width: min(820px, calc(100vw - 2rem));
+      max-height: calc(100vh - 2rem);
+      padding: 0;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(0,0,0,.74); backdrop-filter: blur(3px); }
+    .dialog-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .8rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .dialog-head h2 { margin: 0; font-size: .86rem; letter-spacing: .12em; text-transform: uppercase; }
+    .dialog-body { padding: 1rem; overflow: auto; }
+
+    .seed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .seed { border: 1px solid var(--line); padding: .9rem; display: grid; gap: .65rem; }
+    .seed h3 { margin: 0; font: 500 1.15rem Georgia, serif; }
+    .seed p { margin: 0; color: var(--muted); font-size: .76rem; }
+
+    .yard-list { display: grid; gap: .6rem; }
+    .yard-item { border: 1px solid var(--line); padding: .8rem; display: grid; grid-template-columns: 1fr auto; gap: .7rem; }
+    .yard-item h3 { margin: 0; font-size: .9rem; }
+    .yard-item p { margin: .25rem 0 0; color: var(--muted); font-size: .72rem; }
+    .yard-actions { display: flex; gap: .35rem; align-items: start; }
+
+    .notice {
+      position: fixed;
+      left: 50%;
+      bottom: 1.3rem;
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      padding: .7rem .9rem;
+      background: var(--ink);
+      color: var(--void);
+      transition: 180ms ease;
+      z-index: 10;
+    }
+    .notice.show { transform: translate(-50%, 0); opacity: 1; }
+
+    #printSheet { display: none; }
+
+    @media (max-width: 930px) {
+      main { grid-template-columns: 132px minmax(0, 1fr); }
+      .sidecar { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      header { grid-template-columns: 1fr; align-items: start; }
+      .top-actions { justify-content: start; }
+      main { display: block; }
+      .stage-rail {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        background: rgba(9,9,13,.96);
+      }
+      .stage-tab { min-width: 82px; display: block; text-align: center; }
+      .stage-tab span:first-child { display: block; }
+      .stage-area { overflow: visible; }
+      .grid.two, .grid.three, .seed-grid { grid-template-columns: 1fr; }
+      footer { display: block; }
+      footer span { display: block; margin-top: .2rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @page { size: A4 landscape; margin: 8mm; }
+    @media print {
+      body { background: #fff; color: #000; }
+      .shell, dialog, .notice { display: none !important; }
+      #printSheet {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 190mm;
+        color: #000;
+        font: 7.2pt/1.25 ui-monospace, monospace;
+      }
+      .print-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.2pt solid #000; padding-bottom: 3mm; }
+      .print-head h1 { margin: 0; font: 18pt Georgia, serif; letter-spacing: .04em; }
+      .print-panels { display: grid; grid-template-columns: repeat(7, 1fr); }
+      .print-panel { padding: 3mm; border-right: .7pt dashed #777; overflow-wrap: anywhere; }
+      .print-panel:last-child { border-right: 0; }
+      .print-panel h2 { margin: 0 0 2mm; font: 12pt Georgia, serif; }
+      .print-panel h3 { margin: 2mm 0 .5mm; font-size: 6.5pt; text-transform: uppercase; letter-spacing: .07em; }
+      .print-panel p { margin: 0 0 1.5mm; white-space: pre-wrap; }
+      .print-foot { border-top: 1pt solid #000; padding-top: 2mm; display: flex; justify-content: space-between; }
+    }
+  /* narrow */@media screen and (max-width:680px){body *{min-width:0;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;max-width:100%}.fan{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:12px}input,select,button,textarea{max-width:100%}}</style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="ring" id="headerRing" aria-hidden="true"></div>
+        <div>
+          <h1>WAKE SWITCHBOARD <small>v0.1</small></h1>
+          <div class="quiet">one source · plural readings · one reversible move</div>
+        </div>
+      </div>
+      <div class="top-actions" aria-label="Trace actions">
+        <button type="button" id="newButton">New</button>
+        <button type="button" id="yardButton">Yard</button>
+        <button type="button" id="seedButton">Seed bank</button>
+        <button type="button" id="saveButton" class="primary">Save local</button>
+        <button type="button" id="exportButton">Export</button>
+        <button type="button" id="printButton">Fold / print</button>
+      </div>
+    </header>
+
+    <main>
+      <nav class="stage-rail" aria-label="Switchboard stages" role="tablist"></nav>
+
+      <section class="stage-area" aria-live="polite">
+        <article class="stage-panel active" data-stage="grain" role="tabpanel">
+          <div class="kicker">01 · contact before theory</div>
+          <h2>GRAIN</h2>
+          <p class="law">Begin with the smallest contact that can be pointed to. Name where it came from before deciding what it means.</p>
+          <div class="grid two">
+            <div class="card stack">
+              <label>Trace title
+                <input data-bind="title" placeholder="A short handle, not a verdict">
+              </label>
+              <label>Raw contact
+                <textarea data-bind="grain.contact" placeholder="What happened, appeared, repeated, resisted, or changed?"></textarea>
+              </label>
+              <label>Immediate context
+                <textarea data-bind="grain.context" placeholder="Where and when did the contact occur? What was already in motion?"></textarea>
+              </label>
+            </div>
+            <div class="card stack">
+              <h3>Provenance</h3>
+              <label>Source kind
+                <select data-bind="source.kind">
+                  <option value="direct">direct observation</option>
+                  <option value="document">document / artifact</option>
+                  <option value="conversation">conversation</option>
+                  <option value="memory">memory</option>
+                  <option value="report">reported by another</option>
+                  <option value="generated">generated proposal</option>
+                </select>
+              </label>
+              <label>Source reference
+                <textarea data-bind="source.reference" placeholder="Filename, date, place, speaker, or other recoverable reference"></textarea>
+              </label>
+              <label class="checkbox-line"><input type="checkbox" data-bind="source.visible"> Keep source visible through every turn</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-panel" data-stage="cut" role="tabpanel">
+          <div class="kicker">02 · provenance is not certainty</div>
+          <h2>CUT</h2>
+          <p class="law">Separate the contact from the claim being made about it. A label names the route of knowing; it does not make the claim true.</p>
+          <div class="grid two">
+            <div class="card stack">
+              <label>Claim
+                <textarea data-bind="cut.claim" placeholder="The sentence currently asking to be believed"></textarea>
+              </label>
+              <label>Claim type
+                <select data-bind="cut.type">
+                  <option value="sensed">sensed / observed</option>
+                  <option value="remembered">remembered</option>
+                  <option value="inferred">inferred</option>
+                  <option value="reported">reported</option>
+                  <option value="predicted">predicted</option>
+                  <option value="tested">tested</option>
+                </select>
+              </label>
+            </div>
+            <div class="card stack">
+              <label>What the claim leaves out
+                <textarea data-bind="cut.omission" placeholder="Unseen conditions, missing voices, absent measurements, other timescales"></textarea>
+              </label>
+              <label>Confidence boundary
+                <textarea data-bind="cut.boundary" placeholder="What would be too strong to say from this source alone?"></textarea>
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-panel" data-stage="hold" role="tabpanel">
+          <div class="kicker">03 · no view is the master record</div>
+          <h2>HOLD</h2>
+          <p class="law">Keep perspectives and models separate long enough to learn from their mismatch. WE is a named temporary overlap, never an automatic consensus.</p>
+          <div class="grid three">
+            <label>I — situated view<textarea data-bind="hold.I" placeholder="What can I see, do, or misread from here?"></textarea></label>
+            <label>You — addressed view<textarea data-bind="hold.You" placeholder="What might the addressed person see or need?"></textarea></label>
+            <label>They — outside view<textarea data-bind="hold.They" placeholder="What could an observer, institution, or future reader notice?"></textarea></label>
+          </div>
+          <div class="card stack" style="margin-top:1rem">
+            <label class="checkbox-line"><input type="checkbox" data-bind="hold.weEnabled"> Enable a temporary WE</label>
+            <label id="weLabel">Exact overlap and expiry
+              <textarea data-bind="hold.weOverlap" placeholder="We overlap only for this action / interval / test. The overlap ends when…"></textarea>
+            </label>
+          </div>
+          <div class="card" style="margin-top:1rem">
+            <h3>Live models · 2–4</h3>
+            <div id="modelList"></div>
+            <button type="button" id="addModelButton">+ add model</button>
+          </div>
+        </article>
+
+        <article class="stage-panel" data-stage="turn" role="tabpanel">
+          <div class="kicker">04 · change what counts as a move</div>
+          <h2>TURN</h2>
+          <p class="law">Rotate one axis. The source stays named; the frame changes. The aim is not novelty but an alternative that can fail differently.</p>
+          <div class="grid two">
+            <div class="card stack">
+              <label>Axis
+                <select data-bind="turn.axis" id="turnAxis">
+                  <option value="scale">scale — body / object / room / system</option>
+                  <option value="time">time — now / later / recurrence / duration</option>
+                  <option value="medium">medium — word / image / sound / object / action</option>
+                  <option value="participant">participant — who can move or answer</option>
+                  <option value="success">success metric — what would count as working</option>
+                  <option value="boundary">boundary — what is inside / outside the sample</option>
+                </select>
+              </label>
+              <label>Before the turn
+                <textarea data-bind="turn.before" placeholder="The current frame, default move, or self-confirming rule"></textarea>
+              </label>
+            </div>
+            <div class="card stack">
+              <label>After the turn
+                <textarea data-bind="turn.after" id="turnAfter" placeholder="The same source under one changed axis"></textarea>
+              </label>
+              <button type="button" id="rotatePromptButton">Offer a turn prompt</button>
+              <p class="quiet" id="turnPrompt">Choose an axis. Keep the source. Change one permission.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-panel" data-stage="act" role="tabpanel">
+          <div class="kicker">05 · admiration is not transfer</div>
+          <h2>ACT</h2>
+          <p class="law">Assign one small operation in a new context. Make it ordinary, bounded, and reversible enough that the result can teach you something.</p>
+          <div class="grid two">
+            <div class="card stack">
+              <label>Smallest move
+                <textarea data-bind="act.move" placeholder="One action that can happen now without redesigning the whole system"></textarea>
+              </label>
+              <label>Assigned function
+                <textarea data-bind="act.function" placeholder="What exact job does this move perform?"></textarea>
+              </label>
+            </div>
+            <div class="card stack">
+              <label>New context
+                <textarea data-bind="act.context" placeholder="Where will the operator be tried outside its source context?"></textarea>
+              </label>
+              <label>Reversible by
+                <textarea data-bind="act.reversible" placeholder="How can the move be undone, stopped, or returned to baseline?"></textarea>
+              </label>
+              <label>Failure condition
+                <textarea data-bind="act.failure" placeholder="What observable result would show this move did not transfer?"></textarea>
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-panel" data-stage="trace" role="tabpanel">
+          <div class="kicker">06 · preserve the difference</div>
+          <h2>TRACE</h2>
+          <p class="law">Record before, intervention, and after. The useful result may be a failed model, a named remainder, or a larger option-space—not a win.</p>
+          <div class="grid three">
+            <label>Before<textarea data-bind="trace.before" placeholder="What was the state before the move?"></textarea></label>
+            <label>Changed<textarea data-bind="trace.changed" placeholder="What operation actually occurred?"></textarea></label>
+            <label>After<textarea data-bind="trace.after" placeholder="What is observably different now?"></textarea></label>
+          </div>
+          <div class="grid two" style="margin-top:1rem">
+            <div class="card stack">
+              <label>Option-space
+                <select data-bind="trace.options">
+                  <option value="unknown">not yet known</option>
+                  <option value="opened">more live moves</option>
+                  <option value="changed">different moves</option>
+                  <option value="narrowed">fewer, clearer moves</option>
+                  <option value="closed">no useful move opened</option>
+                </select>
+              </label>
+              <label class="checkbox-line"><input type="checkbox" data-bind="trace.modelChanged"> At least one model changed or failed</label>
+              <label class="checkbox-line"><input type="checkbox" data-bind="trace.sourceRemained"> The source remained nameable</label>
+            </div>
+            <div class="card stack">
+              <label>Remainder
+                <textarea data-bind="trace.remainder" placeholder="What did not resolve, transfer, or fit—and should remain visible?"></textarea>
+              </label>
+              <label>Next outside edge
+                <textarea data-bind="trace.outside" placeholder="What observation or participant lies outside this loop?"></textarea>
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-panel" data-stage="sleep" role="tabpanel">
+          <div class="kicker">07 · stop without erasure</div>
+          <h2>SLEEP</h2>
+          <p class="law">Choose the branch's real state. Sleep is not failure and quarry is not canon. A wake condition must be concrete enough to recognize later.</p>
+          <div class="grid two">
+            <div class="card stack">
+              <label>Portfolio state
+                <select data-bind="sleep.state">
+                  <option value="wake-now">WAKE NOW — active work</option>
+                  <option value="let-sleep">LET SLEEP — retain without attention</option>
+                  <option value="recover-if-needed">RECOVER IF NEEDED — archive with route back</option>
+                  <option value="quarry">QUARRY — fragments may be sampled; branch is not active</option>
+                </select>
+              </label>
+              <label>Wake condition
+                <textarea data-bind="sleep.wakeCondition" placeholder="Two independent contacts, or one strong contact plus what concrete opportunity?"></textarea>
+              </label>
+            </div>
+            <div class="card stack">
+              <label>What must not transfer
+                <textarea data-bind="sleep.nonTransfer" placeholder="Lore, assumptions, identities, aesthetics, or claims that stay in their source context"></textarea>
+              </label>
+              <label>Recovery route
+                <textarea data-bind="sleep.recovery" placeholder="Filename, export, physical location, or search phrase that can retrieve this later"></textarea>
+              </label>
+              <button type="button" class="primary" id="finalSaveButton">Save state to the yard</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="stage-nav">
+          <button type="button" id="previousButton">← previous</button>
+          <button type="button" id="nextButton">next →</button>
+        </div>
+      </section>
+
+      <aside class="sidecar" aria-label="Current trace readout">
+        <h2>Current trace</h2>
+        <div class="trace-title" id="summaryTitle">Untitled contact</div>
+        <div class="quiet" id="summaryId"></div>
+        <dl class="readout">
+          <div><dt>source</dt><dd id="summarySource">direct observation · unnamed</dd></div>
+          <div><dt>claim</dt><dd id="summaryClaim">sensed · unwritten</dd></div>
+          <div><dt>models held</dt><dd id="summaryModels">2 · none master</dd></div>
+          <div><dt>turn</dt><dd id="summaryTurn">scale · unturned</dd></div>
+          <div><dt>move</dt><dd id="summaryMove">unassigned</dd></div>
+          <div><dt>state</dt><dd id="summaryState">LET SLEEP</dd></div>
+        </dl>
+        <p class="quiet">Meaning may sleep. Provenance cannot.</p>
+      </aside>
+    </main>
+
+    <footer>
+      <span>LOCAL ONLY · NO NETWORK · NO MASTER RECORD</span>
+      <span>Keys: [ / ] stages · Ctrl/Cmd+S save · Esc close</span>
+    </footer>
+  </div>
+
+  <dialog id="seedDialog">
+    <div class="dialog-head"><h2>Sourced seed bank</h2><button type="button" data-close="seedDialog">Close</button></div>
+    <div class="dialog-body">
+      <p class="quiet">These bridges transfer an operator, never an entire mythology. Starting a seed creates a new local trace.</p>
+      <div class="seed-grid" id="seedGrid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="yardDialog">
+    <div class="dialog-head"><h2>The yard</h2><button type="button" data-close="yardDialog">Close</button></div>
+    <div class="dialog-body">
+      <p class="quiet">One trace can be open. The rest keep their state and wake condition.</p>
+      <div class="yard-list" id="yardList"></div>
+    </div>
+  </dialog>
+
+  <dialog id="exportDialog">
+    <div class="dialog-head"><h2>Export / import</h2><button type="button" data-close="exportDialog">Close</button></div>
+    <div class="dialog-body stack">
+      <p class="quiet">Exports contain only this trace. Import replaces the open trace only after confirmation.</p>
+      <div class="grid two">
+        <button type="button" id="jsonButton">Download JSON</button>
+        <button type="button" id="markdownButton">Download Markdown</button>
+      </div>
+      <label>Import a WAKE SWITCHBOARD JSON file
+        <input type="file" id="importInput" accept="application/json,.json">
+      </label>
+    </div>
+  </dialog>
+
+  <div class="notice" id="notice" role="status"></div>
+  <section id="printSheet" aria-hidden="true"></section>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'wake-switchboard-v0.1';
+    const STAGES = [
+      ['grain', 'GRAIN'], ['cut', 'CUT'], ['hold', 'HOLD'], ['turn', 'TURN'],
+      ['act', 'ACT'], ['trace', 'TRACE'], ['sleep', 'SLEEP']
+    ];
+    const CLAIM_TYPES = ['sensed', 'remembered', 'inferred', 'reported', 'predicted', 'tested'];
+    const SLEEP_LABELS = {
+      'wake-now': 'WAKE NOW', 'let-sleep': 'LET SLEEP',
+      'recover-if-needed': 'RECOVER IF NEEDED', quarry: 'QUARRY'
+    };
+    const TURN_PROMPTS = {
+      scale: [
+        'Move one level: object → room, room → system, system → one hand. What changes function?',
+        'Shrink the claim until it can be tested once. Then enlarge only the consequence.'
+      ],
+      time: [
+        'Replace the snapshot with an interval. What persists, arrives late, or disappears?',
+        'Read the same contact as recurrence rather than event. What becomes measurable?'
+      ],
+      medium: [
+        'If the sentence became an object or action, what would it have to do?',
+        'Move the relation into sound, image, or arrangement. What can the new medium reveal—and not claim?'
+      ],
+      participant: [
+        'Give the next move to the least represented participant. What permission changes?',
+        'Replace the observer with the maintainer. What now counts as evidence?'
+      ],
+      success: [
+        'If completion is the trap, what would a useful remainder look like?',
+        'Replace “confirmed” with “created one honest alternative.” What action follows?'
+      ],
+      boundary: [
+        'Name the nearest thing outside the sample. Let it challenge one model.',
+        'Move the wall: what was treated as context but is actually an active participant?'
+      ]
+    };
+
+    const SEEDS = [
+      {
+        title: 'Cassette / insert', source: 'maker-system bridge',
+        contact: 'One insert is expected to fit two incompatible contexts.',
+        claim: 'A stable interface may matter more than a universal container.', type: 'inferred',
+        operator: 'interoperability + graceful degradation',
+        nonTransfer: 'Product lore and presumed final form stay behind.',
+        wake: 'Two incompatible contexts require the same reversible interface.', axis: 'boundary'
+      },
+      {
+        title: 'Fan / DataDisc', source: 'rotational-object bridge',
+        contact: 'A physical rotation reveals a relation hidden in one fixed view.',
+        claim: 'Rotation can function as retrieval rather than decoration.', type: 'inferred',
+        operator: 'rotation as reading',
+        nonTransfer: 'Visual mythology stays in its source work.',
+        wake: 'A physical turn changes what can be retrieved or compared.', axis: 'medium'
+      },
+      {
+        title: 'CSOS provenance gate', source: 'coordination-system bridge',
+        contact: 'Several source types enter one decision with unequal visibility.',
+        claim: 'Synthesis without provenance hides the boundary of confidence.', type: 'inferred',
+        operator: 'visible provenance before synthesis',
+        nonTransfer: 'Institutional authority and global taxonomy stay behind.',
+        wake: 'A mixed-source claim needs origin, confidence, and omission kept visible.', axis: 'participant'
+      },
+      {
+        title: 'Temporary WE', source: 'Kagemusha / triple-frame bridge',
+        contact: 'Several views overlap long enough to perform one bounded action.',
+        claim: 'Coordination does not require ownership or permanent consensus.', type: 'inferred',
+        operator: 'temporary overlap with explicit expiry',
+        nonTransfer: 'Character identity and fictional continuity stay behind.',
+        wake: 'A shared action is blocked by pressure to collapse distinct views.', axis: 'participant'
+      },
+      {
+        title: 'Visible score', source: 'Prison Age metric bridge',
+        contact: 'A measure begins changing the behavior it claims only to observe.',
+        claim: 'Visibility can turn a measure into an instruction.', type: 'inferred',
+        operator: 'trace measurement effects',
+        nonTransfer: 'Setting, plot, and score mythology stay behind.',
+        wake: 'A metric alters the thing being measured.', axis: 'success'
+      },
+      {
+        title: 'Sleeper seed', source: 'Sleeper / Wake bridge',
+        contact: 'A dormant fragment matches a later operation without requiring story continuity.',
+        claim: 'A source can sleep while its tested operator remains retrievable.', type: 'inferred',
+        operator: 'explicit sleep state + wake condition',
+        nonTransfer: 'Narrative lore and hidden agendas stay behind.',
+        wake: 'Two independent contacts, or one strong contact plus a concrete opportunity.', axis: 'time'
+      },
+      {
+        title: 'Audible change', source: 'Rasa / sonification bridge',
+        contact: 'A transition is easier to notice as a sound relation than as a label.',
+        claim: 'Some changes become more legible when mapped across medium.', type: 'predicted',
+        operator: 'state change as acoustic evidence',
+        nonTransfer: 'Musical canon and stylistic identity stay behind.',
+        wake: 'A meaningful transition is visually or verbally hard to detect.', axis: 'medium'
+      },
+      {
+        title: 'Enacted mark', source: 'seal / glyph bridge',
+        contact: 'A small mark reliably cues a known action across contexts.',
+        claim: 'A mark can be a retrieval route when its action has been tested.', type: 'tested',
+        operator: 'mark → retrieval → enactment',
+        nonTransfer: 'Universal or mystical meaning stays behind.',
+        wake: 'The same simple mark cues a useful action in two contexts.', axis: 'medium'
+      }
+    ];
+
+    const uid = () => 'wake-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    const now = () => new Date().toISOString();
+    const clone = value => JSON.parse(JSON.stringify(value));
+    const text = value => String(value == null ? '' : value);
+
+    function blankTrace() {
+      const stamp = now();
+      return {
+        schema: 'wake-switchboard/0.1', id: uid(), title: '', created: stamp, updated: stamp,
+        source: { kind: 'direct', reference: '', visible: true },
+        grain: { contact: '', context: '' },
+        cut: { claim: '', type: 'sensed', omission: '', boundary: '' },
+        hold: {
+          I: '', You: '', They: '', weEnabled: false, weOverlap: '',
+          models: [
+            { reading: '', support: '', failure: '' },
+            { reading: '', support: '', failure: '' }
+          ]
+        },
+        turn: { axis: 'scale', before: '', after: '' },
+        act: { move: '', function: '', context: '', reversible: '', failure: '' },
+        trace: { before: '', changed: '', after: '', options: 'unknown', modelChanged: false, sourceRemained: true, remainder: '', outside: '' },
+        sleep: { state: 'let-sleep', wakeCondition: '', nonTransfer: '', recovery: '' }
+      };
+    }
+
+    function normalizeTrace(input) {
+      const base = blankTrace();
+      if (!input || typeof input !== 'object') return base;
+      const out = { ...base, ...input };
+      for (const key of ['source', 'grain', 'cut', 'hold', 'turn', 'act', 'trace', 'sleep']) {
+        out[key] = { ...base[key], ...(input[key] || {}) };
+      }
+      out.id = text(input.id) || base.id;
+      out.schema = 'wake-switchboard/0.1';
+      out.hold.models = Array.isArray(input.hold?.models)
+        ? input.hold.models.slice(0, 4).map(m => ({ reading: text(m?.reading), support: text(m?.support), failure: text(m?.failure) }))
+        : base.hold.models;
+      while (out.hold.models.length < 2) out.hold.models.push({ reading: '', support: '', failure: '' });
+      if (!CLAIM_TYPES.includes(out.cut.type)) out.cut.type = 'inferred';
+      if (!Object.hasOwn(SLEEP_LABELS, out.sleep.state)) out.sleep.state = 'let-sleep';
+      if (!Object.hasOwn(TURN_PROMPTS, out.turn.axis)) out.turn.axis = 'scale';
+      return out;
+    }
+
+    function getPath(object, path) {
+      return path.split('.').reduce((acc, key) => acc?.[key], object);
+    }
+
+    function setPath(object, path, value) {
+      const keys = path.split('.');
+      const final = keys.pop();
+      const target = keys.reduce((acc, key) => acc[key], object);
+      target[final] = value;
+    }
+
+    function cleanFileName(value) {
+      return (text(value).trim() || 'wake-trace').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '').slice(0, 60);
+    }
+
+    function loadStore() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const traces = Array.isArray(parsed.traces) ? parsed.traces.map(normalizeTrace) : [];
+        return { activeId: text(parsed.activeId), traces };
+      } catch (_) {
+        return { activeId: '', traces: [] };
+      }
+    }
+
+    function writeStore(store) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    let store = loadStore();
+    let state = normalizeTrace(store.traces.find(item => item.id === store.activeId) || store.traces[0] || blankTrace());
+    let stageIndex = 0;
+    let noticeTimer = 0;
+
+    const rail = document.querySelector('.stage-rail');
+    const panels = [...document.querySelectorAll('.stage-panel')];
+    const notice = document.getElementById('notice');
+
+    function announce(message) {
+      notice.textContent = message;
+      notice.classList.add('show');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => notice.classList.remove('show'), 1800);
+    }
+
+    function makeRail() {
+      rail.innerHTML = STAGES.map(([id, label], index) =>
+        `<button type="button" class="stage-tab" role="tab" data-index="${index}" aria-selected="${index === 0}" aria-controls="panel-${id}"><span>0${index + 1}</span><span>${label}</span></button>`
+      ).join('');
+      panels.forEach(panel => panel.id = 'panel-' + panel.dataset.stage);
+      rail.addEventListener('click', event => {
+        const button = event.target.closest('[data-index]');
+        if (button) showStage(Number(button.dataset.index));
+      });
+    }
+
+    function showStage(index) {
+      stageIndex = Math.max(0, Math.min(STAGES.length - 1, index));
+      [...rail.children].forEach((button, i) => button.setAttribute('aria-selected', String(i === stageIndex)));
+      panels.forEach((panel, i) => panel.classList.toggle('active', i === stageIndex));
+      document.documentElement.style.setProperty('--stage-hue', stageIndex === 5 ? 'var(--red)' : stageIndex === 6 ? 'var(--gold)' : 'var(--blue)');
+      document.getElementById('previousButton').disabled = stageIndex === 0;
+      document.getElementById('nextButton').disabled = stageIndex === STAGES.length - 1;
+      document.querySelector('.stage-area').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderBindings() {
+      document.querySelectorAll('[data-bind]').forEach(element => {
+        const value = getPath(state, element.dataset.bind);
+        if (element.type === 'checkbox') element.checked = Boolean(value);
+        else element.value = text(value);
+      });
+      document.getElementById('weLabel').hidden = !state.hold.weEnabled;
+    }
+
+    function renderModels() {
+      const list = document.getElementById('modelList');
+      list.innerHTML = state.hold.models.map((model, index) => `
+        <div class="model" data-model="${index}">
+          <div class="model-fields">
+            <label>Model ${index + 1} · reading<textarea data-model-bind="reading" placeholder="A live explanation or interpretation">${escapeHtml(model.reading)}</textarea></label>
+            <label>Support<textarea data-model-bind="support" placeholder="What in the source makes this model plausible?">${escapeHtml(model.support)}</textarea></label>
+            <label>Failure condition<textarea data-model-bind="failure" placeholder="What would make this model change or fail?">${escapeHtml(model.failure)}</textarea></label>
+          </div>
+          <button type="button" class="icon-button danger" data-remove-model="${index}" aria-label="Remove model ${index + 1}" ${state.hold.models.length <= 2 ? 'disabled' : ''}>×</button>
+        </div>`).join('');
+      document.getElementById('addModelButton').disabled = state.hold.models.length >= 4;
+    }
+
+    function escapeHtml(value) {
+      return text(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    function short(value, fallback, limit = 88) {
+      const clean = text(value).trim().replace(/\s+/g, ' ');
+      return clean ? (clean.length > limit ? clean.slice(0, limit - 1) + '…' : clean) : fallback;
+    }
+
+    function renderSummary() {
+      document.getElementById('summaryTitle').textContent = short(state.title, 'Untitled contact', 54);
+      document.getElementById('summaryId').textContent = state.id;
+      document.getElementById('summarySource').textContent = `${state.source.kind} · ${short(state.source.reference, 'unnamed', 52)}`;
+      document.getElementById('summaryClaim').textContent = `${state.cut.type} · ${short(state.cut.claim, 'unwritten', 52)}`;
+      document.getElementById('summaryModels').textContent = `${state.hold.models.length} · none master`;
+      document.getElementById('summaryTurn').textContent = `${state.turn.axis} · ${short(state.turn.after, 'unturned', 52)}`;
+      document.getElementById('summaryMove').textContent = short(state.act.move, 'unassigned', 52);
+      document.getElementById('summaryState').textContent = SLEEP_LABELS[state.sleep.state];
+      const gap = Math.max(22, 74 - state.hold.models.length * 8 + (state.trace.outside.trim() ? 0 : 12));
+      document.getElementById('headerRing').style.setProperty('--gap', gap + 'deg');
+    }
+
+    function renderAll() {
+      renderBindings();
+      renderModels();
+      renderSummary();
+    }
+
+    function hasContent(trace) {
+      return Boolean(trace.title.trim() || trace.grain.contact.trim() || trace.cut.claim.trim());
+    }
+
+    function saveTrace(message = true) {
+      if (!state.source.reference.trim()) {
+        showStage(0);
+        announce('Name a recoverable source before saving.');
+        document.querySelector('[data-bind="source.reference"]').focus();
+        return false;
+      }
+      state.updated = now();
+      const index = store.traces.findIndex(item => item.id === state.id);
+      if (index >= 0) store.traces[index] = clone(state);
+      else store.traces.unshift(clone(state));
+      store.activeId = state.id;
+      writeStore(store);
+      renderSummary();
+      if (message) announce('Saved locally. No data left this device.');
+      return true;
+    }
+
+    function newTrace(candidate) {
+      const occupied = hasContent(state);
+      if (occupied && !confirm('Open a new trace? The current trace will be saved locally first.')) return;
+      if (occupied && !saveTrace(false)) return;
+      state = normalizeTrace(candidate || blankTrace());
+      store.activeId = state.id;
+      writeStore(store);
+      renderAll();
+      showStage(0);
+      announce('New trace opened.');
+    }
+
+    function openTrace(id) {
+      if (hasContent(state) && !saveTrace(false)) return;
+      const found = store.traces.find(item => item.id === id);
+      if (!found) return;
+      state = normalizeTrace(found);
+      store.activeId = state.id;
+      writeStore(store);
+      renderAll();
+      showStage(0);
+      document.getElementById('yardDialog').close();
+      announce('Trace opened.');
+    }
+
+    function deleteTrace(id) {
+      const found = store.traces.find(item => item.id === id);
+      if (!found || !confirm(`Remove “${found.title || 'Untitled contact'}” from this browser's local yard? Export first if it must be recoverable.`)) return;
+      store.traces = store.traces.filter(item => item.id !== id);
+      if (state.id === id) state = normalizeTrace(store.traces[0] || blankTrace());
+      store.activeId = state.id;
+      writeStore(store);
+      renderAll();
+      renderYard();
+      announce('Removed from local yard.');
+    }
+
+    function renderYard() {
+      const list = document.getElementById('yardList');
+      const ordered = [...store.traces].sort((a, b) => b.updated.localeCompare(a.updated));
+      list.innerHTML = ordered.length ? ordered.map(item => `
+        <article class="yard-item">
+          <div><h3>${escapeHtml(item.title || 'Untitled contact')}</h3><p>${escapeHtml(SLEEP_LABELS[item.sleep.state])} · ${escapeHtml(short(item.sleep.wakeCondition, 'no wake condition', 90))}</p></div>
+          <div class="yard-actions"><button type="button" data-open-trace="${escapeHtml(item.id)}">Open</button><button type="button" class="danger" data-delete-trace="${escapeHtml(item.id)}">×</button></div>
+        </article>`).join('') : '<p class="quiet">The yard is empty. Save the open trace to retain it.</p>';
+    }
+
+    function seedToTrace(seed) {
+      const trace = blankTrace();
+      trace.title = seed.title;
+      trace.source = { kind: 'document', reference: seed.source, visible: true };
+      trace.grain.contact = seed.contact;
+      trace.grain.context = `Operator bridge: ${seed.operator}`;
+      trace.cut.claim = seed.claim;
+      trace.cut.type = seed.type;
+      trace.turn.axis = seed.axis;
+      trace.sleep.wakeCondition = seed.wake;
+      trace.sleep.nonTransfer = seed.nonTransfer;
+      return trace;
+    }
+
+    function renderSeeds() {
+      document.getElementById('seedGrid').innerHTML = SEEDS.map((seed, index) => `
+        <article class="seed">
+          <h3>${escapeHtml(seed.title)}</h3>
+          <p><b>operator</b> · ${escapeHtml(seed.operator)}</p>
+          <p><b>stays behind</b> · ${escapeHtml(seed.nonTransfer)}</p>
+          <p><b>wakes when</b> · ${escapeHtml(seed.wake)}</p>
+          <button type="button" data-start-seed="${index}">Start a trace</button>
+        </article>`).join('');
+    }
+
+    function markdown(trace) {
+      const models = trace.hold.models.map((model, index) =>
+        `### Model ${index + 1}\n\n- Reading: ${model.reading || '—'}\n- Support: ${model.support || '—'}\n- Failure condition: ${model.failure || '—'}`
+      ).join('\n\n');
+      return `# ${trace.title || 'Untitled contact'}\n\n` +
+        `**WAKE SWITCHBOARD trace:** ${trace.id}  \n**Updated:** ${trace.updated}  \n**State:** ${SLEEP_LABELS[trace.sleep.state]}\n\n` +
+        `## 01 · GRAIN\n\n- Raw contact: ${trace.grain.contact || '—'}\n- Context: ${trace.grain.context || '—'}\n- Source: ${trace.source.kind} · ${trace.source.reference || '—'}\n- Source visible: ${trace.source.visible ? 'yes' : 'no'}\n\n` +
+        `## 02 · CUT\n\n- Claim (${trace.cut.type}): ${trace.cut.claim || '—'}\n- Omission: ${trace.cut.omission || '—'}\n- Confidence boundary: ${trace.cut.boundary || '—'}\n\n` +
+        `## 03 · HOLD\n\n- I: ${trace.hold.I || '—'}\n- You: ${trace.hold.You || '—'}\n- They: ${trace.hold.They || '—'}\n- Temporary WE: ${trace.hold.weEnabled ? trace.hold.weOverlap || 'enabled; overlap unnamed' : 'not enabled'}\n\n${models}\n\n` +
+        `## 04 · TURN\n\n- Axis: ${trace.turn.axis}\n- Before: ${trace.turn.before || '—'}\n- After: ${trace.turn.after || '—'}\n\n` +
+        `## 05 · ACT\n\n- Smallest move: ${trace.act.move || '—'}\n- Assigned function: ${trace.act.function || '—'}\n- New context: ${trace.act.context || '—'}\n- Reversible by: ${trace.act.reversible || '—'}\n- Failure condition: ${trace.act.failure || '—'}\n\n` +
+        `## 06 · TRACE\n\n- Before: ${trace.trace.before || '—'}\n- Changed: ${trace.trace.changed || '—'}\n- After: ${trace.trace.after || '—'}\n- Option-space: ${trace.trace.options}\n- Model changed or failed: ${trace.trace.modelChanged ? 'yes' : 'no'}\n- Source remained nameable: ${trace.trace.sourceRemained ? 'yes' : 'no'}\n- Remainder: ${trace.trace.remainder || '—'}\n- Outside edge: ${trace.trace.outside || '—'}\n\n` +
+        `## 07 · SLEEP\n\n- State: ${SLEEP_LABELS[trace.sleep.state]}\n- Wake condition: ${trace.sleep.wakeCondition || '—'}\n- What must not transfer: ${trace.sleep.nonTransfer || '—'}\n- Recovery route: ${trace.sleep.recovery || '—'}\n`;
+    }
+
+    function download(name, content, type) {
+      const blob = new Blob([content], { type });
+      const href = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = href;
+      anchor.download = name;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 500);
+    }
+
+    function printValue(value) {
+      return escapeHtml(text(value).trim() || '—');
+    }
+
+    function buildPrintSheet() {
+      const modelText = state.hold.models.map((m, i) => `<h3>Model ${i + 1}</h3><p>${printValue(m.reading)}\nFails if: ${printValue(m.failure)}</p>`).join('');
+      document.getElementById('printSheet').innerHTML = `
+        <div class="print-head"><h1>WAKE SWITCHBOARD</h1><span>${escapeHtml(state.title || 'Untitled contact')} · ${escapeHtml(state.id)}</span></div>
+        <div class="print-panels">
+          <section class="print-panel"><h2>01 GRAIN</h2><h3>contact</h3><p>${printValue(state.grain.contact)}</p><h3>context</h3><p>${printValue(state.grain.context)}</p><h3>source</h3><p>${printValue(state.source.kind)} · ${printValue(state.source.reference)}</p></section>
+          <section class="print-panel"><h2>02 CUT</h2><h3>${printValue(state.cut.type)}</h3><p>${printValue(state.cut.claim)}</p><h3>omission</h3><p>${printValue(state.cut.omission)}</p><h3>boundary</h3><p>${printValue(state.cut.boundary)}</p></section>
+          <section class="print-panel"><h2>03 HOLD</h2><h3>I / YOU / THEY</h3><p>${printValue(state.hold.I)}\n—\n${printValue(state.hold.You)}\n—\n${printValue(state.hold.They)}</p>${modelText}<h3>temporary WE</h3><p>${state.hold.weEnabled ? printValue(state.hold.weOverlap) : 'not enabled'}</p></section>
+          <section class="print-panel"><h2>04 TURN</h2><h3>axis</h3><p>${printValue(state.turn.axis)}</p><h3>before</h3><p>${printValue(state.turn.before)}</p><h3>after</h3><p>${printValue(state.turn.after)}</p></section>
+          <section class="print-panel"><h2>05 ACT</h2><h3>move</h3><p>${printValue(state.act.move)}</p><h3>function / context</h3><p>${printValue(state.act.function)}\n${printValue(state.act.context)}</p><h3>reversible / fails if</h3><p>${printValue(state.act.reversible)}\n${printValue(state.act.failure)}</p></section>
+          <section class="print-panel"><h2>06 TRACE</h2><h3>before / changed / after</h3><p>${printValue(state.trace.before)}\n—\n${printValue(state.trace.changed)}\n—\n${printValue(state.trace.after)}</p><h3>remainder</h3><p>${printValue(state.trace.remainder)}</p><h3>outside edge</h3><p>${printValue(state.trace.outside)}</p></section>
+          <section class="print-panel"><h2>07 SLEEP</h2><h3>state</h3><p>${printValue(SLEEP_LABELS[state.sleep.state])}</p><h3>wake condition</h3><p>${printValue(state.sleep.wakeCondition)}</p><h3>stays behind</h3><p>${printValue(state.sleep.nonTransfer)}</p><h3>recovery</h3><p>${printValue(state.sleep.recovery)}</p></section>
+        </div>
+        <div class="print-foot"><span>Source visible · models plural · action reversible</span><span>Meaning may sleep. Provenance cannot.</span></div>`;
+    }
+
+    document.addEventListener('input', event => {
+      const binding = event.target.dataset.bind;
+      if (binding) {
+        setPath(state, binding, event.target.type === 'checkbox' ? event.target.checked : event.target.value);
+        state.updated = now();
+        if (binding === 'hold.weEnabled') document.getElementById('weLabel').hidden = !event.target.checked;
+        renderSummary();
+      }
+      const modelBinding = event.target.dataset.modelBind;
+      if (modelBinding) {
+        const index = Number(event.target.closest('[data-model]').dataset.model);
+        state.hold.models[index][modelBinding] = event.target.value;
+        state.updated = now();
+      }
+    });
+
+    document.getElementById('modelList').addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-model]');
+      if (!button || state.hold.models.length <= 2) return;
+      state.hold.models.splice(Number(button.dataset.removeModel), 1);
+      renderModels();
+      renderSummary();
+    });
+
+    document.getElementById('addModelButton').addEventListener('click', () => {
+      if (state.hold.models.length >= 4) return;
+      state.hold.models.push({ reading: '', support: '', failure: '' });
+      renderModels();
+      renderSummary();
+    });
+
+    document.getElementById('rotatePromptButton').addEventListener('click', () => {
+      const prompts = TURN_PROMPTS[state.turn.axis];
+      const chosen = prompts[Math.floor(Math.random() * prompts.length)];
+      document.getElementById('turnPrompt').textContent = chosen;
+      document.getElementById('turnAfter').focus();
+    });
+
+    document.getElementById('previousButton').addEventListener('click', () => showStage(stageIndex - 1));
+    document.getElementById('nextButton').addEventListener('click', () => showStage(stageIndex + 1));
+    document.getElementById('saveButton').addEventListener('click', () => saveTrace());
+    document.getElementById('finalSaveButton').addEventListener('click', () => saveTrace());
+    document.getElementById('newButton').addEventListener('click', () => newTrace());
+    document.getElementById('seedButton').addEventListener('click', () => document.getElementById('seedDialog').showModal());
+    document.getElementById('yardButton').addEventListener('click', () => {
+      if (hasContent(state) && !saveTrace(false)) return;
+      renderYard();
+      document.getElementById('yardDialog').showModal();
+    });
+    document.getElementById('exportButton').addEventListener('click', () => document.getElementById('exportDialog').showModal());
+    document.getElementById('printButton').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+    window.addEventListener('beforeprint', buildPrintSheet);
+
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
+
+    document.getElementById('seedGrid').addEventListener('click', event => {
+      const button = event.target.closest('[data-start-seed]');
+      if (!button) return;
+      document.getElementById('seedDialog').close();
+      newTrace(seedToTrace(SEEDS[Number(button.dataset.startSeed)]));
+    });
+
+    document.getElementById('yardList').addEventListener('click', event => {
+      const open = event.target.closest('[data-open-trace]');
+      const remove = event.target.closest('[data-delete-trace]');
+      if (open) openTrace(open.dataset.openTrace);
+      if (remove) deleteTrace(remove.dataset.deleteTrace);
+    });
+
+    document.getElementById('jsonButton').addEventListener('click', () => {
+      state.updated = now();
+      download(cleanFileName(state.title) + '.wake.json', JSON.stringify(state, null, 2) + '\n', 'application/json');
+    });
+    document.getElementById('markdownButton').addEventListener('click', () => {
+      state.updated = now();
+      download(cleanFileName(state.title) + '.wake.md', markdown(state), 'text/markdown');
+    });
+
+    document.getElementById('importInput').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const candidate = normalizeTrace(JSON.parse(await file.text()));
+        if (!candidate.source.reference.trim()) throw new Error('source reference missing');
+        if (!confirm(`Replace the open trace with imported trace “${candidate.title || 'Untitled contact'}”? The current trace will be saved first.`)) return;
+        if (hasContent(state) && !saveTrace(false)) return;
+        state = candidate;
+        state.id = uid();
+        state.created = now();
+        state.updated = state.created;
+        saveTrace(false);
+        renderAll();
+        showStage(0);
+        document.getElementById('exportDialog').close();
+        announce('Imported as a new local trace.');
+      } catch (_) {
+        announce('That file is not a valid WAKE trace.');
+      } finally {
+        event.target.value = '';
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault(); saveTrace(); return;
+      }
+      if (event.key === 'Escape') document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+      if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        if (event.key === '[') showStage(stageIndex - 1);
+        if (event.key === ']') showStage(stageIndex + 1);
+      }
+    });
+
+    window.WakeCore = Object.freeze({ blankTrace, normalizeTrace, markdown, seedToTrace, stages: clone(STAGES), seeds: clone(SEEDS) });
+
+    makeRail();
+    renderSeeds();
+    renderAll();
+    showStage(0);
+  })();
+  </script>
+</body>
+</html>

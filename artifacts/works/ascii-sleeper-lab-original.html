@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ASCII Sleeper — Semantic City Lab</title>
+<style>
+:root{--bg:#06080a;--panel:#0d1115;--line:#27313a;--text:#d9e1e8;--muted:#7f8b96;--hot:#ff8a27;--cool:#44a6ff;--ok:#70d68a;--bad:#ff6b6b}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace}
+button,input,textarea,select{font:inherit;color:inherit;background:#0a0d10;border:1px solid var(--line);border-radius:7px;padding:8px}
+button{cursor:pointer} button:hover{border-color:#526273}.wrap{max-width:1200px;margin:auto;padding:10px}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.08em}
+.brand b{color:var(--hot)} .sub{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:10px;margin-top:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.hud{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--muted)}.chip b{color:var(--text)}
+.citybox{overflow:auto;background:#030405;border:1px solid #1e252b;border-radius:8px;padding:8px;min-height:360px;display:flex;align-items:center;justify-content:center}
+#city{margin:0;font-size:clamp(10px,2.35vw,17px);line-height:1.0;letter-spacing:.05em;user-select:none;white-space:pre}
+.legend{font-size:11px;color:var(--muted);margin-top:7px}.pulse{border-left:3px solid var(--cool);padding:8px 10px;margin:8px 0;background:#08121b;min-height:40px}
+.pulse .now{font-size:18px;color:#fff}.pulse .context{color:var(--muted);font-size:11px}
+.controls{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;margin:10px 0}.controls button{height:44px}.controls .blank{visibility:hidden}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.row>*{flex:1}.row button{flex:0 0 auto}
+textarea{width:100%;min-height:95px;resize:vertical}.small{font-size:11px;color:var(--muted)}
+.log{height:140px;overflow:auto;padding:7px;background:#07090b;border:1px solid #20262b;border-radius:7px;font-size:11px}.log div{margin-bottom:4px}
+#gate{display:none;border:1px solid var(--hot);padding:9px;border-radius:8px;background:#171007;margin-top:8px}#gate.show{display:block}
+#gatePrompt{white-space:pre-wrap;margin-bottom:6px}.good{color:var(--ok)}.bad{color:var(--bad)}.hot{color:var(--hot)}.cool{color:var(--cool)}
+.tabs{display:flex;gap:5px;margin-bottom:8px}.tabs button.active{border-color:var(--cool);color:#fff}.tab{display:none}.tab.active{display:block}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.stat{padding:7px;border:1px solid var(--line);border-radius:7px}.stat span{display:block;color:var(--muted);font-size:10px}.stat b{font-size:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.citybox{min-height:300px}#city{font-size:clamp(9px,3.05vw,14px)}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><div class="brand">ASCII <b>SLEEPER</b> / SEMANTIC CITY LAB</div><div class="sub">seed → city → encounter → recall → deformation → return</div></div>
+<div class="row"><button id="newRun">NEW RUN</button><button id="exportBtn">EXPORT</button><label><button id="importBtn" type="button">IMPORT</button><input id="importFile" type="file" accept=".json" hidden></label></div>
+</header>
+
+<div class="grid">
+<section class="panel">
+<div class="hud">
+<span class="chip">wake <b id="wake">0/4</b></span><span class="chip">signal <b id="signal">0</b></span>
+<span class="chip">noise <b id="noise">0</b></span><span class="chip">steps <b id="steps">0</b></span>
+<span class="chip">district <b id="district">—</b></span>
+</div>
+<div class="pulse"><div class="context">RSVP rail — encounter stream</div><div class="now" id="pulseNow">…</div></div>
+<div class="citybox"><pre id="city"></pre></div>
+<div class="legend">@ sleeper · floor # wall ? recall node * echo E return gate / blue=current trail orange=active node</div>
+<div class="controls">
+<button class="blank">.</button><button data-move="0,-1">↑</button><button class="blank">.</button>
+<button data-move="-1,0">←</button><button id="waitBtn">·</button><button data-move="1,0">→</button>
+<button class="blank">.</button><button data-move="0,1">↓</button><button class="blank">.</button>
+</div>
+<div id="gate">
+<div id="gatePrompt"></div>
+<div class="row"><input id="gateAnswer" autocomplete="off" placeholder="missing word / token"><button id="gateSubmit">ANSWER</button></div>
+<div class="small">Correct recall wakes a district and opens nearby walls. Wrong recall raises noise but never hard-locks the run.</div>
+</div>
+</section>
+
+<aside class="panel">
+<div class="tabs"><button class="active" data-tab="setup">SETUP</button><button data-tab="review">REVIEW</button><button data-tab="model">MODEL</button></div>
+<div class="tab active" id="tab-setup">
+<label class="small">SEED PHRASE</label><input id="seed" style="width:100%" value="sleeper / return / 9 gate city">
+<label class="small" style="display:block;margin-top:8px">CORPUS — one line = one recall district</label>
+<textarea id="corpus">WAKE THROUGH THE SMALLEST DOOR
+MEMORY BENDS THE STREET
+THE CITY REMEMBERS STEPS
+RETURN CHANGES THE MAP</textarea>
+<div class="row"><button id="reseed">RESEED CITY</button><button id="togglePulse">PAUSE RSVP</button></div>
+<label class="small">RSVP RATE <span id="rateLabel">420 ms</span></label><input id="rate" type="range" min="120" max="1200" step="20" value="420" style="width:100%">
+<div class="small">Keyboard: arrows/WASD move, space waits, Enter answers. Everything saves locally.</div>
+</div>
+
+<div class="tab" id="tab-review">
+<div class="statgrid">
+<div class="stat"><span>recall accuracy</span><b id="accuracy">—</b></div>
+<div class="stat"><span>coverage</span><b id="coverage">0%</b></div>
+<div class="stat"><span>route compression</span><b id="compression">—</b></div>
+<div class="stat"><span>returns</span><b id="returns">0</b></div>
+</div>
+<h4>Miss ledger</h4><div id="misses" class="log"></div>
+<h4>Run log</h4><div id="log" class="log"></div>
+</div>
+
+<div class="tab" id="tab-model">
+<div class="small">
+<b>Core loop</b><br>
+1. A phrase deterministically generates topology.<br>
+2. Corpus lines become districts and recall nodes.<br>
+3. Traversal drives an RSVP stream; encountered echoes bias what is shown.<br>
+4. Recall changes topology rather than merely adding score.<br>
+5. Four awakened districts unlock RETURN.<br>
+6. Return regenerates the same semantic city with lower wall density and preserves a review ledger.<br><br>
+<b>Generalization</b><br>
+Swap corpus: poem, code symbols, vocabulary, project facts, route instructions, or canon fragments. The game layer remains the same; only the semantic adapter changes.
+</div>
+</div>
+</aside>
+</div>
+</div>
+<script>
+(()=> {
+const W=31,H=19;
+const $=id=>document.getElementById(id);
+let state, grid, nodes=[], echoes=[], pulseTimer=null, pulseIndex=0, currentGate=null;
+function hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let x=seed||123456789;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
+function lines(){return $('corpus').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,12)}
+function words(line){return line.match(/[\p{L}\p{N}_'-]+/gu)||[line]}
+function makeMaze(seed){
+  const r=rng(hash(seed)); let g=Array.from({length:H},()=>Array(W).fill('#'));
+  let stack=[[1,1]]; g[1][1]=' ';
+  const dirs=[[2,0],[-2,0],[0,2],[0,-2]];
+  while(stack.length){
+    const [x,y]=stack[stack.length-1], opts=[];
+    for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&nx<W-1&&ny>0&&ny<H-1&&g[ny][nx]==='#')opts.push([dx,dy])}
+    if(!opts.length){stack.pop();continue}
+    const [dx,dy]=opts[Math.floor(r()*opts.length)]; g[y+dy/2][x+dx/2]=' '; g[y+dy][x+dx]=' '; stack.push([x+dx,y+dy]);
+  }
+  // create some loops
+  for(let i=0;i<34;i++){let x=1+Math.floor(r()*(W-2)),y=1+Math.floor(r()*(H-2));if(g[y][x]==='#'&&((g[y][x-1]===' '&&g[y][x+1]===' ')||(g[y-1]?.[x]===' '&&g[y+1]?.[x]===' ')))g[y][x]=' '}
+  return [g,r];
+}
+function farFloors(g, r, count){
+  let arr=[]; for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(g[y][x]===' '&&(x+y)>7)arr.push([x,y]);
+  arr.sort((a,b)=>(b[0]+b[1])-(a[0]+a[1])+(r()-.5)*10);
+  const out=[]; for(const p of arr){if(out.every(q=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>5)){out.push(p);if(out.length>=count)break}}
+  return out;
+}
+function fresh(preserve=false){
+  const corpus=lines(); const seed=$('seed').value.trim()||'sleeper';
+  let [g,r]=makeMaze(seed+'|'+corpus.join('|')+'|'+(preserve?(state?.returns||0):0));
+  grid=g; nodes=[]; echoes=[]; const picks=farFloors(g,r,Math.max(8,corpus.length+4));
+  corpus.forEach((line,i)=>{const p=picks[i]||[W-2,H-2]; nodes.push({x:p[0],y:p[1],line,i,done:false}); g[p[1]][p[0]]='?'});
+  const rest=picks.slice(corpus.length);
+  rest.forEach((p,i)=>{const echoWord = words(corpus[i%corpus.length]||'echo')[0];echoes.push({x:p[0],y:p[1],token:echoWord});g[p[1]][p[0]]='*'});
+  let exit=farFloors(g,r,1)[0]||[W-2,H-2]; g[exit[1]][exit[0]]='E';
+  const prevReturns=preserve?(state?.returns||0):0;
+  state={seed,corpus,x:1,y:1,steps:0,signal:0,noise:0,wake:0,attempts:0,correct:0,visited:{'1,1':1},trail:[],misses:[],log:[],returns:prevReturns,exit,started:Date.now()};
+  currentGate=null; log('stir: city generated from seed + corpus'); save(); render(); restartPulse();
+}
+function render(){
+  let out='';
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+    let c=grid[y][x];
+    if(x===state.x&&y===state.y)c='@';
+    else if(state.trail.slice(-22).some(p=>p[0]===x&&p[1]===y) && c===' ') c='·';
+    out+=c;
+  } out+='\n'}
+  $('city').textContent=out;
+  $('wake').textContent=`${state.wake}/${Math.min(4,state.corpus.length)}`;
+  $('signal').textContent=state.signal;$('noise').textContent=state.noise;$('steps').textContent=state.steps;
+  $('district').textContent=nearestDistrict();
+  const visited=Object.keys(state.visited).length, floors=grid.flat().filter(c=>c!=='#').length;
+  $('coverage').textContent=Math.round(100*visited/Math.max(1,floors))+'%';
+  $('accuracy').textContent=state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—';
+  $('compression').textContent=state.wake? (state.steps/state.wake).toFixed(1)+' st/wake':'—';
+  $('returns').textContent=state.returns;
+  $('misses').innerHTML=state.misses.length?state.misses.map(m=>`<div><span class="bad">×</span> ${esc(m.prompt)} → <b>${esc(m.got||'∅')}</b> / ${esc(m.want)}</div>`).join(''):'<div>no misses yet</div>';
+  $('log').innerHTML=state.log.slice().reverse().map(x=>`<div>${esc(x)}</div>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function nearestDistrict(){
+  let best=null,d=1e9;for(const n of nodes){const q=Math.abs(n.x-state.x)+Math.abs(n.y-state.y);if(q<d){d=q;best=n}}
+  return best?`${best.i+1}${best.done?'✓':''}`:'—'
+}
+function log(s){state.log.push(`[${String(state.steps).padStart(3,'0')}] ${s}`);if(state.log.length>100)state.log.shift()}
+function move(dx,dy){
+  if(currentGate)return;
+  const nx=state.x+dx,ny=state.y+dy;if(nx<0||ny<0||nx>=W||ny>=H||grid[ny][nx]==='#')return;
+  state.trail.push([state.x,state.y]); state.x=nx;state.y=ny;state.steps++;state.visited[`${nx},${ny}`]=1;
+  const c=grid[ny][nx];
+  if(c==='?')triggerGate(nx,ny);
+  if(c==='*'){let e=echoes.find(e=>e.x===nx&&e.y===ny);state.signal++;grid[ny][nx]=' ';log('echo acquired: '+(e?.token||'signal'))}
+  if(c==='E'){
+    const need=Math.min(4,state.corpus.length);
+    if(state.wake>=need){state.returns++;log('RETURN: topology recast; review preserved'); saveHistory(); fresh(true); return}
+    else log(`return gate dormant: ${need-state.wake} districts remain`)
+  }
+  if(state.steps%13===0 && state.noise>0)state.noise--;
+  save();render()
+}
+function triggerGate(x,y){
+  const n=nodes.find(n=>n.x===x&&n.y===y);if(!n||n.done)return;
+  const ws=words(n.line); if(!ws.length)return;
+  const idx=(hash(state.seed+n.i+state.steps)%ws.length); const want=ws[idx];
+  let masked=n.line.replace(new RegExp(`\\b${want.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'iu'),'_____');
+  currentGate={node:n,want,prompt:masked};
+  $('gatePrompt').innerHTML=`DISTRICT ${n.i+1}<br><span class="hot">${esc(masked)}</span>`;
+  $('gateAnswer').value='';$('gate').classList.add('show');setTimeout(()=>$('gateAnswer').focus(),20)
+}
+function answer(){
+  if(!currentGate)return; const got=$('gateAnswer').value.trim(); const {node,want,prompt}=currentGate;
+  state.attempts++;
+  if(got.localeCompare(want,undefined,{sensitivity:'accent'})===0){
+    state.correct++;state.wake++;state.signal+=3;node.done=true;grid[node.y][node.x]=' ';
+    openAround(node.x,node.y);log(`district ${node.i+1} woke: ${want}`);
+  }else{
+    state.noise++;state.misses.push({prompt,got,want});log(`miss at district ${node.i+1}; truth retained in review ledger`);
+  }
+  currentGate=null;$('gate').classList.remove('show');save();render()
+}
+function openAround(x,y){
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(let k=0;k<2;k++){let d=dirs[(hash(state.seed+x+y+k+state.wake))%4],nx=x+d[0],ny=y+d[1];if(nx>0&&ny>0&&nx<W-1&&ny<H-1&&grid[ny][nx]==='#')grid[ny][nx]=' '}
+}
+function pulse(){
+  if(!state?.corpus?.length)return;
+  const ws=state.corpus.flatMap(words); if(!ws.length)return;
+  const local = ws[pulseIndex++%ws.length];
+  $('pulseNow').textContent=local;
+}
+function restartPulse(){if(pulseTimer)clearInterval(pulseTimer);pulseTimer=setInterval(pulse,+$('rate').value);pulse()}
+function save(){localStorage.setItem('asciiSleeperLab',JSON.stringify({state,grid,nodes,echoes,seed:$('seed').value,corpus:$('corpus').value}))}
+function saveHistory(){let h=JSON.parse(localStorage.getItem('asciiSleeperHistory')||'[]');h.push({at:new Date().toISOString(),seed:state.seed,steps:state.steps,wake:state.wake,noise:state.noise,accuracy:state.attempts?state.correct/state.attempts:null});localStorage.setItem('asciiSleeperHistory',JSON.stringify(h.slice(-30)))}
+function load(){
+  try{let d=JSON.parse(localStorage.getItem('asciiSleeperLab'));if(!d)throw 0;state=d.state;grid=d.grid;nodes=d.nodes;echoes=d.echoes;$('seed').value=d.seed;$('corpus').value=d.corpus;render();restartPulse();log('resume: local state restored')}catch{fresh(false)}
+}
+function exportRun(){
+  const blob=new Blob([JSON.stringify({version:'0.3',exported:new Date().toISOString(),state,grid,nodes,echoes,history:JSON.parse(localStorage.getItem('asciiSleeperHistory')||'[]')},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ascii-sleeper-session.json';a.click();URL.revokeObjectURL(a.href)
+}
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{let [x,y]=b.dataset.move.split(',').map(Number);move(x,y)});
+$('waitBtn').onclick=()=>{if(!currentGate){state.steps++;log('stillness');save();render()}};
+$('gateSubmit').onclick=answer;$('gateAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')answer()});
+$('newRun').onclick=()=>fresh(false);$('reseed').onclick=()=>fresh(false);
+$('exportBtn').onclick=exportRun;$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());state=d.state;grid=d.grid;nodes=d.nodes;echoes=d.echoes;$('seed').value=state.seed;$('corpus').value=state.corpus.join('\n');save();render();restartPulse()}catch(err){alert('Invalid session JSON')}};
+$('rate').oninput=()=>{$('rateLabel').textContent=$('rate').value+' ms';restartPulse()};
+$('togglePulse').onclick=()=>{if(pulseTimer){clearInterval(pulseTimer);pulseTimer=null;$('togglePulse').textContent='RESUME RSVP'}else{restartPulse();$('togglePulse').textContent='PAUSE RSVP'}};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('tab-'+b.dataset.tab).classList.add('active')});
+window.addEventListener('keydown',e=>{if(document.activeElement.matches('input,textarea'))return;const m={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};if(m[e.key]){e.preventDefault();move(...m[e.key])}if(e.key===' '){e.preventDefault();$('waitBtn').click()}});
+load();
+})();
+</script>
+</body></html>
