@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ANSWERABLE FLOW v0</title>
+<style>
+:root{
+  --bg:#0a0b0d;--panel:#111318;--line:#2a2f39;--text:#eef1f5;--muted:#8e97a6;
+  --hot:#f3f5f7;--good:#cfd6df;--dim:#586171;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100%}
+body{overflow:hidden}
+button,input{font:inherit}
+#app{height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-bottom:1px solid var(--line);background:rgba(10,11,13,.94);backdrop-filter:blur(10px)
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-size:14px;letter-spacing:.14em}
+.brand span{font-size:11px;color:var(--muted);white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button{
+  color:var(--text);background:#151820;border:1px solid var(--line);padding:7px 10px;border-radius:8px;cursor:pointer
+}
+button:hover{background:#1a1e27}
+button.active{background:#eef1f5;color:#0a0b0d;border-color:#eef1f5}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+#stage{position:relative;min-width:0;min-height:0}
+.view{position:absolute;inset:0;display:none}
+.view.active{display:block}
+canvas{width:100%;height:100%;display:block}
+#overlay{
+  position:absolute;left:14px;top:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;
+  font-size:10px;color:var(--muted);letter-spacing:.08em
+}
+#sidebar{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:12px}
+section{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+section h3{margin:0 0 8px;font-size:11px;letter-spacing:.12em;color:#dce2eb}
+.small{font-size:11px;line-height:1.45;color:var(--muted)}
+.metric{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:11px;margin:5px 0}
+.metric input{width:120px}
+.phrase{padding:8px;border-top:1px solid #242933;cursor:pointer}
+.phrase:first-of-type{border-top:none}
+.phrase:hover{background:#151820}
+.phrase .t{font-size:11px;line-height:1.35}
+.phrase .m{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:9px;color:var(--muted);border:1px solid #343a46;border-radius:999px;padding:2px 5px}
+.score{font-size:9px;color:#d9dee6}
+#discWrap{display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden}
+#ascii{
+  white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;line-height:1.05;color:#dce2eb;padding:18px;overflow:hidden;height:100%
+}
+#bodies{padding:18px;overflow:auto;height:100%}
+.bodygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bodycard{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0e1014}
+.bodycard .id{font-size:10px;color:var(--muted);letter-spacing:.14em}
+.bodycard .line{font-size:14px;margin:8px 0 10px;line-height:1.35}
+.bodycard .forms{font-family:ui-monospace,monospace;font-size:10px;color:#9fa8b6;line-height:1.5}
+.trace{font-family:ui-monospace,monospace;font-size:10px;color:#9aa3b1;border-top:1px solid #252a33;padding-top:6px;margin-top:6px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:9px;text-align:center;margin-top:6px}
+.legend span{border:1px solid #303640;border-radius:4px;padding:3px 2px;color:#abb3bf}
+@media(max-width:900px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100vh}
+  main{grid-template-columns:1fr;grid-template-rows:62vh auto}
+  #sidebar{border-left:none;border-top:1px solid var(--line)}
+  .brand span{display:none}
+  .bodygrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">
+    <b>ANSWERABLE FLOW</b>
+    <span>one address · many lawful bodies</span>
+  </div>
+  <div class="actions">
+    <button class="tab active" data-view="flow">FLOW</button>
+    <button class="tab" data-view="disc">DATADISC</button>
+    <button class="tab" data-view="ascii">ASCII</button>
+    <button class="tab" data-view="bodies">BODIES</button>
+    <button id="disturb">DISTURB</button>
+    <button id="return">RETURN</button>
+  </div>
+</header>
+
+<main>
+<div id="stage">
+  <div id="flow" class="view active">
+    <canvas id="flowCanvas"></canvas>
+    <div id="overlay"><span>DRAG = FORCE · CLICK PHRASE = INJECT</span><span id="state">STATE 000</span></div>
+  </div>
+  <div id="disc" class="view"><div id="discWrap"><canvas id="discCanvas"></canvas></div></div>
+  <div id="ascii" class="view"></div>
+  <div id="bodies" class="view"><div class="bodygrid" id="bodygrid"></div></div>
+</div>
+
+<aside id="sidebar">
+  <section>
+    <h3>FLOW PARAMETERS</h3>
+    <div class="metric"><span>viscosity</span><input id="visc" type="range" min="0" max="0.004" value="0.0008" step="0.0001"></div>
+    <div class="metric"><span>forcing</span><input id="force" type="range" min="2" max="36" value="18" step="1"></div>
+    <div class="metric"><span>decay</span><input id="decay" type="range" min="0.94" max="0.999" value="0.984" step="0.001"></div>
+    <div class="small">The field changes. Phrase IDs do not. RETURN records where each addressed tracer went.</div>
+  </section>
+
+  <section>
+    <h3>EMBODIMENT TEST</h3>
+    <div class="small">Promotion rule: a line rises when it survives translation across four bodies without needing explanation.</div>
+    <div class="legend"><span>LYRIC</span><span>GATE</span><span>UI</span><span>MARK</span></div>
+    <div id="phrases"></div>
+  </section>
+
+  <section>
+    <h3>RETURN TRACE</h3>
+    <div id="traceLog" class="small">No return yet.</div>
+  </section>
+</aside>
+</main>
+</div>
+
+<script>
+const corpus = [{"id": "P01", "text": "KEEP THE ADDRESS. CHANGE THE FORM.", "provenance": "shared-corpus candidate", "class": "invariant", "scores": {"lyric": 4, "gate": 4, "interface": 4, "inscription": 4}}, {"id": "P02", "text": "LET THE WORLD CORRECT THE WORD.", "provenance": "new candidate", "class": "validation", "scores": {"lyric": 4, "gate": 4, "interface": 4, "inscription": 4}}, {"id": "P03", "text": "RETURN CHANGED.", "provenance": "shared-corpus candidate", "class": "recursion", "scores": {"lyric": 4, "gate": 4, "interface": 4, "inscription": 4}}, {"id": "P04", "text": "SAVE WHAT OPENS.", "provenance": "shared-corpus candidate", "class": "selection", "scores": {"lyric": 4, "gate": 4, "interface": 4, "inscription": 4}}, {"id": "P05", "text": "BY YOUR WILL.", "provenance": "user-canon", "class": "agency", "scores": {"lyric": 4, "gate": 4, "interface": 3, "inscription": 4}}, {"id": "P06", "text": "CHAOS REINS.", "provenance": "user-canon", "class": "steering", "scores": {"lyric": 4, "gate": 3, "interface": 3, "inscription": 4}}, {"id": "P07", "text": "PIERCE THE VEIL. TOUCH THE VOID.", "provenance": "user-canon", "class": "exploration", "scores": {"lyric": 4, "gate": 3, "interface": 2, "inscription": 4}}, {"id": "P08", "text": "GROUND IS FOR THOSE WHO FEAR THE SKY.", "provenance": "user-attested", "class": "horizon", "scores": {"lyric": 4, "gate": 3, "interface": 1, "inscription": 4}}, {"id": "P09", "text": "MAKE THE SKY YOUR ROOF. THE WORLD YOUR HOME.", "provenance": "user-attested", "class": "horizon", "scores": {"lyric": 4, "gate": 3, "interface": 1, "inscription": 4}}, {"id": "P10", "text": "ALL THAT MATTERS IS MOMENTS SHARED.", "provenance": "user-canon", "class": "value", "scores": {"lyric": 4, "gate": 3, "interface": 2, "inscription": 4}}, {"id": "P11", "text": "THE EMPTY SKY IS OUR ONLY WITNESS.", "provenance": "user-canon", "class": "witness", "scores": {"lyric": 4, "gate": 2, "interface": 1, "inscription": 4}}, {"id": "P12", "text": "WE ARE EACH ANSWERS SEEKING THE QUESTION THAT CALLED US INTO BEING.", "provenance": "user-canon", "class": "inverse-design", "scores": {"lyric": 4, "gate": 3, "interface": 1, "inscription": 3}}];
+
+const cls = [...new Set(corpus.map(x=>x.class))];
+const classIndex = Object.fromEntries(cls.map((c,i)=>[c,i]));
+
+// ---------- UI ----------
+const views=[...document.querySelectorAll('.view')];
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    views.forEach(v=>v.classList.toggle('active',v.id===b.dataset.view));
+    if(b.dataset.view==='disc') drawDisc();
+    if(b.dataset.view==='ascii') drawAscii();
+  }
+});
+
+const phraseHost=document.getElementById('phrases');
+corpus.forEach((p,i)=>{
+  const d=document.createElement('div'); d.className='phrase';
+  const avg=Object.values(p.scores).reduce((a,b)=>a+b,0)/4;
+  d.innerHTML=`<div class="t">${p.text}</div>
+    <div class="m"><span class="tag">${p.id}</span><span class="tag">${p.provenance}</span><span class="tag">${p.class}</span>
+    <span class="score">${avg===4?'PROMOTE':'HOLD'} · ${Object.values(p.scores).join('/')}</span></div>`;
+  d.onclick=()=>injectPhrase(i);
+  phraseHost.appendChild(d);
+});
+
+// ---------- "many bodies" ----------
+const bodygrid=document.getElementById('bodygrid');
+corpus.forEach((p,i)=>{
+  const glyph = ['◐','◒','◓','◑','◇','△','○','□','⌁','⋄','⊙','↺'][i%12];
+  const score=Object.values(p.scores).reduce((a,b)=>a+b,0);
+  const d=document.createElement('div'); d.className='bodycard';
+  d.innerHTML=`<div class="id">${p.id} · ${p.class.toUpperCase()}</div>
+  <div class="line">${p.text}</div>
+  <div class="forms">
+  TEXT&nbsp;&nbsp; ${p.id}<br>
+  TRACER&nbsp; stable-id:${p.id}<br>
+  GLYPH&nbsp;&nbsp; ${glyph}<br>
+  ASCII&nbsp;&nbsp; ${glyph}${p.id.slice(1)}<br>
+  NODE&nbsp;&nbsp; class=${p.class}<br>
+  MARK&nbsp;&nbsp; embodiment=${score}/16
+  </div>`;
+  bodygrid.appendChild(d);
+});
+
+// ---------- fluid ----------
+const canvas=document.getElementById('flowCanvas'), ctx=canvas.getContext('2d');
+let W=72,H=48,N=(W+2)*(H+2), dt=.12;
+let u=new Float32Array(N),v=new Float32Array(N),u0=new Float32Array(N),v0=new Float32Array(N),dye=new Float32Array(N),d0=new Float32Array(N);
+const IX=(i,j)=>i+(W+2)*j;
+function addSource(x,s){for(let i=0;i<N;i++) x[i]+=dt*s[i]}
+function setBnd(b,x){
+  for(let i=1;i<=W;i++){x[IX(i,0)]=b===2?-x[IX(i,1)]:x[IX(i,1)];x[IX(i,H+1)]=b===2?-x[IX(i,H)]:x[IX(i,H)]}
+  for(let j=1;j<=H;j++){x[IX(0,j)]=b===1?-x[IX(1,j)]:x[IX(1,j)];x[IX(W+1,j)]=b===1?-x[IX(W,j)]:x[IX(W,j)]}
+  x[IX(0,0)]=.5*(x[IX(1,0)]+x[IX(0,1)]);
+  x[IX(0,H+1)]=.5*(x[IX(1,H+1)]+x[IX(0,H)]);
+  x[IX(W+1,0)]=.5*(x[IX(W,0)]+x[IX(W+1,1)]);
+  x[IX(W+1,H+1)]=.5*(x[IX(W,H+1)]+x[IX(W+1,H)]);
+}
+function linSolve(b,x,x0,a,c){
+  for(let k=0;k<12;k++){
+    for(let j=1;j<=H;j++)for(let i=1;i<=W;i++)
+      x[IX(i,j)]=(x0[IX(i,j)]+a*(x[IX(i-1,j)]+x[IX(i+1,j)]+x[IX(i,j-1)]+x[IX(i,j+1)]))/c;
+    setBnd(b,x);
+  }
+}
+function diffuse(b,x,x0,diff){let a=dt*diff*W*H;linSolve(b,x,x0,a,1+4*a)}
+function advect(b,d,d0,u,v){
+  let dt0x=dt*W,dt0y=dt*H;
+  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
+    let x=i-dt0x*u[IX(i,j)],y=j-dt0y*v[IX(i,j)];
+    x=Math.max(.5,Math.min(W+.5,x)); y=Math.max(.5,Math.min(H+.5,y));
+    let i0=Math.floor(x),i1=i0+1,j0=Math.floor(y),j1=j0+1,s1=x-i0,s0=1-s1,t1=y-j0,t0=1-t1;
+    d[IX(i,j)]=s0*(t0*d0[IX(i0,j0)]+t1*d0[IX(i0,j1)])+s1*(t0*d0[IX(i1,j0)]+t1*d0[IX(i1,j1)]);
+  }
+  setBnd(b,d);
+}
+function project(u,v,p,div){
+  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
+    div[IX(i,j)]=-.5*((u[IX(i+1,j)]-u[IX(i-1,j)])/W+(v[IX(i,j+1)]-v[IX(i,j-1)])/H);
+    p[IX(i,j)]=0;
+  }
+  setBnd(0,div);setBnd(0,p);linSolve(0,p,div,1,4);
+  for(let j=1;j<=H;j++)for(let i=1;i<=W;i++){
+    u[IX(i,j)]-=.5*W*(p[IX(i+1,j)]-p[IX(i-1,j)]);
+    v[IX(i,j)]-=.5*H*(p[IX(i,j+1)]-p[IX(i,j-1)]);
+  }
+  setBnd(1,u);setBnd(2,v);
+}
+function stepFluid(){
+  const viscosity=parseFloat(document.getElementById('visc').value);
+  diffuse(1,u0,u,viscosity); diffuse(2,v0,v,viscosity); project(u0,v0,u,v);
+  advect(1,u,u0,u0,v0); advect(2,v,v0,u0,v0); project(u,v,u0,v0);
+  diffuse(0,d0,dye,.00005); advect(0,dye,d0,u,v);
+  const decay=parseFloat(document.getElementById('decay').value);
+  for(let i=0;i<N;i++){u[i]*=.996;v[i]*=.996;dye[i]*=decay}
+}
+function splat(nx,ny,fx,fy,amount=1){
+  const cx=Math.max(1,Math.min(W,Math.floor(nx*W)+1)),cy=Math.max(1,Math.min(H,Math.floor(ny*H)+1));
+  for(let oy=-2;oy<=2;oy++)for(let ox=-2;ox<=2;ox++){
+    let i=Math.max(1,Math.min(W,cx+ox)),j=Math.max(1,Math.min(H,cy+oy)),fall=Math.exp(-(ox*ox+oy*oy)/4);
+    u[IX(i,j)]+=fx*fall;v[IX(i,j)]+=fy*fall;dye[IX(i,j)]+=amount*fall*4;
+  }
+}
+function sampleVel(nx,ny){
+  const x=Math.max(1,Math.min(W,nx*W+1)),y=Math.max(1,Math.min(H,ny*H+1));
+  const i=Math.floor(x),j=Math.floor(y);
+  return [u[IX(i,j)],v[IX(i,j)]];
+}
+
+// ---------- tracers ----------
+const tracers=corpus.map((p,i)=>({
+  id:p.id,idx:i,x:.15+.7*((i*0.6180339887)%1),y:.15+.7*((i*0.4142135623)%1),
+  trail:[]
+}));
+function injectPhrase(i){
+  const t=tracers[i]; t.x=.5+(Math.random()-.5)*.08;t.y=.5+(Math.random()-.5)*.08;t.trail=[];
+  const a=i/corpus.length*Math.PI*2; const f=parseFloat(document.getElementById('force').value);
+  splat(t.x,t.y,Math.cos(a)*f/W,Math.sin(a)*f/H,1.8);
+}
+function moveTracers(){
+  tracers.forEach(t=>{
+    let [vx,vy]=sampleVel(t.x,t.y);
+    t.x=Math.max(.015,Math.min(.985,t.x+vx*dt*1.8));
+    t.y=Math.max(.015,Math.min(.985,t.y+vy*dt*1.8));
+    t.trail.push([t.x,t.y]);if(t.trail.length>44)t.trail.shift();
+  });
+}
+
+// ---------- rendering ----------
+function resize(){
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const dc=document.getElementById('discCanvas'),rr=dc.getBoundingClientRect();
+  dc.width=Math.max(1,Math.floor(rr.width*dpr));dc.height=Math.max(1,Math.floor(rr.height*dpr));
+}
+addEventListener('resize',resize);setTimeout(resize,50);
+
+function renderFlow(){
+  const r=canvas.getBoundingClientRect();
+  ctx.clearRect(0,0,r.width,r.height);
+  ctx.fillStyle='#090b0e';ctx.fillRect(0,0,r.width,r.height);
+
+  const cw=r.width/W,ch=r.height/H;
+  for(let j=1;j<=H;j+=2)for(let i=1;i<=W;i+=2){
+    const z=Math.min(1,dye[IX(i,j)]*.16),spd=Math.min(1,Math.hypot(u[IX(i,j)],v[IX(i,j)])*18);
+    if(z>.015||spd>.03){
+      const a=.03+z*.11+spd*.05;
+      ctx.fillStyle=`rgba(220,228,238,${a})`;
+      ctx.fillRect((i-1)*cw,(j-1)*ch,cw*2+.5,ch*2+.5);
+    }
+  }
+
+  ctx.lineWidth=1;
+  tracers.forEach((t,k)=>{
+    if(t.trail.length>1){
+      ctx.beginPath();
+      t.trail.forEach((p,n)=>{let x=p[0]*r.width,y=p[1]*r.height;n?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+      ctx.strokeStyle='rgba(190,199,211,.16)';ctx.stroke();
+    }
+    const x=t.x*r.width,y=t.y*r.height;
+    ctx.fillStyle='#eef1f5';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
+    ctx.font='10px ui-monospace, monospace';ctx.fillStyle='rgba(238,241,245,.88)';ctx.fillText(t.id,x+6,y-5);
+    if(r.width>700){
+      ctx.font='9px system-ui';ctx.fillStyle='rgba(160,170,184,.64)';
+      const tx=corpus[k].text.length>36?corpus[k].text.slice(0,33)+'…':corpus[k].text;
+      ctx.fillText(tx,x+6,y+7);
+    }
+  });
+}
+function drawDisc(){
+  const c=document.getElementById('discCanvas'),g=c.getContext('2d'),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);g.fillStyle='#090b0e';g.fillRect(0,0,r.width,r.height);
+  const cx=r.width/2,cy=r.height/2,R=Math.min(r.width,r.height)*.34;
+  g.strokeStyle='#2a303a';g.lineWidth=1;
+  [0.32,.55,.78,1].forEach(s=>{g.beginPath();g.arc(cx,cy,R*s,0,Math.PI*2);g.stroke()});
+  corpus.forEach((p,i)=>{
+    const a=-Math.PI/2+i/corpus.length*Math.PI*2;
+    const rr=R*(.62+.28*((i%3)/2));
+    const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+    g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.strokeStyle='rgba(100,110,126,.22)';g.stroke();
+    g.fillStyle='#eef1f5';g.beginPath();g.arc(x,y,3,0,Math.PI*2);g.fill();
+    g.font='10px ui-monospace,monospace';g.fillStyle='#cbd2dc';g.fillText(p.id,x+7,y-4);
+    g.font='9px system-ui';g.fillStyle='#7f8998';g.fillText(p.class.toUpperCase(),x+7,y+8);
+  });
+  g.textAlign='center';g.fillStyle='#eef1f5';g.font='12px system-ui';g.fillText('SAME ADDRESSES',cx,cy-4);
+  g.fillStyle='#8d97a6';g.font='10px system-ui';g.fillText('DIFFERENT PROJECTION',cx,cy+12);g.textAlign='left';
+}
+function drawAscii(){
+  const host=document.getElementById('ascii'),cols=62,rows=28;
+  let grid=Array.from({length:rows},()=>Array(cols).fill(' '));
+  const chars=' .·:+*#';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const [vx,vy]=sampleVel(x/(cols-1),y/(rows-1));
+    const s=Math.min(chars.length-1,Math.floor(Math.hypot(vx,vy)*70));
+    grid[y][x]=chars[s];
+  }
+  tracers.forEach((t,i)=>{
+    const x=Math.max(0,Math.min(cols-3,Math.floor(t.x*(cols-1))));
+    const y=Math.max(0,Math.min(rows-1,Math.floor(t.y*(rows-1))));
+    const mark=corpus[i].id;
+    for(let k=0;k<mark.length&&x+k<cols;k++)grid[y][x+k]=mark[k];
+  });
+  host.textContent=grid.map(r=>r.join('')).join('\n');
+}
+
+let dragging=false,last=null;
+canvas.addEventListener('pointerdown',e=>{dragging=true;last=[e.offsetX,e.offsetY];canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const r=canvas.getBoundingClientRect(),dx=e.offsetX-last[0],dy=e.offsetY-last[1],f=parseFloat(document.getElementById('force').value);
+  splat(e.offsetX/r.width,e.offsetY/r.height,dx/r.width*f,dy/r.height*f,1.2);last=[e.offsetX,e.offsetY];
+});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointercancel',()=>dragging=false);
+
+document.getElementById('disturb').onclick=()=>{
+  for(let k=0;k<5;k++){
+    const a=Math.random()*Math.PI*2,x=.2+.6*Math.random(),y=.2+.6*Math.random(),f=parseFloat(document.getElementById('force').value);
+    splat(x,y,Math.cos(a)*f/W,Math.sin(a)*f/H,1.5);
+  }
+};
+
+let returnCount=0;
+document.getElementById('return').onclick=()=>{
+  returnCount++;
+  const signature=tracers.map(t=>`${t.id}@${t.x.toFixed(2)},${t.y.toFixed(2)}`).join(' · ');
+  const now=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div');div.className='trace';div.textContent=`R${String(returnCount).padStart(2,'0')} ${now} — ${signature}`;
+  const host=document.getElementById('traceLog');
+  if(returnCount===1)host.textContent='';
+  host.prepend(div);
+  document.getElementById('state').textContent=`STATE ${String(returnCount).padStart(3,'0')}`;
+};
+
+function loop(){
+  stepFluid();moveTracers();renderFlow();
+  if(document.getElementById('ascii').classList.contains('active'))drawAscii();
+  requestAnimationFrame(loop);
+}
+setTimeout(()=>{
+  // seed with two opposed vortices
+  splat(.35,.5,0,.22,2);splat(.65,.5,0,-.22,2);
+  loop();
+},100);
+</script>
+</body>
+</html>

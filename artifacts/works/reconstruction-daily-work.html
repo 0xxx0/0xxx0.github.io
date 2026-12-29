@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Daily Work — Reconstruction Test</title>
+<style>
+:root{
+  --bg:#f5f4ef; --panel:#ffffff; --ink:#11120f; --muted:#66685f; --line:#d8d8d0;
+  --soft:#ecebe5; --accent:#1c4cff; --ok:#0b6b47; --warn:#8a4d00; --danger:#9d2525;
+  --r:18px; --shadow:0 10px 35px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding-bottom:86px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 28%, transparent);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(12px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;letter-spacing:-.02em}.subtle{font-size:12px;color:var(--muted)}
+.statuspill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+main{padding:14px 14px 24px}
+.view{display:none}.view.active{display:block}
+.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:2px 2px 14px}
+.hero h1{font-size:28px;line-height:1;margin:0 0 4px;letter-spacing:-.045em}.hero p{margin:0;color:var(--muted);font-size:13px;max-width:36ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card.flat{box-shadow:none}.card h2{font-size:14px;margin:0 0 10px}.card h3{font-size:13px;margin:0 0 6px}
+.row{display:flex;align-items:center;gap:8px}.row.between{justify-content:space-between}.stack{display:grid;gap:8px}.grow{flex:1;min-width:0}
+textarea,input{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;resize:vertical}
+textarea{min-height:82px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;font-weight:700;font-size:13px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.ghost{background:transparent}.btn.small{padding:6px 8px;font-size:12px;border-radius:10px}.btn.danger{color:var(--danger)}
+.kicker{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+.identity{font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.title{font-weight:760;letter-spacing:-.01em}.source{margin-top:7px;padding:9px 10px;background:var(--soft);border-radius:12px;font-size:13px;white-space:pre-wrap}
+.meta{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 7px;border:1px solid var(--line);font-size:11px;font-weight:750;background:#fff}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 28%,var(--line))}.badge.preview{color:var(--warn)}
+.unit{padding:12px;border:1px solid var(--line);border-radius:15px;background:#fff}.unit.activeunit{border-color:var(--ink)}
+.route{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:start}.stepno{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:12px;font-weight:800}
+.gates{display:flex;gap:6px;overflow:auto;padding:2px 0 4px;scrollbar-width:none}.gates::-webkit-scrollbar{display:none}
+.gate{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 9px;font-size:11px;font-weight:800}.gate.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nav{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 95%, transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.navinner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav button{border:0;background:transparent;border-radius:12px;padding:8px 4px;color:var(--muted);font-size:11px;font-weight:800}.nav button.active{background:var(--ink);color:#fff}
+.sheetback{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.32);display:none}.sheetback.open{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.16)}
+.handle{width:42px;height:5px;border-radius:99px;background:#bbb;margin:2px auto 12px}.sheet h2{font-size:22px;margin:0 0 4px;letter-spacing:-.03em}
+.formgrid{display:grid;gap:9px}.fieldlabel{display:grid;gap:5px;font-size:12px;font-weight:800}.fieldlabel span{color:var(--muted)}
+.notice{padding:10px 11px;border:1px dashed var(--line);border-radius:12px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--soft) 55%,white)}
+.fieldbox{position:relative;height:350px;border:1px solid var(--line);background:#fff;border-radius:18px;overflow:hidden}.fieldbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.fnode{position:absolute;width:140px;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 8px 18px rgba(0,0,0,.07);font-size:11px}.fnode strong{display:block;font-size:12px;margin-bottom:3px}.fnode.returned{border-width:2px}.fnode button{width:100%;text-align:left;border:0;background:transparent;padding:0}
+.previewrail{display:flex;gap:8px;overflow:auto;padding-bottom:4px;scrollbar-width:none}.previewcard{flex:0 0 220px;border:1px dashed var(--line);border-radius:14px;background:#fff;padding:10px}.previewrail::-webkit-scrollbar{display:none}
+.segment{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:#fff}.segment button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:800}.segment button.active{background:var(--ink);color:#fff}
+.event{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.event:last-child{border-bottom:0}.etype{font:700 10px/1.2 ui-monospace,monospace;color:var(--muted);word-break:break-word}
+.returncard{border-left:4px solid var(--ink)}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.toast{position:fixed;z-index:90;left:50%;bottom:94px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:#111;color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;transition:.18s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+@media(min-width:620px){main{padding:18px}.sheet{left:50%;right:auto;width:min(620px,100%);transform:translateX(-50%)}.fieldbox{height:430px}.fnode{width:155px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brandrow">
+      <div>
+        <div class="brand">Daily Work</div>
+        <div class="subtle" id="projectionLabel">NOW · capture what is true</div>
+      </div>
+      <button class="statuspill" id="replayStatus" type="button" aria-label="Replay status"><span class="dot"></span><span>Replay OK</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-now" class="view active"></section>
+    <section id="view-field" class="view"></section>
+    <section id="view-run" class="view"></section>
+    <section id="view-return" class="view"></section>
+    <section id="view-atlas" class="view"></section>
+  </main>
+</div>
+
+<nav class="nav" aria-label="Primary projections">
+  <div class="navinner">
+    <button data-view="now" class="active">NOW</button>
+    <button data-view="field">FIELD</button>
+    <button data-view="run">RUN</button>
+    <button data-view="return">RETURN</button>
+    <button data-view="atlas">ATLAS</button>
+  </div>
+</nav>
+
+<div class="sheetback" id="sheetBack" aria-hidden="true">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORE = 'reconstruction_daily_work_v1';
+  const GATES = ['TRUTH','FIT','REVERSAL','PROOF','RETURN'];
+  const OPS = ['OBSERVE','TRANSFORM','PERSIST','TRANSLATE'];
+  const projectionCopy = {
+    now:'NOW · capture what is true', field:'FIELD · accepted structure only', run:'RUN · execute one step', return:'RETURN · preserve the delta', atlas:'ATLAS · replay the substrate'
+  };
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  const nowISO = () => new Date().toISOString();
+  const compactTime = iso => new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const titleFrom = s => {
+    const clean = String(s).replace(/\s+/g,' ').trim();
+    return clean.length > 64 ? clean.slice(0,61)+'…' : clean;
+  };
+  const nextId = (prefix, events) => {
+    const max = events.reduce((m,e) => {
+      const ids = [e.id, e.payload?.unitId, e.payload?.returnId, e.payload?.relationId].filter(Boolean);
+      ids.forEach(id => { if(String(id).startsWith(prefix)) m = Math.max(m, parseInt(String(id).slice(prefix.length),10)||0); });
+      return m;
+    },0);
+    return prefix + String(max+1).padStart(4,'0');
+  };
+
+  const seedEvents = () => [
+    {id:'E0001',type:'SOURCE_CAPTURED',ts:'2026-09-16T08:05:00.000Z',payload:{unitId:'U0001',source:'The entry shelf wobbles when the charger cable is pulled. Test a reversible fix before drilling anything.',title:'Stabilize the entry shelf without drilling',operator:'OBSERVE'}},
+    {id:'E0002',type:'SOURCE_CAPTURED',ts:'2026-09-16T08:08:00.000Z',payload:{unitId:'U0002',source:'Photograph the current mount from front and side before changing it.',title:'Record the shelf mount before changing it',operator:'OBSERVE'}},
+    {id:'E0003',type:'ACTIVATED',ts:'2026-09-16T08:09:00.000Z',payload:{unitId:'U0002'}},
+    {id:'E0004',type:'RETURN_COMMITTED',ts:'2026-09-16T08:16:00.000Z',payload:{returnId:'R0001',unitId:'U0002',before:'Shelf mount undocumented.',after:'Front and side photographs captured; cable pull direction visible.',delta:'Two reference images now preserve the pre-change condition.',evidence:'IMG_2041 and IMG_2042 recorded at 08:15.',residue:'Rear contact surface still not visible.',nextRoutes:'Test two-pad clamp; inspect rear contact only if clamp slips.',gates:{TRUTH:true,FIT:true,REVERSAL:true,PROOF:true,RETURN:true}}},
+    {id:'E0005',type:'DEACTIVATED',ts:'2026-09-16T08:16:01.000Z',payload:{unitId:'U0002'}},
+    {id:'E0006',type:'SOURCE_CAPTURED',ts:'2026-09-16T08:18:00.000Z',payload:{unitId:'U0003',source:'Try the two-pad clamp for ten minutes, then load it with the normal charger and notebook.',title:'Run a ten-minute reversible clamp test',operator:'TRANSFORM'}},
+    {id:'E0007',type:'RELATION_ACCEPTED',ts:'2026-09-16T08:19:00.000Z',payload:{relationId:'L0001',from:'U0002',to:'U0003',kind:'precedes'}},
+    {id:'E0008',type:'ACTIVATED',ts:'2026-09-16T08:20:00.000Z',payload:{unitId:'U0003'}},
+    {id:'E0009',type:'SOURCE_CAPTURED',ts:'2026-09-16T08:22:00.000Z',payload:{unitId:'U0004',source:'After the clamp test, decide whether the shelf needs a different interface or can stay as-is.',title:'Decide the next shelf interface from the test',operator:'TRANSLATE'}}
+  ];
+
+  let events;
+  try { events = JSON.parse(localStorage.getItem(STORE)) || seedEvents(); }
+  catch { events = seedEvents(); }
+  if (!localStorage.getItem(STORE)) localStorage.setItem(STORE, JSON.stringify(events));
+
+  let currentView = 'now';
+  let atlasMode = 'state';
+
+  function append(type,payload){
+    const e = {id:nextId('E',events), type, ts:nowISO(), payload};
+    events.push(e);
+    localStorage.setItem(STORE, JSON.stringify(events));
+    renderAll();
+    return e;
+  }
+
+  function replay(list=events){
+    const s = {units:new Map(),active:[],returns:[],relations:[],errors:[],events:list.slice()};
+    const seenUnits = new Set();
+    for(const e of list){
+      const p=e.payload||{};
+      if(e.type==='SOURCE_CAPTURED'){
+        if(seenUnits.has(p.unitId)) s.errors.push(`${e.id}: duplicate unit identity ${p.unitId}`);
+        seenUnits.add(p.unitId);
+        s.units.set(p.unitId,{id:p.unitId,source:p.source,title:p.title||titleFrom(p.source),operator:p.operator||'OBSERVE',capturedAt:e.ts,returned:false});
+      }
+      if(['ACTIVATED','DEACTIVATED','RETURN_COMMITTED'].includes(e.type) && p.unitId && !seenUnits.has(p.unitId)) s.errors.push(`${e.id}: missing unit ${p.unitId}`);
+      if(e.type==='ACTIVATED'){
+        if(!s.active.includes(p.unitId)) s.active.push(p.unitId);
+        if(s.active.length>3) s.errors.push(`${e.id}: active step limit exceeded`);
+      }
+      if(e.type==='DEACTIVATED') s.active=s.active.filter(id=>id!==p.unitId);
+      if(e.type==='RETURN_COMMITTED'){
+        s.returns.push({...p,eventId:e.id,ts:e.ts});
+        const u=s.units.get(p.unitId); if(u) u.returned=true;
+      }
+      if(e.type==='RELATION_ACCEPTED'){
+        if(!seenUnits.has(p.from)||!seenUnits.has(p.to)) s.errors.push(`${e.id}: relation references missing identity`);
+        s.relations.push({...p,eventId:e.id,ts:e.ts});
+      }
+    }
+    return s;
+  }
+
+  function activeUnits(s){ return s.active.map(id=>s.units.get(id)).filter(Boolean); }
+  function backlogUnits(s){ return [...s.units.values()].filter(u=>!s.active.includes(u.id) && !u.returned); }
+  function latestReturn(s,id){ return [...s.returns].reverse().find(r=>r.unitId===id); }
+
+  function replayCheck(){
+    const s=replay();
+    return {ok:s.errors.length===0, errors:s.errors, units:s.units.size, events:s.events.length};
+  }
+
+  function unitHTML(u,opts={}){
+    const ret = opts.ret;
+    return `<div class="unit ${opts.active?'activeunit':''}">
+      <div class="row between"><span class="identity">${esc(u.id)}</span><span class="badge">${esc(u.operator)}</span></div>
+      <div class="title" style="margin-top:6px">${esc(u.title)}</div>
+      ${opts.showSource!==false?`<div class="source">${esc(u.source)}</div>`:''}
+      ${ret?`<div class="meta" style="margin-top:7px">Returned ${compactTime(ret.ts)} · ${esc(ret.delta)}</div>`:''}
+      ${opts.actions||''}
+    </div>`;
+  }
+
+  function renderNow(s){
+    const active=activeUnits(s), backlog=backlogUnits(s);
+    document.querySelector('#view-now').innerHTML = `
+      <div class="hero"><div><h1>NOW</h1><p>Capture source wording. Keep only the next few moves in reach.</p></div><span class="badge ok">${active.length}/3 active</span></div>
+      <div class="card">
+        <div class="kicker">Capture</div>
+        <textarea id="captureText" placeholder="Paste or type the source wording exactly…"></textarea>
+        <div class="gates" id="operatorRail" style="margin-top:8px">${OPS.map((o,i)=>`<button class="gate ${i===0?'on':''}" data-op="${o}">${o}</button>`).join('')}</div>
+        <div class="row between" style="margin-top:8px"><span class="meta">Source stays verbatim; title/operator steer attention only.</span><button class="btn primary" id="captureBtn">Capture</button></div>
+      </div>
+      <div class="card flat">
+        <div class="row between"><h2>In motion</h2><button class="btn small" data-go="run">Open RUN</button></div>
+        <div class="stack">${active.length?active.map((u,i)=>`<div class="route"><div class="stepno">${i+1}</div><div>${unitHTML(u,{showSource:false})}</div><button class="btn small" data-return="${u.id}">Return</button></div>`).join(''):`<div class="empty">No active steps. Pull one from RUN.</div>`}</div>
+      </div>
+      ${backlog.length?`<div class="card flat"><div class="row between"><h2>Next available</h2><span class="meta">${backlog.length} open</span></div>${unitHTML(backlog[0],{showSource:false,actions:`<div style="margin-top:9px"><button class="btn small" data-activate="${backlog[0].id}">Activate</button></div>`})}</div>`:''}
+    `;
+    let selectedOp='OBSERVE';
+    document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{selectedOp=b.dataset.op;document.querySelectorAll('[data-op]').forEach(x=>x.classList.toggle('on',x===b));});
+    document.querySelector('#captureBtn').onclick=()=>{
+      const el=document.querySelector('#captureText'); const source=el.value.trim();
+      if(!source) return toast('Nothing captured.');
+      const uId=nextId('U',events);
+      append('SOURCE_CAPTURED',{unitId:uId,source,title:titleFrom(source),operator:selectedOp});
+      toast(`${uId} captured verbatim.`);
+    };
+  }
+
+  function fieldPositions(s){
+    const structured = new Set();
+    s.relations.forEach(r=>{structured.add(r.from);structured.add(r.to)});
+    s.returns.forEach(r=>structured.add(r.unitId));
+    const ids=[...structured].filter(id=>s.units.has(id));
+    const indeg=Object.fromEntries(ids.map(id=>[id,0]));
+    const out=Object.fromEntries(ids.map(id=>[id,[]]));
+    s.relations.forEach(r=>{
+      if(indeg[r.to]!==undefined && indeg[r.from]!==undefined){indeg[r.to]++;out[r.from].push(r.to)}
+    });
+    const depth=Object.fromEntries(ids.map(id=>[id,0]));
+    let q=ids.filter(id=>indeg[id]===0), seen=new Set(), guard=0;
+    while(q.length && guard++<100){
+      const id=q.shift(); seen.add(id);
+      for(const to of out[id]){depth[to]=Math.max(depth[to],depth[id]+1);indeg[to]--;if(indeg[to]===0)q.push(to)}
+    }
+    ids.filter(id=>!seen.has(id)).forEach((id,i)=>depth[id]=i%3);
+    const maxDepth=Math.max(0,...Object.values(depth));
+    const groups={}; ids.forEach(id=>(groups[depth[id]]??=[]).push(id));
+    const pos={};
+    Object.entries(groups).forEach(([d,group])=>group.forEach((id,i)=>{
+      const x=maxDepth===0?50:18+(Number(d)/maxDepth)*64;
+      const y=group.length===1?50:18+(i/(group.length-1))*64;
+      pos[id]={x,y};
+    }));
+    return {pos, structured};
+  }
+
+  function previewRelations(s){
+    const units=[...s.units.values()];
+    const accepted=new Set(s.relations.map(r=>`${r.from}>${r.to}`));
+    const out=[];
+    for(let i=0;i<units.length-1;i++){
+      const a=units[i],b=units[i+1]; const key=`${a.id}>${b.id}`;
+      if(!accepted.has(key)) out.push({from:a.id,to:b.id,kind:'precedes',reason:'Adjacent captures may form a useful sequence.'});
+      if(out.length>=3) break;
+    }
+    return out;
+  }
+
+  function renderField(s){
+    const fp=fieldPositions(s), pos=fp.pos;
+    const nodes=[...s.units.values()].filter(u=>fp.structured.has(u.id));
+    const unplaced=[...s.units.values()].filter(u=>!fp.structured.has(u.id));
+    const edges=s.relations.map(r=>({from:r.from,to:r.to,kind:r.kind,accepted:true}));
+    s.returns.forEach(r=>edges.push({from:r.unitId,to:r.unitId,kind:'returned',accepted:true,self:true}));
+    const lines=edges.filter(e=>!e.self).map(e=>{
+      const a=pos[e.from],b=pos[e.to]; if(!a||!b) return '';
+      return `<line x1="${a.x}%" y1="${a.y}%" x2="${b.x}%" y2="${b.y}%" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />`;
+    }).join('');
+    const previews=previewRelations(s);
+    document.querySelector('#view-field').innerHTML=`
+      <div class="hero"><div><h1>FIELD</h1><p>Only accepted relationships and returned work produce structure.</p></div><span class="badge ok">${s.relations.length} accepted</span></div>
+      <div class="fieldbox" id="fieldBox">
+        ${nodes.length?`<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="color:#777">${lines}</svg>${nodes.map(u=>{const p=pos[u.id],ret=latestReturn(s,u.id);return `<div class="fnode ${ret?'returned':''}" style="left:${p.x}%;top:${p.y}%"><button data-inspect="${u.id}"><span class="identity">${u.id}</span><strong>${esc(u.title)}</strong><span class="meta">${ret?'RETURNED':esc(u.operator)}</span></button></div>`}).join('')}`:`<div class="empty">No accepted structure yet.</div>`}
+      </div>
+      ${unplaced.length?`<div class="notice" style="margin-top:8px"><b>Unplaced:</b> ${unplaced.map(u=>u.id).join(' · ')} — no accepted relation or return, so FIELD assigns no geometry.</div>`:''}
+      <div class="card flat" style="margin-top:12px">
+        <div class="row between"><h2>Relationship previews</h2><span class="badge preview">PREVIEW · non-canonical</span></div>
+        ${previews.length?`<div class="previewrail">${previews.map((p,i)=>`<div class="previewcard"><div class="identity">${p.from} → ${p.to}</div><div style="font-weight:750;margin:5px 0">${esc(p.kind)}</div><div class="meta">${esc(p.reason)}</div><div class="row" style="margin-top:9px"><button class="btn small" data-accept-preview="${i}">Accept</button><button class="btn small ghost" data-dismiss-preview="${i}">Dismiss</button></div></div>`).join('')}</div>`:`<div class="empty">No unaccepted sequence previews.</div>`}
+      </div>`;
+    document.querySelectorAll('[data-accept-preview]').forEach(btn=>btn.onclick=()=>{
+      const p=previews[Number(btn.dataset.acceptPreview)]; if(!p) return;
+      append('RELATION_ACCEPTED',{relationId:nextId('L',events),from:p.from,to:p.to,kind:p.kind}); toast('Relationship accepted into canonical state.');
+    });
+    document.querySelectorAll('[data-dismiss-preview]').forEach(btn=>btn.onclick=()=>{
+      btn.closest('.previewcard').remove(); toast('Preview dismissed. Canonical state unchanged.');
+    });
+  }
+
+  function renderRun(s){
+    const active=activeUnits(s), backlog=backlogUnits(s);
+    document.querySelector('#view-run').innerHTML=`
+      <div class="hero"><div><h1>RUN</h1><p>Maximum three active steps. Execute one, return it, then replan.</p></div><span class="badge ${active.length===3?'preview':'ok'}">${active.length}/3</span></div>
+      <div class="card flat"><div class="kicker">Active route</div><div class="stack" style="margin-top:8px">${active.length?active.map((u,i)=>`<div class="route"><div class="stepno">${i+1}</div><div>${unitHTML(u,{showSource:true})}</div><div class="stack"><button class="btn small primary" data-return="${u.id}">Return</button><button class="btn small ghost" data-deactivate="${u.id}">Release</button></div></div>`).join(''):`<div class="empty">Route is empty.</div>`}</div></div>
+      <div class="card flat"><div class="row between"><h2>Open units</h2><span class="meta">Activate only what can move now.</span></div><div class="stack">${backlog.length?backlog.map(u=>unitHTML(u,{showSource:false,actions:`<div style="margin-top:9px"><button class="btn small" data-activate="${u.id}">Activate</button></div>`})).join(''):`<div class="empty">No open units.</div>`}</div></div>`;
+  }
+
+  function renderReturn(s){
+    const returns=[...s.returns].reverse();
+    document.querySelector('#view-return').innerHTML=`
+      <div class="hero"><div><h1>RETURN</h1><p>Preserve what changed, what proves it, and what remains.</p></div><span class="badge ok">${returns.length} receipts</span></div>
+      ${returns.length?returns.map(r=>{
+        const u=s.units.get(r.unitId); const unverified=GATES.filter(g=>!r.gates?.[g]);
+        return `<div class="card returncard"><div class="row between"><span class="identity">${esc(r.returnId)} · ${esc(r.eventId)}</span><span class="badge ${unverified.length?'preview':'ok'}">${unverified.length?`${unverified.length} open gate${unverified.length>1?'s':''}`:'verified'}</span></div><div class="title" style="margin:7px 0">${esc(u?.title||r.unitId)}</div><div class="stack"><div><div class="kicker">Delta</div>${esc(r.delta)}</div><div><div class="kicker">Evidence</div>${esc(r.evidence)}</div><div><div class="kicker">Residue</div>${esc(r.residue)}</div><div><div class="kicker">Next routes</div>${esc(r.nextRoutes)}</div></div><div class="gates" style="margin-top:10px">${GATES.map(g=>`<span class="gate ${r.gates?.[g]?'on':''}">${g}</span>`).join('')}</div><div style="margin-top:9px"><button class="btn small" data-inspect-return="${r.returnId}">Before / after</button></div></div>`;
+      }).join(''):`<div class="card"><div class="empty">No returns yet. Complete an active RUN step.</div></div>`}`;
+  }
+
+  function renderAtlas(s){
+    const check=replayCheck();
+    const stateList=[...s.units.values()].map(u=>{
+      const ret=latestReturn(s,u.id); const rels=s.relations.filter(r=>r.from===u.id||r.to===u.id);
+      return `<div class="unit"><div class="row between"><span class="identity">${u.id}</span><span class="badge">${s.active.includes(u.id)?'ACTIVE':ret?'RETURNED':'OPEN'}</span></div><div class="title" style="margin:6px 0">${esc(u.title)}</div><div class="source">${esc(u.source)}</div><div class="meta" style="margin-top:7px">${rels.length} accepted relation${rels.length===1?'':'s'} · stable identity across all projections</div></div>`;
+    }).join('');
+    const eventList=[...events].reverse().map(e=>`<div class="event"><div class="etype">${esc(e.id)}<br>${esc(e.type)}</div><div><div class="meta">${compactTime(e.ts)}</div><div style="margin-top:4px;font-size:12px">${esc(JSON.stringify(e.payload))}</div></div></div>`).join('');
+    document.querySelector('#view-atlas').innerHTML=`
+      <div class="hero"><div><h1>ATLAS</h1><p>Plain ablation, event trace, and replay checks over the same substrate.</p></div><span class="badge ${check.ok?'ok':'preview'}">${check.ok?'REPLAY OK':'CHECK FAILED'}</span></div>
+      <div class="card flat"><div class="segment"><button data-atlas-mode="state" class="${atlasMode==='state'?'active':''}">PLAIN STATE</button><button data-atlas-mode="events" class="${atlasMode==='events'?'active':''}">EVENT TRACE</button></div><div class="notice" style="margin-top:10px">${check.ok?`${check.events} events replay to ${check.units} stable units with active-step and reference invariants intact.`:esc(check.errors.join(' · '))}</div></div>
+      <div id="atlasBody">${atlasMode==='state'?`<div class="stack">${stateList||'<div class="empty">No units.</div>'}</div>`:`<div class="card flat">${eventList}</div>`}</div>
+      <div class="card flat"><div class="row between"><h2>Substrate controls</h2><span class="meta">canonical = event stream</span></div><div class="row" style="flex-wrap:wrap"><button class="btn small" id="exportBtn">Export JSON</button><button class="btn small" id="replayBtn">Replay now</button></div></div>`;
+    document.querySelectorAll('[data-atlas-mode]').forEach(b=>b.onclick=()=>{atlasMode=b.dataset.atlasMode;renderAll();});
+    document.querySelector('#exportBtn').onclick=()=>{
+      const blob=new Blob([JSON.stringify({schema:'daily-work-event-stream/v1',events},null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-work-event-stream.json';a.click();URL.revokeObjectURL(a.href);toast('Event stream exported.');
+    };
+    document.querySelector('#replayBtn').onclick=()=>{const c=replayCheck();toast(c.ok?'Replay reconstructed valid state.':c.errors[0]);renderAll();};
+  }
+
+  function openReturn(unitId){
+    const s=replay(),u=s.units.get(unitId); if(!u) return;
+    const prior=latestReturn(s,unitId);
+    openSheet(`
+      <div class="handle"></div><div class="kicker">RETURN · ${esc(unitId)}</div><h2>${esc(u.title)}</h2><div class="source">${esc(u.source)}</div>
+      <div class="formgrid" style="margin-top:12px">
+        ${[['before','Before state',prior?.after||''],['after','After state',''],['delta','Delta',''],['evidence','Evidence',''],['residue','Residue',''],['routes','Next routes','']].map(([id,label,val])=>`<label class="fieldlabel"><span>${label}</span><textarea id="ret-${id}" rows="2">${esc(val)}</textarea></label>`).join('')}
+      </div>
+      <div class="kicker" style="margin:12px 0 6px">Quality gates</div><div class="gates">${GATES.map(g=>`<button class="gate" data-gate="${g}">${g}</button>`).join('')}</div>
+      <div class="notice" style="margin-top:10px">Gates may remain open, but the return will show as unverified. Evidence must name an observable trace, not an interpretation.</div>
+      <div class="row between" style="margin-top:12px"><button class="btn" data-close-sheet>Cancel</button><button class="btn primary" id="commitReturn">Commit return</button></div>`);
+    const gateState=Object.fromEntries(GATES.map(g=>[g,false]));
+    document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>{const g=b.dataset.gate;gateState[g]=!gateState[g];b.classList.toggle('on',gateState[g]);});
+    document.querySelector('#commitReturn').onclick=()=>{
+      const get=id=>document.querySelector(`#ret-${id}`).value.trim();
+      const data={before:get('before'),after:get('after'),delta:get('delta'),evidence:get('evidence'),residue:get('residue'),nextRoutes:get('routes')};
+      if(!data.after||!data.delta) return toast('After state and delta are required.');
+      append('RETURN_COMMITTED',{returnId:nextId('R',events),unitId,...data,gates:gateState});
+      if(replay().active.includes(unitId)) append('DEACTIVATED',{unitId});
+      closeSheet(); switchView('return'); toast('Return committed; route is free to replan.');
+    };
+  }
+
+  function inspectUnit(id){
+    const s=replay(),u=s.units.get(id); if(!u) return; const ret=latestReturn(s,id); const rels=s.relations.filter(r=>r.from===id||r.to===id);
+    openSheet(`<div class="handle"></div><div class="row between"><span class="identity">${u.id}</span><span class="badge">${esc(u.operator)}</span></div><h2>${esc(u.title)}</h2><div class="kicker" style="margin-top:12px">Original source</div><div class="source">${esc(u.source)}</div><div class="kicker" style="margin-top:12px">Accepted structure</div><div class="stack" style="margin-top:6px">${rels.length?rels.map(r=>`<div class="notice">${r.from} —${esc(r.kind)}→ ${r.to}</div>`).join(''):'<div class="notice">No accepted relationships.</div>'}</div>${ret?`<div class="kicker" style="margin-top:12px">Latest return</div><div class="notice">${esc(ret.delta)} · evidence: ${esc(ret.evidence)}</div>`:''}<div style="margin-top:12px"><button class="btn" data-close-sheet>Close</button></div>`);
+  }
+
+  function inspectReturn(rid){
+    const s=replay(),r=s.returns.find(x=>x.returnId===rid); if(!r) return; const u=s.units.get(r.unitId);
+    openSheet(`<div class="handle"></div><div class="identity">${esc(r.returnId)} · ${esc(r.eventId)}</div><h2>${esc(u?.title||r.unitId)}</h2><div class="stack" style="margin-top:12px"><div><div class="kicker">Before</div><div class="source">${esc(r.before)}</div></div><div><div class="kicker">After</div><div class="source">${esc(r.after)}</div></div><div><div class="kicker">Evidence</div><div class="notice">${esc(r.evidence)}</div></div></div><div class="gates" style="margin-top:12px">${GATES.map(g=>`<span class="gate ${r.gates?.[g]?'on':''}">${g}</span>`).join('')}</div><div style="margin-top:12px"><button class="btn" data-close-sheet>Close</button></div>`);
+  }
+
+
+  function openSheet(html){
+    const back=document.querySelector('#sheetBack'); document.querySelector('#sheet').innerHTML=html; back.classList.add('open'); back.setAttribute('aria-hidden','false');
+    document.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeSheet);
+  }
+  function closeSheet(){const back=document.querySelector('#sheetBack');back.classList.remove('open');back.setAttribute('aria-hidden','true');}
+  document.querySelector('#sheetBack').addEventListener('click',e=>{if(e.target.id==='sheetBack')closeSheet();});
+
+  function toast(msg){const t=document.querySelector('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1800);}
+
+  function switchView(v){
+    currentView=v;
+    document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===`view-${v}`));
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+    document.querySelector('#projectionLabel').textContent=projectionCopy[v];
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  function bindCommon(){
+    document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchView(b.dataset.go));
+    document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{
+      const s=replay(); if(s.active.length>=3) return toast('RUN is full: return or release a step first.');
+      append('ACTIVATED',{unitId:b.dataset.activate}); switchView('run'); toast('Step activated.');
+    });
+    document.querySelectorAll('[data-deactivate]').forEach(b=>b.onclick=()=>{append('DEACTIVATED',{unitId:b.dataset.deactivate});toast('Step released without changing source state.');});
+    document.querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>openReturn(b.dataset.return));
+    document.querySelectorAll('[data-inspect]').forEach(b=>b.onclick=()=>inspectUnit(b.dataset.inspect));
+    document.querySelectorAll('[data-inspect-return]').forEach(b=>b.onclick=()=>inspectReturn(b.dataset.inspectReturn));
+  }
+
+  function renderAll(){
+    const s=replay(); renderNow(s); renderField(s); renderRun(s); renderReturn(s); renderAtlas(s); bindCommon(); switchView(currentView);
+    const c=replayCheck(); const rs=document.querySelector('#replayStatus'); rs.querySelector('.dot').style.background=c.ok?'var(--ok)':'var(--danger)'; rs.querySelector('span:last-child').textContent=c.ok?'Replay OK':'Replay issue';
+  }
+
+  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+  document.querySelector('#replayStatus').onclick=()=>switchView('atlas');
+  renderAll();
+})();
+</script>
+</body>
+</html>

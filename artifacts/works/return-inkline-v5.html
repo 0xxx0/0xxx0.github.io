@@ -1,0 +1,873 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>RETURN // Inkline v5</title>
+<style>
+:root{
+  --bg:#0b0d10;
+  --ink:#f3efe6;
+  --muted:#9f998e;
+  --mist:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.14);
+  --line2:rgba(255,255,255,.26);
+  --paper:rgba(17,20,24,.78);
+  --paper2:rgba(23,27,33,.88);
+  --gold:#d0a24b;
+  --blue:#8ba9ff;
+  --green:#9dc2a1;
+  --red:#d08d8d;
+  --shadow:0 18px 44px rgba(0,0,0,.35);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.paper{
+  --bg:#eee9df;
+  --ink:#171614;
+  --muted:#6f695f;
+  --mist:rgba(0,0,0,.05);
+  --line:rgba(20,18,16,.13);
+  --line2:rgba(20,18,16,.26);
+  --paper:rgba(250,247,240,.82);
+  --paper2:rgba(246,241,232,.94);
+  --gold:#a87820;
+  --blue:#234aa7;
+  --green:#527b5d;
+  --red:#9e5b5b;
+  --shadow:0 16px 34px rgba(38,30,20,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{
+  background:
+    radial-gradient(1100px 420px at 80% -6%, rgba(139,169,255,.12), transparent 58%),
+    radial-gradient(980px 360px at -4% 4%, rgba(208,162,75,.10), transparent 55%),
+    var(--bg);
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.app{position:relative;width:100vw;height:100vh;overflow:hidden}
+.scene{
+  position:absolute;inset:0;
+}
+.scene svg{width:100%;height:100%;display:block}
+.scene .sky{fill:transparent}
+.scene .mountainA{fill:rgba(255,255,255,.045)}
+.scene .mountainB{fill:rgba(255,255,255,.072)}
+.scene .mountainC{fill:rgba(255,255,255,.035)}
+body.paper .scene .mountainA{fill:rgba(25,24,22,.06)}
+body.paper .scene .mountainB{fill:rgba(25,24,22,.10)}
+body.paper .scene .mountainC{fill:rgba(25,24,22,.045)}
+.scene .city{stroke:currentColor;stroke-width:1.2;opacity:.18}
+.scene .riverBase{fill:none;stroke:var(--line);stroke-width:28;stroke-linecap:round}
+.scene .riverGlow{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;opacity:.5;stroke-dasharray:8 16}
+.scene .riverGold{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;opacity:.55;stroke-dasharray:2 14}
+.scene .bridge{stroke:var(--gold);stroke-width:1.6;opacity:.55}
+.scene .station{cursor:pointer}
+.scene .station circle.hit{fill:transparent;stroke:transparent}
+.scene .station circle.ring{fill:var(--paper2);stroke:var(--line2);stroke-width:1.3}
+.scene .station circle.core{fill:var(--muted)}
+.scene .station text{fill:var(--ink);font-family:var(--mono);font-size:13px;letter-spacing:.09em}
+.scene .station .label2{fill:var(--muted);font-size:10px;letter-spacing:.08em}
+.scene .station.active circle.ring{stroke:var(--ink);stroke-width:2}
+.scene .station.active circle.core{fill:var(--gold)}
+.scene .station.done circle.core{fill:var(--green)}
+.scene .station:hover circle.ring{stroke:var(--blue)}
+.scene .token{fill:var(--gold);filter:drop-shadow(0 0 6px rgba(208,162,75,.5))}
+.scene .caseChoice{cursor:pointer}
+.scene .caseChoice path{fill:var(--paper2);stroke:var(--line2);stroke-width:1.2}
+.scene .caseChoice text{fill:var(--ink);font-family:var(--sans);font-size:13px}
+.scene .caseChoice:hover path{stroke:var(--blue)}
+.scene .caseChoice.selected path{stroke:var(--gold);stroke-width:2}
+.scene .caseChoice.winner path{stroke:var(--green);stroke-width:2}
+.scene .caseChoice.risky path{stroke:var(--red);stroke-width:2}
+.scene .caseText{fill:var(--ink);font-family:var(--sans)}
+.scene .mutedText{fill:var(--muted);font-family:var(--sans)}
+
+.topbar{
+  position:absolute;left:0;right:0;top:0;z-index:20;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  padding:12px 14px;
+  pointer-events:none;
+}
+.brand{pointer-events:auto}
+.brand .k{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.brand .t{font-size:18px;line-height:1.05;margin-top:3px}
+.modebar{
+  pointer-events:auto;display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(8,10,13,.36);backdrop-filter:blur(12px);box-shadow:var(--shadow)
+}
+body.paper .modebar{background:rgba(255,255,255,.45)}
+.mode{
+  appearance:none;border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:999px;
+  font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase
+}
+.mode.on{background:var(--ink);color:var(--bg)}
+.actions{pointer-events:auto;justify-self:end;display:flex;gap:7px}
+.iconBtn{
+  width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:rgba(8,10,13,.36);color:var(--ink);
+  display:grid;place-items:center;backdrop-filter:blur(12px)
+}
+body.paper .iconBtn{background:rgba(255,255,255,.45)}
+
+.hud{
+  position:absolute;left:14px;bottom:14px;z-index:18;
+  display:flex;gap:8px;align-items:center;max-width:calc(100vw - 28px);pointer-events:none
+}
+.hud .pill{
+  pointer-events:auto;border:1px solid var(--line);border-radius:999px;padding:7px 10px;
+  background:rgba(8,10,13,.34);backdrop-filter:blur(10px);color:var(--muted);font:11px var(--mono);
+  white-space:nowrap
+}
+body.paper .hud .pill{background:rgba(255,255,255,.45)}
+.hud .line{
+  pointer-events:auto;border:1px solid var(--line);border-radius:999px;padding:7px 11px;
+  background:rgba(8,10,13,.34);backdrop-filter:blur(10px);color:var(--ink);font-size:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(720px,58vw)
+}
+body.paper .hud .line{background:rgba(255,255,255,.45)}
+
+.sheet{
+  position:absolute;left:50%;bottom:56px;z-index:30;transform:translateX(-50%);
+  width:min(760px,calc(100vw - 24px));max-height:min(44vh,410px);
+  border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--paper2),var(--paper));
+  backdrop-filter:blur(18px);box-shadow:var(--shadow);overflow:auto;
+  transition:transform .18s ease,opacity .18s ease;
+}
+.sheet.hidden{transform:translate(-50%,18px);opacity:0;pointer-events:none}
+.sheetHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 15px 10px}
+.sheet .k{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.sheet h2{margin:3px 0 0;font-size:20px;line-height:1.05}
+.sheet p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.36}
+.sheetBody{padding:0 15px 15px}
+.close{
+  appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);width:34px;height:34px;border-radius:10px
+}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:680px){.row{grid-template-columns:1fr}}
+label{display:block;font:11px var(--mono);letter-spacing:.10em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input,textarea{
+  width:100%;border:1px solid var(--line);background:rgba(0,0,0,.10);color:var(--ink);border-radius:12px;padding:10px 11px;outline:none
+}
+body.paper input,body.paper textarea{background:rgba(255,255,255,.48)}
+textarea{min-height:74px;resize:vertical;line-height:1.4}
+.quickRow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chip{
+  appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:11px var(--mono)
+}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{
+  appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);
+  border-radius:12px;padding:9px 11px
+}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+.meter{
+  display:flex;align-items:center;gap:9px;margin-top:10px
+}
+.track{height:8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);overflow:hidden;flex:1}
+.track i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold),var(--green))}
+.metric{font:11px var(--mono);color:var(--muted);min-width:44px;text-align:right}
+
+.drawer{
+  position:absolute;right:14px;top:60px;z-index:40;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 120px);
+  border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--paper2),var(--paper));
+  backdrop-filter:blur(16px);box-shadow:var(--shadow);overflow:auto;display:none
+}
+.drawer.show{display:block}
+.drawer .inner{padding:14px}
+.drawer .sec{padding:11px 0;border-top:1px solid var(--line)}
+.drawer .sec:first-child{border-top:0;padding-top:0}
+.drawer .k{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.drawer .tiny{font-size:12px;color:var(--muted);line-height:1.4;margin-top:5px}
+.drawer .buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+
+.toast{
+  position:absolute;left:50%;top:68px;transform:translateX(-50%);z-index:50;
+  border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--paper2);box-shadow:var(--shadow);
+  font:11px var(--mono);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .15s ease
+}
+.toast.show{opacity:1}
+
+.mobileDock{display:none}
+@media(max-width:800px){
+  .topbar{grid-template-columns:1fr auto;padding:10px}
+  .modebar{position:absolute;left:50%;top:58px;transform:translateX(-50%)}
+  .actions{grid-column:2}
+  .brand .t{font-size:16px;max-width:56vw}
+  .scene{top:24px}
+  .sheet{bottom:68px;max-height:48vh}
+  .hud{bottom:10px;right:10px}
+  .hud .line{max-width:58vw}
+  .hud .pill:nth-child(2){display:none}
+}
+@media(max-width:560px){
+  .brand .k{font-size:10px}
+  .mode{padding:7px 9px}
+  .hud .line{max-width:72vw}
+  .hud .pill{display:none}
+  .sheet{width:calc(100vw - 14px)}
+}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scene" aria-label="Interactive convergence landscape">
+    <svg id="mainScene" viewBox="0 0 1600 950" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="sceneTitle">
+      <title id="sceneTitle">Interactive landscape used as dayline and law-game interface</title>
+      <defs>
+        <linearGradient id="fadeA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="rgba(255,255,255,.10)"/>
+          <stop offset="1" stop-color="rgba(255,255,255,.02)"/>
+        </linearGradient>
+        <linearGradient id="fadeB" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="rgba(139,169,255,.09)"/>
+          <stop offset="1" stop-color="rgba(255,255,255,.015)"/>
+        </linearGradient>
+        <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+      </defs>
+
+      <!-- sky + mist -->
+      <rect class="sky" width="1600" height="950"/>
+      <ellipse cx="1020" cy="220" rx="540" ry="120" fill="rgba(255,255,255,.03)" filter="url(#soft)"/>
+      <ellipse cx="470" cy="420" rx="620" ry="110" fill="rgba(255,255,255,.025)" filter="url(#soft)"/>
+
+      <!-- mountain masses -->
+      <path class="mountainC" d="M0 720 C110 610 200 640 292 565 C380 493 452 505 536 430 C618 358 700 410 790 342 C880 275 958 300 1040 215 C1110 145 1205 188 1295 126 C1390 60 1490 116 1600 72 L1600 950 L0 950 Z"/>
+      <path class="mountainA" d="M0 800 C155 700 262 708 365 630 C472 548 566 588 675 505 C790 418 888 470 980 386 C1067 308 1152 358 1265 292 C1370 230 1472 240 1600 210 L1600 950 L0 950 Z"/>
+      <path class="mountainB" d="M0 852 C180 790 292 792 420 726 C550 660 662 693 810 635 C982 568 1120 596 1302 535 C1410 500 1497 500 1600 480 L1600 950 L0 950 Z"/>
+
+      <!-- city-as-brushstroke -->
+      <g class="city">
+        <path d="M1050 456v-80h20v80m6 0v-112h18v112m8 0v-62h22v62m9 0v-132h25v132m8 0v-92h18v92m10 0v-160h24v160m9 0v-74h20v74m9 0v-118h22v118m10 0v-54h18v54"/>
+        <path d="M430 650v-55h18v55m7 0v-90h16v90m8 0v-67h20v67m7 0v-112h22v112m9 0v-50h17v50"/>
+      </g>
+
+      <!-- river / dayline -->
+      <path id="river" class="riverBase" d="M90 755 C250 665 360 655 505 602 C672 540 796 545 930 610 C1080 684 1246 687 1505 588"/>
+      <path class="riverGlow" d="M90 755 C250 665 360 655 505 602 C672 540 796 545 930 610 C1080 684 1246 687 1505 588"/>
+      <path class="riverGold" d="M90 755 C250 665 360 655 505 602 C672 540 796 545 930 610 C1080 684 1246 687 1505 588"/>
+
+      <!-- bridge -->
+      <path class="bridge" d="M814 590 q52 -46 104 0 M814 592 h104 M826 574 v34 M850 556 v52 M882 556 v52 M906 574 v34"/>
+
+      <!-- DAYLINE STATIONS -->
+      <g id="daylineStations">
+        <g class="station" data-station="aim" transform="translate(178,705)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-24" y="-34">01 AIM</text><text class="label2" x="-34" y="42">what must exist</text>
+        </g>
+        <g class="station" data-station="observe" transform="translate(370,642)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-34" y="-34">02 OBSERVE</text><text class="label2" x="-32" y="42">signal / source</text>
+        </g>
+        <g class="station" data-station="route" transform="translate(605,570)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-28" y="-34">03 ROUTE</text><text class="label2" x="-34" y="42">choose a line</text>
+        </g>
+        <g class="station" data-station="proof" transform="translate(835,575)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-28" y="-34">04 PROOF</text><text class="label2" x="-35" y="42">what would count</text>
+        </g>
+        <g class="station" data-station="carry" transform="translate(1040,652)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-28" y="-34">05 CARRY</text><text class="label2" x="-39" y="42">preserve the load</text>
+        </g>
+        <g class="station" data-station="return" transform="translate(1275,650)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-34" y="-34">06 RETURN</text><text class="label2" x="-38" y="42">artifact + delta</text>
+          <path id="returnToken" class="token hidden" d="M0 -34 l7 12 -7 12 -7 -12z"/>
+        </g>
+        <g class="station" data-station="next" transform="translate(1470,595)">
+          <circle class="hit" r="38"/><circle class="ring" r="22"/><circle class="core" r="5"/>
+          <text x="-25" y="-34">07 NEXT</text><text class="label2" x="-34" y="42">addressable move</text>
+        </g>
+      </g>
+
+      <!-- CASE MODE -->
+      <g id="caseLayer" class="hidden">
+        <text x="950" y="240" class="caseText" style="font-size:26px;font-weight:650">Case 01 // The Claim</text>
+        <text x="950" y="270" class="mutedText" style="font-size:14px">A fictional product team wants to publish a strong performance claim.</text>
+        <text x="950" y="293" class="mutedText" style="font-size:14px">Evidence exists, but it is narrow and not independently verified.</text>
+
+        <g class="caseChoice" data-choice="publish" transform="translate(995,355)">
+          <path d="M-120 -42 h240 q16 0 16 16 v52 q0 16 -16 16 h-240 q-16 0 -16 -16 v-52 q0 -16 16 -16z"/>
+          <text x="-92" y="-5" style="font-weight:650">Publish unchanged</text>
+          <text x="-92" y="18" class="mutedText">Fastest route. Highest substantiation risk.</text>
+        </g>
+        <g class="caseChoice" data-choice="qualify" transform="translate(995,470)">
+          <path d="M-120 -42 h240 q16 0 16 16 v52 q0 16 -16 16 h-240 q-16 0 -16 -16 v-52 q0 -16 16 -16z"/>
+          <text x="-92" y="-5" style="font-weight:650">Qualify the wording</text>
+          <text x="-92" y="18" class="mutedText">Preserve launch while narrowing the claim.</text>
+        </g>
+        <g class="caseChoice" data-choice="verify" transform="translate(995,585)">
+          <path d="M-120 -42 h240 q16 0 16 16 v52 q0 16 -16 16 h-240 q-16 0 -16 -16 v-52 q0 -16 16 -16z"/>
+          <text x="-92" y="-5" style="font-weight:650">Delay + verify</text>
+          <text x="-92" y="18" class="mutedText">Slower. Strongest evidence position.</text>
+        </g>
+
+        <g transform="translate(445,420)">
+          <circle r="132" fill="rgba(255,255,255,.025)" stroke="var(--line)" stroke-width="1.2"/>
+          <circle r="92" fill="none" stroke="var(--line2)" stroke-width="1.2" stroke-dasharray="4 10"/>
+          <path d="M0 -132 A132 132 0 0 1 114 66" fill="none" stroke="var(--gold)" stroke-width="2"/>
+          <path d="M114 66 A132 132 0 0 1 -114 66" fill="none" stroke="var(--blue)" stroke-width="2"/>
+          <path d="M-114 66 A132 132 0 0 1 0 -132" fill="none" stroke="var(--green)" stroke-width="2"/>
+          <text x="-28" y="-18" class="caseText" style="font-size:14px;font-weight:650">LENS</text>
+          <text id="lensText" x="-42" y="12" class="mutedText" style="font-size:16px">evidence</text>
+          <text x="-59" y="48" class="mutedText" style="font-size:11px">set from DAYLINE / Route</text>
+        </g>
+
+        <g id="caseResult" class="hidden" transform="translate(430,665)">
+          <text x="-175" y="0" class="caseText" style="font-size:16px;font-weight:650">Result</text>
+          <text id="caseResultText" x="-175" y="28" class="mutedText" style="font-size:14px"></text>
+        </g>
+      </g>
+
+      <!-- RETURN MODE -->
+      <g id="returnLayer" class="hidden">
+        <text x="250" y="250" class="caseText" style="font-size:28px;font-weight:650">Return ledger</text>
+        <text x="250" y="280" class="mutedText" style="font-size:14px">Only what changed, what remains, and what moves next.</text>
+
+        <g transform="translate(390,405)">
+          <rect x="-150" y="-70" width="300" height="140" rx="18" fill="var(--paper2)" stroke="var(--line2)"/>
+          <text x="-118" y="-30" class="mutedText" style="font-size:11px;letter-spacing:.12em">GAIN</text>
+          <text id="returnGain" x="-118" y="5" class="caseText" style="font-size:15px"></text>
+        </g>
+        <g transform="translate(790,405)">
+          <rect x="-150" y="-70" width="300" height="140" rx="18" fill="var(--paper2)" stroke="var(--line2)"/>
+          <text x="-118" y="-30" class="mutedText" style="font-size:11px;letter-spacing:.12em">RESIDUE</text>
+          <text id="returnResidue" x="-118" y="5" class="caseText" style="font-size:15px"></text>
+        </g>
+        <g transform="translate(1190,405)">
+          <rect x="-150" y="-70" width="300" height="140" rx="18" fill="var(--paper2)" stroke="var(--line2)"/>
+          <text x="-118" y="-30" class="mutedText" style="font-size:11px;letter-spacing:.12em">NEXT</text>
+          <text id="returnNext" x="-118" y="5" class="caseText" style="font-size:15px"></text>
+        </g>
+
+        <path d="M540 405 C620 340 690 340 640 405" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 10"/>
+        <path d="M940 405 C1020 340 1090 340 1040 405" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 10"/>
+      </g>
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="k">RETURN // INKLINE V5</div>
+      <div class="t">The painting is the instrument.</div>
+    </div>
+
+    <nav class="modebar" aria-label="Primary modes">
+      <button class="mode on" data-mode="dayline">Dayline</button>
+      <button class="mode" data-mode="case">Case</button>
+      <button class="mode" data-mode="return">Return</button>
+    </nav>
+
+    <div class="actions">
+      <button class="iconBtn" id="themeBtn" title="Toggle paper/night">◐</button>
+      <button class="iconBtn" id="settingsBtn" title="Settings and export">⋯</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="line" id="hudLine">Aim: replace decorative forms with a direct-manipulation route.</div>
+    <div class="pill" id="hudLens">lens / evidence</div>
+    <div class="pill" id="hudState">station / aim</div>
+  </div>
+
+  <section class="sheet" id="sheet" aria-live="polite">
+    <div class="sheetHead">
+      <div>
+        <div class="k" id="sheetK">01 / AIM</div>
+        <h2 id="sheetTitle">What must exist?</h2>
+        <p id="sheetHelp">State the end-state in one or two lines. No project essay.</p>
+      </div>
+      <button class="close" id="closeSheet" aria-label="Close">×</button>
+    </div>
+    <div class="sheetBody" id="sheetBody"></div>
+  </section>
+
+  <aside class="drawer" id="drawer">
+    <div class="inner">
+      <div class="sec">
+        <div class="k">State</div>
+        <div class="tiny" id="drawerState">Local-only. Autosaves in this browser.</div>
+      </div>
+      <div class="sec">
+        <div class="k">Actions</div>
+        <div class="buttons">
+          <button class="btn" id="exportMd">Export MD</button>
+          <button class="btn" id="exportJson">Export JSON</button>
+          <button class="btn" id="importBtn">Import JSON</button>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden"/>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="k">Why this version</div>
+        <div class="tiny">One landscape, three modes, one active station, one playable case. Secondary controls stay here.</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const KEY = "return-inkline-v5";
+
+  const defaults = {
+    paper:false,
+    mode:"dayline",
+    station:"aim",
+    lens:"evidence",
+    dayline:{
+      aim:"Replace decorative forms with a working visual instrument that is delightful and immediately useful.",
+      observe:"V4 exposed structure but did not create a strong action loop. Blank overview states and brittle panes made the interface feel inert.",
+      route:"Use one panoramic scene as the interface. Keep only one station active. Let the law case feed the return ledger.",
+      proof:"On load, the artifact already does something: stations work, one case is playable, results carry into RETURN, export works, and mobile still has navigation.",
+      carry:"Preserve the operator grammar, focus/context, low scroll, visible delta, and local persistence.",
+      return:"A direct-manipulation dayline + playable case + shared return ledger.",
+      next:"Use it on one real thread, then remove any station that does not earn its place."
+    },
+    law:{
+      choice:"",
+      result:"",
+      carried:false
+    },
+    returnLedger:{
+      gain:"Working visual route + playable decision loop",
+      residue:"Needs real-world use to test whether one station at a time hides too much context",
+      next:"Run one live branch through DAYLINE and one real scenario through CASE"
+    }
+  };
+
+  let state = structuredClone(defaults);
+
+  const stationMeta = {
+    aim:{
+      k:"01 / AIM", title:"What must exist?",
+      help:"State the end-state in one or two lines. No project essay.",
+      key:"aim"
+    },
+    observe:{
+      k:"02 / OBSERVE", title:"What is actually here?",
+      help:"Record signal, source, failure, or constraint before interpreting it.",
+      key:"observe"
+    },
+    route:{
+      k:"03 / ROUTE", title:"Which line are we taking?",
+      help:"Choose one route. This station also sets the lens used by the law game.",
+      key:"route"
+    },
+    proof:{
+      k:"04 / PROOF", title:"What would count?",
+      help:"Name the smallest decisive test.",
+      key:"proof"
+    },
+    carry:{
+      k:"05 / CARRY", title:"What must survive?",
+      help:"Preserve the invariants, obligations, and context that cannot be silently dropped.",
+      key:"carry"
+    },
+    return:{
+      k:"06 / RETURN", title:"What came back?",
+      help:"Artifact + visible delta. If the law case is carried, it appears here too.",
+      key:"return"
+    },
+    next:{
+      k:"07 / NEXT", title:"What is the next addressable move?",
+      help:"One move sharp enough to execute without another planning session.",
+      key:"next"
+    }
+  };
+
+  const caseOutcomes = {
+    publish:{
+      label:"Publish unchanged",
+      risk:22,
+      cls:"risky",
+      result:"Fast launch, weak evidence position. The claim outruns the support.",
+      gain:"Clear example of speed increasing substantiation risk",
+      residue:"Would need stronger evidence or narrower wording",
+      next:"Reframe the claim or verify before publication"
+    },
+    qualify:{
+      label:"Qualify the wording",
+      risk:72,
+      cls:"winner",
+      result:"Balanced route. The wording is narrowed to match the evidence actually available.",
+      gain:"A reversible middle route that aligns wording with evidence",
+      residue:"Still depends on the quality of the underlying study",
+      next:"Draft the narrowest defensible claim and identify verification gaps"
+    },
+    verify:{
+      label:"Delay + verify",
+      risk:88,
+      cls:"winner",
+      result:"Strongest evidence position, with a time cost. Best when evidence quality matters more than launch speed.",
+      gain:"Stronger substantiation and lower downstream correction risk",
+      residue:"Launch delay and verification cost",
+      next:"Define the minimum verification package before launch"
+    }
+  };
+
+  function storageGet(){
+    try { return window.localStorage ? localStorage.getItem(KEY) : null; }
+    catch(e){ return null; }
+  }
+
+  function storageSet(){
+    try {
+      if(window.localStorage){
+        localStorage.setItem(KEY, JSON.stringify(state));
+        return true;
+      }
+    } catch(e){}
+    return false;
+  }
+
+  function storageRemove(){
+    try { if(window.localStorage) localStorage.removeItem(KEY); }
+    catch(e){}
+  }
+
+  function save(){
+    storageSet();
+  }
+
+  function load(){
+    const raw = storageGet();
+    if(raw){
+      try{
+        const parsed = JSON.parse(raw);
+        state = mergeDeep(structuredClone(defaults), parsed);
+      }catch(e){}
+    }
+    render();
+  }
+
+  function mergeDeep(target, src){
+    for(const [k,v] of Object.entries(src || {})){
+      if(v && typeof v === "object" && !Array.isArray(v)){
+        target[k] = mergeDeep(target[k] || {}, v);
+      }else target[k] = v;
+    }
+    return target;
+  }
+
+  function toast(msg){
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>t.classList.remove("show"), 1400);
+  }
+
+  function render(){
+    document.body.classList.toggle("paper", state.paper);
+    renderCamera();
+
+    $$(".mode").forEach(b=>b.classList.toggle("on", b.dataset.mode===state.mode));
+    $("#daylineStations").classList.toggle("hidden", state.mode!=="dayline");
+    $("#caseLayer").classList.toggle("hidden", state.mode!=="case");
+    $("#returnLayer").classList.toggle("hidden", state.mode!=="return");
+
+    $$(".station").forEach(s=>{
+      const key = s.dataset.station;
+      s.classList.toggle("active", key===state.station && state.mode==="dayline");
+      s.classList.toggle("done", !!state.dayline[key] && key!==state.station);
+    });
+
+    $("#hudLens").textContent = `lens / ${state.lens}`;
+    $("#hudState").textContent = state.mode==="dayline" ? `station / ${state.station}` : `mode / ${state.mode}`;
+    $("#hudLine").textContent = hudLine();
+
+    $("#lensText").textContent = state.lens;
+    $("#returnToken").classList.toggle("hidden", !state.law.carried);
+
+    renderCase();
+    renderReturn();
+
+    if(state.mode==="dayline") renderStationSheet();
+    else if(state.mode==="case") renderCaseSheet();
+    else renderReturnSheet();
+  }
+
+  function renderCamera(){
+    const svg = $("#mainScene");
+    const mobile = window.innerWidth <= 800;
+    if(!mobile){
+      svg.setAttribute("viewBox","0 0 1600 950");
+      svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+      return;
+    }
+
+    svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+
+    if(state.mode==="case"){
+      svg.setAttribute("viewBox","790 40 460 900");
+      return;
+    }
+
+    if(state.mode==="return"){
+      svg.setAttribute("viewBox","160 20 460 900");
+      return;
+    }
+
+    const xs={aim:178,observe:370,route:605,proof:835,carry:1040,return:1275,next:1470};
+    const cx=xs[state.station] || 605;
+    let x=Math.max(0,Math.min(1600-460,cx-230));
+    svg.setAttribute("viewBox",`${x} 20 460 900`);
+  }
+
+  function hudLine(){
+    if(state.mode==="dayline") return state.dayline[state.station] || stationMeta[state.station].title;
+    if(state.mode==="case"){
+      if(state.law.result) return `Case result: ${state.law.result}`;
+      return "Case 01: choose a route, reveal consequence, carry the result back.";
+    }
+    return `Gain: ${state.returnLedger.gain} · Next: ${state.returnLedger.next}`;
+  }
+
+  function renderStationSheet(){
+    const m = stationMeta[state.station];
+    $("#sheet").classList.remove("hidden");
+    $("#sheetK").textContent = m.k;
+    $("#sheetTitle").textContent = m.title;
+    $("#sheetHelp").textContent = m.help;
+
+    let extra = "";
+    if(state.station==="route"){
+      extra = `
+        <div class="quickRow">
+          ${["evidence","reversibility","clarity"].map(v=>`<button class="chip ${state.lens===v?"on":""}" data-lens="${v}">${v}</button>`).join("")}
+        </div>`;
+    }
+    if(state.station==="return" && state.law.carried){
+      extra += `<div class="meter"><div class="track"><i style="width:${caseOutcomes[state.law.choice].risk}%"></i></div><div class="metric">${caseOutcomes[state.law.choice].risk}%</div></div>
+      <div class="quickRow"><span class="chip on">case carried / ${caseOutcomes[state.law.choice].label}</span></div>`;
+    }
+
+    $("#sheetBody").innerHTML = `
+      <label>${m.title}</label>
+      <textarea id="stationInput">${escapeHtml(state.dayline[m.key])}</textarea>
+      ${extra}
+      <div class="quickRow">
+        <button class="btn" id="prevStation">← Previous</button>
+        <button class="btn primary" id="nextStation">Next →</button>
+        ${state.station==="proof" ? `<button class="btn gold" id="jumpCase">Play case</button>` : ""}
+      </div>`;
+
+    $("#stationInput").addEventListener("input",e=>{
+      state.dayline[m.key]=e.target.value;
+      save();
+      $("#hudLine").textContent=hudLine();
+    });
+    $$("[data-lens]").forEach(b=>b.addEventListener("click",()=>{
+      state.lens=b.dataset.lens; save(); render();
+    }));
+    $("#prevStation").addEventListener("click",()=>stepStation(-1));
+    $("#nextStation").addEventListener("click",()=>stepStation(1));
+    if($("#jumpCase")) $("#jumpCase").addEventListener("click",()=>{state.mode="case";save();render();});
+  }
+
+  function stepStation(delta){
+    const keys=["aim","observe","route","proof","carry","return","next"];
+    const i=keys.indexOf(state.station);
+    const ni=Math.max(0,Math.min(keys.length-1,i+delta));
+    state.station=keys[ni];
+    save(); render();
+  }
+
+  function renderCase(){
+    $$(".caseChoice").forEach(c=>{
+      const k=c.dataset.choice;
+      c.classList.toggle("selected",state.law.choice===k);
+      c.classList.toggle("winner",state.law.choice===k && caseOutcomes[k].cls==="winner");
+      c.classList.toggle("risky",state.law.choice===k && caseOutcomes[k].cls==="risky");
+    });
+    if(state.law.result){
+      $("#caseResult").classList.remove("hidden");
+      $("#caseResultText").textContent=state.law.result;
+    }else $("#caseResult").classList.add("hidden");
+  }
+
+  function renderCaseSheet(){
+    $("#sheet").classList.remove("hidden");
+    $("#sheetK").textContent="CASE 01 / THE CLAIM";
+    $("#sheetTitle").textContent="Choose a route. See the consequence.";
+    $("#sheetHelp").textContent=`Current lens: ${state.lens}. This is a fictional learning scenario, not legal advice.`;
+
+    if(!state.law.choice){
+      $("#sheetBody").innerHTML=`
+        <div class="quickRow">
+          <button class="btn" data-case="publish">Publish unchanged</button>
+          <button class="btn" data-case="qualify">Qualify wording</button>
+          <button class="btn" data-case="verify">Delay + verify</button>
+        </div>
+        <div class="meter"><div class="track"><i style="width:0%"></i></div><div class="metric">—</div></div>`;
+    }else{
+      const o=caseOutcomes[state.law.choice];
+      $("#sheetBody").innerHTML=`
+        <div style="font-size:15px;line-height:1.45">${escapeHtml(o.result)}</div>
+        <div class="meter"><div class="track"><i style="width:${o.risk}%"></i></div><div class="metric">${o.risk}%</div></div>
+        <div class="quickRow">
+          <button class="btn" id="replayCase">Replay</button>
+          <button class="btn gold" id="carryCase">${state.law.carried?"Carried ✓":"Carry to RETURN"}</button>
+        </div>`;
+      $("#replayCase").addEventListener("click",()=>{
+        state.law.choice="";state.law.result="";state.law.carried=false;save();render();
+      });
+      $("#carryCase").addEventListener("click",()=>{
+        state.law.carried=true;
+        state.returnLedger.gain=o.gain;
+        state.returnLedger.residue=o.residue;
+        state.returnLedger.next=o.next;
+        state.dayline.return=`Case carried: ${o.label}. ${o.result}`;
+        save();render();toast("Case carried into RETURN");
+      });
+    }
+
+    $$("[data-case]").forEach(b=>b.addEventListener("click",()=>{
+      chooseCase(b.dataset.case);
+    }));
+  }
+
+  function chooseCase(k){
+    const o=caseOutcomes[k];
+    state.law.choice=k;
+    state.law.result=o.result;
+    save();render();
+  }
+
+  function renderReturn(){
+    $("#returnGain").textContent=short(state.returnLedger.gain,34);
+    $("#returnResidue").textContent=short(state.returnLedger.residue,34);
+    $("#returnNext").textContent=short(state.returnLedger.next,34);
+  }
+
+  function renderReturnSheet(){
+    $("#sheet").classList.remove("hidden");
+    $("#sheetK").textContent="RETURN / LEDGER";
+    $("#sheetTitle").textContent="What changed? What remains? What moves next?";
+    $("#sheetHelp").textContent="Three fields only. This is the end-state, not another dashboard.";
+    $("#sheetBody").innerHTML=`
+      <div class="row">
+        <div><label>Gain</label><textarea data-ret="gain">${escapeHtml(state.returnLedger.gain)}</textarea></div>
+        <div><label>Residue</label><textarea data-ret="residue">${escapeHtml(state.returnLedger.residue)}</textarea></div>
+      </div>
+      <div style="margin-top:9px"><label>Next</label><textarea data-ret="next">${escapeHtml(state.returnLedger.next)}</textarea></div>
+      <div class="quickRow">
+        <button class="btn" id="backDayline">Back to dayline</button>
+        <button class="btn gold" id="exportReturn">Export return</button>
+      </div>`;
+    $$("[data-ret]").forEach(el=>el.addEventListener("input",e=>{
+      state.returnLedger[e.target.dataset.ret]=e.target.value;save();renderReturn();$("#hudLine").textContent=hudLine();
+    }));
+    $("#backDayline").addEventListener("click",()=>{state.mode="dayline";state.station="next";save();render();});
+    $("#exportReturn").addEventListener("click",()=>download("RETURN-inkline-v5.md",md(),"text/markdown"));
+  }
+
+  function short(s,n){
+    s=String(s||"");
+    return s.length>n?s.slice(0,n-1)+"…":s;
+  }
+
+  function escapeHtml(s){
+    return String(s||"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function md(){
+    const o=state.law.choice?caseOutcomes[state.law.choice]:null;
+    return `# RETURN // Inkline v5
+
+## Dayline
+Aim: ${state.dayline.aim}
+Observe: ${state.dayline.observe}
+Route: ${state.dayline.route}
+Proof: ${state.dayline.proof}
+Carry: ${state.dayline.carry}
+Return: ${state.dayline.return}
+Next: ${state.dayline.next}
+
+## Lens
+${state.lens}
+
+## Case
+Choice: ${o?o.label:"—"}
+Result: ${state.law.result||"—"}
+Carried to return: ${state.law.carried?"yes":"no"}
+
+## Return ledger
+Gain: ${state.returnLedger.gain}
+Residue: ${state.returnLedger.residue}
+Next: ${state.returnLedger.next}
+`;
+  }
+
+  function download(name,text,type){
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type}));
+    a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},900);
+  }
+
+  $$(".mode").forEach(b=>b.addEventListener("click",()=>{
+    state.mode=b.dataset.mode;save();render();
+  }));
+  $$(".station").forEach(s=>s.addEventListener("click",()=>{
+    state.mode="dayline";state.station=s.dataset.station;save();render();
+  }));
+  $$(".caseChoice").forEach(c=>c.addEventListener("click",()=>{
+    state.mode="case";chooseCase(c.dataset.choice);
+  }));
+
+  $("#closeSheet").addEventListener("click",()=>$("#sheet").classList.add("hidden"));
+  $("#themeBtn").addEventListener("click",()=>{state.paper=!state.paper;save();render();});
+  $("#settingsBtn").addEventListener("click",()=>$("#drawer").classList.toggle("show"));
+  $("#exportMd").addEventListener("click",()=>download("RETURN-inkline-v5.md",md(),"text/markdown"));
+  $("#exportJson").addEventListener("click",()=>download("RETURN-inkline-v5.json",JSON.stringify(state,null,2),"application/json"));
+  $("#importBtn").addEventListener("click",()=>$("#importFile").click());
+  $("#importFile").addEventListener("change",e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        state=mergeDeep(structuredClone(defaults),JSON.parse(String(ev.target.result||"{}")));
+        save();render();toast("Import complete");
+      }catch(err){toast("Invalid JSON")}
+    };
+    r.readAsText(f);e.target.value="";
+  });
+  $("#resetBtn").addEventListener("click",()=>{
+    if(confirm("Reset Inkline local state?")){
+      state=structuredClone(defaults);save();render();toast("Reset");
+    }
+  });
+
+  window.addEventListener("resize",()=>renderCamera());
+
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      $("#drawer").classList.remove("show");
+      $("#sheet").classList.add("hidden");
+    }
+    if(e.altKey&&["1","2","3"].includes(e.key)){
+      state.mode={"1":"dayline","2":"case","3":"return"}[e.key];save();render();
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

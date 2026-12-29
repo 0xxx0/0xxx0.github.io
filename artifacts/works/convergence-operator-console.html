@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>RETURN // Operator Convergence Console</title>
+<style>
+:root{
+  --bg:#0b0c0e; --panel:#121418; --panel2:#171a1f; --text:#eceff3; --muted:#8e98a7;
+  --line:#2a3039; --hot:#f0f2f5; --dim:#656f7d; --ok:#b8c4d2; --warn:#d8c39b;
+  --r:14px; --gap:12px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1180px;margin:0 auto;padding:14px}
+.top{
+  position:sticky;top:0;z-index:30;background:linear-gradient(to bottom,var(--bg) 82%,transparent);
+  padding:8px 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap
+}
+.brand{display:flex;gap:10px;align-items:baseline}
+.brand b{letter-spacing:.12em;font-size:13px}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:10px;
+}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--text);color:#0b0c0e;border-color:var(--text);font-weight:700}
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:var(--gap)}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.top{position:static}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card h2,.card h3{margin:0 0 10px}
+.kicker{font:11px/1.2 var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.title{font-size:22px;line-height:1.1;margin-top:4px}
+.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.op{
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:112px;position:relative
+}
+.op .n{font:11px var(--mono);color:var(--muted)}
+.op b{display:block;font-size:17px;margin-top:5px}
+.op small{display:block;color:var(--muted);margin-top:5px;line-height:1.35}
+.op.active{outline:2px solid var(--hot);outline-offset:-2px}
+@media(max-width:640px){.flow{grid-template-columns:1fr 1fr}}
+.field{margin-top:12px}
+.field label{display:flex;justify-content:space-between;gap:10px;font:11px var(--mono);color:var(--muted);margin-bottom:6px}
+textarea,input{
+  width:100%;background:#0e1013;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 11px;
+  outline:none
+}
+textarea{min-height:78px;resize:vertical;line-height:1.4}
+input:focus,textarea:focus{border-color:#6f7a89}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{
+  border:1px solid var(--line);background:#0f1114;color:var(--muted);border-radius:999px;padding:7px 9px;font:11px var(--mono)
+}
+.pill.on{color:var(--text);border-color:#7b8797;background:#1c2026}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.qa button{min-height:64px}
+@media(max-width:640px){.qa{grid-template-columns:1fr 1fr}}
+.meter{height:8px;background:#0d0f12;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0%;background:var(--text);transition:.2s}
+.status{font:12px var(--mono);color:var(--muted);margin-top:9px;white-space:pre-wrap}
+.return-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.return-grid{grid-template-columns:1fr}}
+.checks{display:grid;gap:7px;margin-top:12px}
+.check{
+  display:flex;gap:9px;align-items:flex-start;background:#0f1114;border:1px solid var(--line);border-radius:10px;padding:9px
+}
+.check input{width:auto;margin-top:2px}
+.check span{font-size:13px}
+.diff{
+  display:grid;grid-template-columns:1fr 34px 1fr;gap:8px;align-items:stretch
+}
+.diff .arrow{display:grid;place-items:center;color:var(--muted);font:18px var(--mono)}
+@media(max-width:640px){.diff{grid-template-columns:1fr}.diff .arrow{transform:rotate(90deg)}}
+code.inline{font:12px var(--mono);color:var(--ok)}
+.footer{font:11px var(--mono);color:var(--dim);padding:18px 2px 40px}
+kbd{font:10px var(--mono);border:1px solid var(--line);background:#15181d;border-radius:5px;padding:2px 5px;color:var(--muted)}
+.hide{display:none!important}
+.flash{animation:flash .55s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="brand"><b>RETURN</b><span>// operator convergence console</span></div>
+    <div class="actions">
+      <button class="btn" id="sampleBtn">Load sample</button>
+      <button class="btn" id="mdBtn">Export MD</button>
+      <button class="btn" id="jsonBtn">Export JSON</button>
+      <button class="btn primary" id="validateBtn">Validate return</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <main>
+      <section class="card">
+        <div class="kicker">Canonical cycle</div>
+        <div class="title">Receive reality → cut distinctions → carry invariants → return difference.</div>
+        <div class="sub">Primary operators stay visible. QA operators remain subordinate.</div>
+        <div class="flow" id="flow">
+          <div class="op" data-op="CONCH"><div class="n">01 / RECEIVE</div><b>CONCH</b><small>Acquire signal without premature collapse.</small></div>
+          <div class="op" data-op="KERIS"><div class="n">02 / CUT</div><b>KERIS</b><small>Bound the problem; reject false unions.</small></div>
+          <div class="op" data-op="W8"><div class="n">03 / CARRY</div><b>W8</b><small>Preserve constraints, evidence, identity, obligations.</small></div>
+          <div class="op" data-op="SPIRAL"><div class="n">04 / RETURN</div><b>SPIRAL</b><small>Reintegrate result + residue + delta.</small></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="kicker">Thread contract</div>
+        <div class="field"><label><span>Q / TARGET</span><span>what must exist?</span></label><textarea id="target" data-save placeholder="Concrete end-state, not topic."></textarea></div>
+        <div class="field"><label><span>A / AUTHORITY</span><span>what may change?</span></label>
+          <div class="pills" id="authority">
+            <button class="pill" data-v="read">read</button><button class="pill" data-v="write">write</button>
+            <button class="pill" data-v="execute">execute</button><button class="pill" data-v="deploy">deploy</button>
+            <button class="pill" data-v="buy">buy</button><button class="pill" data-v="message">message</button>
+            <button class="pill" data-v="automate">automate</button>
+          </div>
+        </div>
+        <div class="field"><label><span>S / SOURCES</span><span>binding evidence</span></label><textarea id="sources" data-save placeholder="Files, observations, measurements, code, citations, screenshots…"></textarea></div>
+        <div class="field"><label><span>C / CONSTRAINTS</span><span>must survive transformation</span></label><textarea id="constraints" data-save placeholder="Non-negotiables, invariants, reversibility, compatibility, safety…"></textarea></div>
+        <div class="field"><label><span>G / GATES</span><span>proof before acceptance</span></label><textarea id="gates" data-save placeholder="Tests, acceptance criteria, evidence required…"></textarea></div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="kicker">DIFF</div>
+        <div class="diff">
+          <div class="field" style="margin:0"><label><span>BEFORE ROUTE</span></label><textarea id="before" data-save placeholder="Previous state / route / capability"></textarea></div>
+          <div class="arrow">→</div>
+          <div class="field" style="margin:0"><label><span>AFTER ROUTE</span></label><textarea id="after" data-save placeholder="New state / route / capability"></textarea></div>
+        </div>
+        <div class="field"><label><span>VISIBLE DELTA</span><span>what is observably different?</span></label><textarea id="delta" data-save placeholder="Same source → altered route → retained evidence → different next action."></textarea></div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="kicker">RETURN ledger</div>
+        <div class="return-grid">
+          <div class="field"><label><span>GAIN</span></label><textarea id="gain" data-save></textarea></div>
+          <div class="field"><label><span>LOSS</span></label><textarea id="loss" data-save></textarea></div>
+          <div class="field"><label><span>RESIDUE</span></label><textarea id="residue" data-save placeholder="Unknowns, failed hypotheses, unresolved edges…"></textarea></div>
+          <div class="field"><label><span>NEXT LEVER</span></label><textarea id="next" data-save placeholder="One concrete next action."></textarea></div>
+        </div>
+        <div class="row">
+          <div class="field"><label><span>REVERSIBLE</span></label><input id="reversible" data-save placeholder="What can be undone?"/></div>
+          <div class="field"><label><span>IRREVERSIBLE</span></label><input id="irreversible" data-save placeholder="What cannot be recovered cheaply?"/></div>
+        </div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card">
+        <div class="kicker">Hidden QA gates</div>
+        <div class="qa" id="qa">
+          <button class="pill" data-v="mirror"><b>MIRROR</b><br/>compare projections</button>
+          <button class="pill" data-v="loom"><b>LOOM</b><br/>compose system</button>
+          <button class="pill" data-v="forge"><b>FORGE</b><br/>stress / test</button>
+          <button class="pill" data-v="gate"><b>GATE</b><br/>authorize mutation</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="kicker">Completion predicate</div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="artifact"><span><b>Artifact exists</b><br><span class="sub">Something addressable now exists.</span></span></label>
+          <label class="check"><input type="checkbox" id="tests"><span><b>Required tests pass</b><br><span class="sub">Proof exceeds appearance.</span></span></label>
+          <label class="check"><input type="checkbox" id="visible"><span><b>Visible delta exists</b><br><span class="sub">Before/after differs materially.</span></span></label>
+          <label class="check"><input type="checkbox" id="preserved"><span><b>Constraints preserved</b><br><span class="sub">No silent requirement loss.</span></span></label>
+          <label class="check"><input type="checkbox" id="residueCheck"><span><b>Residue recorded</b><br><span class="sub">Unknowns and losses remain visible.</span></span></label>
+          <label class="check"><input type="checkbox" id="addressable"><span><b>Next state addressable</b><br><span class="sub">A concrete next lever exists.</span></span></label>
+        </div>
+        <div class="meter"><i id="meterBar"></i></div>
+        <div class="status" id="status">0/6 gates satisfied.</div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="kicker">Current operator</div>
+        <div class="field"><label><span>ACTIVE PHASE</span></label>
+          <select id="phase" data-save style="width:100%;background:#0e1013;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px">
+            <option>CONCH</option><option>KERIS</option><option>W8</option><option>SPIRAL</option>
+          </select>
+        </div>
+        <div class="status" id="phaseHint"></div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="kicker">Keyboard</div>
+        <div class="status"><kbd>Ctrl/⌘ S</kbd> save<br><kbd>Ctrl/⌘ Enter</kbd> validate<br><kbd>Alt 1..4</kbd> operator phase<br><br>State persists locally in this browser.</div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="footer">RETURN // primary grammar: CONCH → KERIS → W8 → SPIRAL · hidden QA: MIRROR / LOOM / FORGE / GATE</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const KEY = "return-operator-console-v1";
+const ids = ["target","sources","constraints","gates","before","after","delta","gain","loss","residue","next","reversible","irreversible","phase"];
+const checks = ["artifact","tests","visible","preserved","residueCheck","addressable"];
+let state = {authority:[],qa:[]};
+
+function gather(){
+  const d={};
+  ids.forEach(id=>d[id]=$("#"+id).value);
+  checks.forEach(id=>d[id]=$("#"+id).checked);
+  d.authority = state.authority;
+  d.qa = state.qa;
+  d.updated = new Date().toISOString();
+  return d;
+}
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(gather()));
+  flash($(".brand"));
+}
+function load(){
+  const raw=localStorage.getItem(KEY);
+  if(!raw) return update();
+  try{
+    const d=JSON.parse(raw); state.authority=d.authority||[]; state.qa=d.qa||[];
+    ids.forEach(id=>{ if(d[id]!==undefined) $("#"+id).value=d[id]; });
+    checks.forEach(id=>{ if(d[id]!==undefined) $("#"+id).checked=!!d[id]; });
+    syncToggles(); update();
+  }catch(e){}
+}
+function syncToggles(){
+  $$("#authority .pill").forEach(b=>b.classList.toggle("on",state.authority.includes(b.dataset.v)));
+  $$("#qa .pill").forEach(b=>b.classList.toggle("on",state.qa.includes(b.dataset.v)));
+}
+function toggle(arr,v){ const i=arr.indexOf(v); i>=0?arr.splice(i,1):arr.push(v); syncToggles(); save(); }
+$("#authority").onclick=e=>{const b=e.target.closest(".pill"); if(b) toggle(state.authority,b.dataset.v)};
+$("#qa").onclick=e=>{const b=e.target.closest(".pill"); if(b) toggle(state.qa,b.dataset.v)};
+
+function update(){
+  const n=checks.filter(id=>$("#"+id).checked).length;
+  $("#meterBar").style.width=(n/6*100)+"%";
+  $("#status").textContent = `${n}/6 gates satisfied.` + (n===6 ? "\nRETURN is structurally complete." : "\nMissing gates remain visible.");
+  const p=$("#phase").value;
+  $$(".op").forEach(x=>x.classList.toggle("active",x.dataset.op===p));
+  const hints={
+    CONCH:"Receive: inventory signal, provenance, observations. Do not interpret too early.",
+    KERIS:"Cut: name the boundary, exclusions, and rejected alternatives.",
+    W8:"Carry: protect invariants, constraints, evidence, identity and unresolved obligations.",
+    SPIRAL:"Return: produce artifact + validation + delta + residue + next state."
+  };
+  $("#phaseHint").textContent=hints[p];
+}
+$$("input,textarea,select").forEach(el=>el.addEventListener("input",()=>{update(); save()}));
+$$('input[type="checkbox"]').forEach(el=>el.addEventListener("change",()=>{update(); save()}));
+
+function flash(el){el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash")}
+
+function validate(){
+  const d=gather(), missing=[];
+  if(!d.target.trim()) missing.push("TARGET");
+  if(!d.sources.trim()) missing.push("SOURCES");
+  if(!d.constraints.trim()) missing.push("CONSTRAINTS");
+  if(!d.gates.trim()) missing.push("GATES");
+  if(!d.delta.trim()) missing.push("VISIBLE DELTA");
+  if(!d.residue.trim()) missing.push("RESIDUE");
+  if(!d.next.trim()) missing.push("NEXT LEVER");
+  checks.forEach(id=>{if(!d[id]) missing.push(id)});
+  const msg = missing.length ? "RETURN BLOCKED\n\nMissing / unproven:\n- "+missing.join("\n- ") : "RETURN ACCEPTED\n\nArtifact is structurally closed and addressable.";
+  alert(msg);
+}
+$("#validateBtn").onclick=validate;
+
+function md(){
+  const d=gather();
+  return `# RETURN // Operator Convergence Record
+
+## Cycle
+CONCH → KERIS → W8 → SPIRAL
+
+## Q / TARGET
+${d.target}
+
+## A / AUTHORITY
+${d.authority.join(", ") || "—"}
+
+## S / SOURCES
+${d.sources}
+
+## C / CONSTRAINTS
+${d.constraints}
+
+## G / GATES
+${d.gates}
+
+## DIFF
+**Before**
+${d.before}
+
+**After**
+${d.after}
+
+**Visible delta**
+${d.delta}
+
+## RETURN LEDGER
+**Gain**
+${d.gain}
+
+**Loss**
+${d.loss}
+
+**Residue**
+${d.residue}
+
+**Reversible**
+${d.reversible}
+
+**Irreversible**
+${d.irreversible}
+
+**Next lever**
+${d.next}
+
+## Hidden QA
+${d.qa.join(", ") || "—"}
+
+## Completion
+${checks.map(id=>`- [${d[id]?"x":" "}] ${id}`).join("\n")}
+
+Updated: ${d.updated}
+`;
+}
+function download(name,text,type){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type}));
+  a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("#mdBtn").onclick=()=>download("RETURN-record.md",md(),"text/markdown");
+$("#jsonBtn").onclick=()=>download("RETURN-record.json",JSON.stringify(gather(),null,2),"application/json");
+
+$("#sampleBtn").onclick=()=>{
+  const s={
+    target:"Ship one standalone convergence artifact that turns the operator grammar into a reusable working console.",
+    sources:"Canonical operator grammar; current thread contract; completion predicate; RETURN ledger semantics.",
+    constraints:"Single-file; phone-usable; no dependency on external services; primary four remain canonical; QA gates stay subordinate.",
+    gates:"Loads locally; persists state; exports Markdown/JSON; shows visible completion status; records gain/loss/residue/next lever.",
+    before:"Operator grammar existed as prose and tables.",
+    after:"Operator grammar exists as a persistent executable working surface.",
+    delta:"Same conceptual source now produces an addressable workflow, explicit proof gates, preserved invariants, and exportable return evidence.",
+    gain:"Operational reuse; lower context loss; explicit proof and residue tracking.",
+    loss:"Some conceptual nuance is compressed into fields and gates.",
+    residue:"Need to test on a real research/code/game branch and observe which fields are redundant or missing.",
+    next:"Use this console to close one live branch; patch only from observed friction.",
+    reversible:"All fields, phase selection, QA toggles, local data.",
+    irreversible:"Nothing external is mutated by this local artifact."
+  };
+  Object.entries(s).forEach(([k,v])=>$("#"+k).value=v);
+  state.authority=["read","write","execute"];
+  state.qa=["mirror","forge","gate"];
+  checks.forEach(id=>$("#"+id).checked=true);
+  $("#phase").value="SPIRAL";
+  syncToggles(); update(); save();
+};
+
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();save()}
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();validate()}
+  if(e.altKey && ["1","2","3","4"].includes(e.key)){
+    $("#phase").value=["CONCH","KERIS","W8","SPIRAL"][+e.key-1]; update(); save();
+  }
+});
+load();
+</script>
+</body>
+</html>

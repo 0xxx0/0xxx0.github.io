@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cardboard CNC · path proof</title>
+<style>
+*{box-sizing:border-box}body{max-width:46rem;margin:auto;padding:clamp(1rem,4vw,3rem);color:#192621;background:#faf9f3;font:17px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif}h1{font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.05;letter-spacing:-.055em;margin:.2em 0}h2{font-size:1.1rem;margin:1.5rem 0 .4rem}p{margin:.6em 0}figure{margin:1.4em 0;padding:1em;border:1px solid #98aaa0}figcaption,small{font-size:.88rem}svg{display:block;width:min(100%,31rem);height:auto;margin:auto}button{font:inherit;border:1px solid #274d3d;padding:.5em .85em;background:#e2eee5;color:#152b20;cursor:pointer}[hidden]{display:none!important}nav{display:flex;gap:.5em;flex-wrap:wrap}pre{padding:1em;white-space:pre-wrap;background:#ecede7}details{margin:1em 0}summary{cursor:pointer}a{color:#22583d}@media print{body{background:white;color:black;font-size:11pt;padding:0}svg{width:64mm;height:49mm;margin:0}figure{break-inside:avoid}nav,.screen,details{display:none}h1{font-size:23pt}@page{margin:16mm}}
+</style><main><h1>Cardboard CNC</h1><p>One pen stroke for paper, hand motion and an XY controller.</p>
+<figure><svg id="drawing" xmlns="http://www.w3.org/2000/svg" width="64mm" height="49mm" viewBox="0 0 64 49" role="img" aria-label="40 by 30 millimetre rectangle and rising diagonal from the lower left"><g transform="translate(10,36) scale(1,-1)"><polyline points="0,0 40,0 40,30 0,30 0,0 40,30" fill="none" stroke="#183e2d" stroke-width=".32"/><circle cx="0" cy="0" r=".75" fill="#9e4423"/></g><g font-family="sans-serif" font-size="2.4" fill="#253b30"><text x="10" y="41">START · X0 Y0</text><text x="30" y="4" text-anchor="middle">40 mm</text><text x="52" y="22">30 mm</text></g></svg><figcaption>Print at 100%. Check the 40 mm edge with a ruler before using the sheet as a reference.</figcaption></figure>
+<h2>Hand path</h2><p>Start at the lower left. Right 40, up 30, left 40, down 30. Mark where the pen returned. From there, draw the rising diagonal to the opposite corner. All distances are millimetres.</p>
+<h2>Machine path</h2><p>For an XY pen plotter. Place the pen at the lower-left mark with 40 mm of positive X travel and 30 mm of positive Y travel available. Lower the pen manually. The file uses relative moves at 180 mm/min, restores absolute mode and ends at the upper right. Lift the pen manually before repositioning.</p>
+<nav hidden id="actions"><button id="print">Print reference</button><button id="svg">Save SVG</button><button id="nc">Save G-code</button></nav>
+<details open><summary>G-code</summary><pre id="code">(Pen only. Begin at the lower left of a clear 40 x 30 mm area.)
+G21 G94
+M5
+G91
+G1 X40 Y0 F180
+G1 X0 Y30
+G1 X-40 Y0
+G1 X0 Y-30
+G1 X40 Y30
+G90
+M2</pre></details>
+<h2>Read the mark</h2><p>Measure width, height and both corner-to-corner diagonals. A true 40 × 30 mm rectangle has two 50 mm diagonals. Unequal diagonals with correct sides suggest skew. A return gap suggests lost motion or slipping paper. Trace again from the same registered origin to distinguish a repeatable shape error from poor repeatability.</p>
+<p><strong>Suggested paper-plotter target</strong> &nbsp; Width and height within 0.5 mm, and return gap at most 0.5 mm. Choose a tighter threshold only if the intended work needs it.</p>
+<p class="screen"><a href="https://mtm.cba.mit.edu/2014/2014_mmtm/">MIT cardboard stage cut files and hardware</a></p></main>
+<script>
+const byId = id => document.getElementById(id);
+function save(name, mime, content) {
+  const url = URL.createObjectURL(new Blob([content], {type:mime}));
+  const link = document.createElement('a');
+  link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+byId('actions').hidden = false;
+byId('print').onclick = () => window.print();
+byId('nc').onclick = () => save('40x30-pen.nc','text/plain',byId('code').textContent+'\n');
+byId('svg').onclick = () => save('40x30-reference.svg','image/svg+xml',new XMLSerializer().serializeToString(byId('drawing')));
+</script></html>

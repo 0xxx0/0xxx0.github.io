@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f4ef" />
+<title>Daily Work System — Reconstruction</title>
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --panel:#ffffff;
+    --ink:#171816;
+    --muted:#666a63;
+    --line:#d9d8d1;
+    --strong:#23251f;
+    --soft:#eceae3;
+    --focus:#11120f;
+    --radius:18px;
+    --nav-h:72px;
+    --header-h:58px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+  body{overflow:hidden}
+  button,input,textarea,select{font:inherit}
+  button{color:inherit}
+  .app{
+    height:100dvh;
+    max-width:760px;
+    margin:0 auto;
+    position:relative;
+    background:var(--bg);
+    border-inline:1px solid var(--line);
+    overflow:hidden;
+  }
+  .topbar{
+    height:var(--header-h);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+    border-bottom:1px solid var(--line);
+    background:color-mix(in srgb, var(--bg) 94%, white 6%);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .brand-mark{
+    width:28px;height:28px;border:1.5px solid var(--strong);border-radius:9px;
+    display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--panel);
+  }
+  .brand-copy{min-width:0}
+  .brand-copy b{display:block;font-size:13px;letter-spacing:.08em}
+  .brand-copy span{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{display:flex;gap:8px}
+  .icon-btn,.tiny-btn,.seg-btn{
+    border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:38px;padding:0 11px;
+    font-weight:750;font-size:12px;letter-spacing:.03em;
+  }
+  .icon-btn:active,.tiny-btn:active,.seg-btn:active,.action:active,.nav-btn:active{transform:translateY(1px)}
+  .main{
+    height:calc(100dvh - var(--header-h) - var(--nav-h) - env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  .view{
+    height:100%;
+    overflow:auto;
+    padding:14px;
+    display:none;
+    overscroll-behavior:contain;
+  }
+  .view.active{display:block}
+  .kicker{font-size:11px;letter-spacing:.14em;font-weight:850;color:var(--muted);text-transform:uppercase}
+  .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--muted);letter-spacing:.03em}
+  .hero{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(25,25,22,.04);
+  }
+  .hero h1,.hero h2{margin:8px 0 10px;font-size:clamp(24px,7vw,38px);line-height:1.04;letter-spacing:-.04em}
+  .hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+  .meta-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    min-height:28px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg);
+    font-size:11px;font-weight:800;letter-spacing:.03em;
+  }
+  .chip strong{font-size:10px}
+  .section{margin-top:14px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .section-head h3{margin:0;font-size:12px;letter-spacing:.11em;text-transform:uppercase}
+  .section-head span{color:var(--muted);font-size:11px}
+  .stack{display:grid;gap:9px}
+  .card{
+    width:100%;
+    text-align:left;
+    border:1px solid var(--line);
+    background:var(--panel);
+    border-radius:16px;
+    padding:14px;
+  }
+  button.card{cursor:pointer}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .card-title{font-weight:800;font-size:15px;line-height:1.25}
+  .card-sub{color:var(--muted);font-size:12px;line-height:1.4;margin-top:6px}
+  .status{
+    flex:none;border:1px solid var(--strong);border-radius:999px;padding:4px 7px;
+    font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--panel);
+  }
+  .rail{display:flex;gap:8px;overflow:auto;padding:1px 1px 4px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .rail .card{min-width:78%;max-width:78%}
+  .action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .action{
+    min-height:44px;border-radius:13px;padding:0 14px;border:1px solid var(--strong);background:var(--strong);color:white;
+    font-weight:850;font-size:13px;
+  }
+  .action.secondary{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .action.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .action:disabled{opacity:.45;cursor:not-allowed}
+  .capture-bar{
+    margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:8px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 9px 9px 12px;
+  }
+  .capture-bar button{
+    border:0;background:transparent;text-align:left;color:var(--muted);font-weight:700;
+  }
+  .capture-bar .plus{width:40px;height:40px;border-radius:12px;border:1px solid var(--strong);color:white;background:var(--strong);font-size:22px;display:grid;place-items:center}
+  .nav{
+    position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--panel);border-top:1px solid var(--line);
+  }
+  .nav-btn{
+    border:0;background:transparent;border-radius:14px;font-size:10px;font-weight:850;letter-spacing:.05em;display:grid;place-items:center;align-content:center;gap:3px;min-width:0;
+  }
+  .nav-btn .nav-glyph{font-size:16px;line-height:1}
+  .nav-btn.active{background:var(--strong);color:white}
+  .sheet-wrap{
+    position:absolute;inset:0;z-index:20;background:rgba(20,20,17,.28);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .sheet-wrap.open{display:flex}
+  .sheet{
+    width:100%;max-height:88dvh;background:var(--panel);border-radius:24px 24px 0 0;border:1px solid var(--line);
+    overflow:auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 50px rgba(20,20,17,.15);
+  }
+  .grab{width:42px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .sheet-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+  .close{border:1px solid var(--line);background:var(--panel);border-radius:12px;width:38px;height:38px;font-weight:900}
+  .sheet-body{padding-top:12px}
+  .field{display:grid;gap:6px;margin-top:12px}
+  .field label{font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  textarea,input,select{
+    width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:12px;color:var(--ink);outline:none;
+  }
+  textarea{min-height:96px;resize:vertical;line-height:1.4}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .choice-row{display:flex;gap:7px;flex-wrap:wrap}
+  .choice{
+    border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:38px;padding:0 11px;font-weight:800;font-size:12px;
+  }
+  .choice[aria-pressed="true"]{border-color:var(--strong);background:var(--strong);color:white}
+  .note{font-size:12px;line-height:1.45;color:var(--muted);margin:8px 0 0}
+  .source-box{
+    border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre-wrap;
+  }
+  .gate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}
+  .gate{
+    border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:var(--bg);
+  }
+  .gate b{display:block;font-size:9px;letter-spacing:.05em}
+  .gate span{display:block;margin-top:3px;font-size:9px;color:var(--muted)}
+  .graph-shell{
+    position:relative;height:54dvh;min-height:360px;max-height:520px;border:1px solid var(--line);
+    border-radius:20px;background:var(--panel);overflow:hidden;
+  }
+  .graph-shell svg{width:100%;height:100%;display:block}
+  .graph-node{cursor:pointer}
+  .graph-node rect{fill:var(--panel);stroke:var(--strong);stroke-width:1.25}
+  .graph-node text{fill:var(--ink);font-size:11px;font-weight:750;pointer-events:none}
+  .graph-node .node-id{fill:var(--muted);font-size:9px;font-weight:700}
+  .graph-edge{stroke:var(--strong);stroke-width:1.3;fill:none}
+  .graph-label{fill:var(--muted);font-size:9px;font-weight:750}
+  .preview-box{border:1px dashed var(--line);background:var(--panel);border-radius:16px;padding:12px}
+  .preview-box + .preview-box{margin-top:8px}
+  .preview-title{font-weight:800;font-size:13px}
+  .preview-copy{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+  .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+  .seg-btn{border:0;background:transparent;min-height:32px}
+  .seg-btn.active{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .step-next{
+    border:1.5px solid var(--strong);
+    background:var(--panel);border-radius:22px;padding:18px;
+  }
+  .step-next h2{font-size:27px;line-height:1.08;margin:8px 0 10px;letter-spacing:-.035em}
+  .step-slot{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+  .slot-index{
+    width:34px;height:34px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:12px;background:var(--bg);
+  }
+  .proof-line{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.4}
+  .proof-line:first-child{border-top:0}
+  .proof-line b{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .event-row{padding:10px 0;border-bottom:1px solid var(--line)}
+  .event-row:last-child{border-bottom:0}
+  .event-type{font-weight:800;font-size:12px}
+  .event-meta{font-size:10px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:3px}
+  .plain-list{display:grid;gap:7px}
+  .plain-item{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);font-size:12px}
+  .plain-item b{display:block;margin-bottom:4px}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px}
+  .toast{
+    position:absolute;z-index:40;left:50%;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:var(--strong);color:white;border-radius:999px;padding:10px 14px;font-weight:750;font-size:12px;
+    transition:.18s ease;max-width:85%;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .check-list{display:grid;gap:7px;margin-top:10px}
+  .check{
+    display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:12px;
+  }
+  .check input{width:18px;height:18px;margin:0}
+  .operator-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .operator{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px}
+  .operator b{font-size:11px;letter-spacing:.08em}
+  .operator span{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.35}
+  .small{font-size:11px;color:var(--muted)}
+  @media (min-width:700px){
+    .view{padding:18px 24px}
+    .rail .card{min-width:48%;max-width:48%}
+    .sheet{max-width:760px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{scroll-behavior:auto!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark">N</div>
+      <div class="brand-copy">
+        <b id="projectionLabel">NOW</b>
+        <span id="projectionSub">one identity, current pressure</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="captureTop" aria-label="Capture">CAPTURE</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="view active" id="view-now" data-view="NOW"></section>
+    <section class="view" id="view-field" data-view="FIELD"></section>
+    <section class="view" id="view-run" data-view="RUN"></section>
+    <section class="view" id="view-return" data-view="RETURN"></section>
+    <section class="view" id="view-atlas" data-view="ATLAS"></section>
+  </main>
+
+  <nav class="nav" aria-label="Projection">
+    <button class="nav-btn active" data-nav="NOW"><span class="nav-glyph">●</span><span>NOW</span></button>
+    <button class="nav-btn" data-nav="FIELD"><span class="nav-glyph">◇</span><span>FIELD</span></button>
+    <button class="nav-btn" data-nav="RUN"><span class="nav-glyph">→</span><span>RUN</span></button>
+    <button class="nav-btn" data-nav="RETURN"><span class="nav-glyph">↩</span><span>RETURN</span></button>
+    <button class="nav-btn" data-nav="ATLAS"><span class="nav-glyph">≡</span><span>ATLAS</span></button>
+  </nav>
+
+  <div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="grab"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="kicker" id="sheetKicker">DETAIL</div>
+          <h2 id="sheetTitle">Item</h2>
+        </div>
+        <button class="close" id="sheetClose" aria-label="Close">×</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "reconstruction.daily.work.v1";
+  const UI_KEY = "reconstruction.daily.work.ui.v1";
+
+  const seedEvents = [
+    {id:"EVT-001",ts:"2026-09-21T01:12:00+08:00",type:"entity.created",payload:{entity:{id:"MIS-01",kind:"mission",role:"steering",label:"Restore confidence in export completion before the 16:00 customer update."}}},
+    {id:"EVT-002",ts:"2026-09-21T01:18:00+08:00",type:"capture.added",payload:{entity:{id:"SRC-12",kind:"source",role:"evidence",label:"Customer report",sourceWording:"CSV export sits at 98% for ~20 minutes, then finishes after refresh."}}},
+    {id:"EVT-003",ts:"2026-09-21T01:20:00+08:00",type:"capture.added",payload:{entity:{id:"SRC-18",kind:"source",role:"evidence",label:"Ops log excerpt",sourceWording:"Queue depth exceeded 900 between 09:42–09:53."}}},
+    {id:"EVT-004",ts:"2026-09-21T01:22:00+08:00",type:"capture.added",payload:{entity:{id:"SRC-21",kind:"source",role:"evidence",label:"Worker trace",sourceWording:"job 7f2d re-enqueued three times with same request_id."}}},
+    {id:"EVT-005",ts:"2026-09-21T01:24:00+08:00",type:"capture.added",payload:{entity:{id:"CTX-04",kind:"context",role:"steering",label:"EU tenant / 12k-row export",sourceWording:"EU tenant / 12k-row export"}}},
+    {id:"EVT-006",ts:"2026-09-21T01:27:00+08:00",type:"capture.added",payload:{entity:{id:"INT-07",kind:"interpretation",role:"steering",label:"Duplicate dispatch may be amplifying queue delay.",sourceWording:"Duplicate dispatch may be amplifying queue delay."}}},
+    {id:"EVT-007",ts:"2026-09-21T01:29:00+08:00",type:"unit.derived",payload:{entity:{id:"UNT-24",kind:"unit",role:"derived",label:"Completion lag after UI reaches 98%",sourceRef:"SRC-12"}}},
+    {id:"EVT-008",ts:"2026-09-21T01:32:00+08:00",type:"step.created",payload:{entity:{id:"STP-31",kind:"step",role:"operational",label:"Compare retry IDs against the queue spike."},order:1}},
+    {id:"EVT-009",ts:"2026-09-21T01:33:00+08:00",type:"step.created",payload:{entity:{id:"STP-32",kind:"step",role:"operational",label:"Check completion event vs. UI progress."},order:2}},
+    {id:"EVT-010",ts:"2026-09-21T01:35:00+08:00",type:"step.created",payload:{entity:{id:"STP-33",kind:"step",role:"operational",label:"Confirm worker saturation was not host-wide."},order:3}},
+    {id:"EVT-011",ts:"2026-09-21T01:44:00+08:00",type:"step.completed",payload:{stepId:"STP-33",outcome:"Host CPU stayed below 54%; queue spike was isolated to export workers."}},
+    {id:"EVT-012",ts:"2026-09-21T01:46:00+08:00",type:"return.recorded",payload:{return:{
+      id:"RET-44",kind:"return",role:"record",
+      stepId:"STP-33",
+      before:"Worker saturation was a plausible cause of the queue spike.",
+      after:"Host CPU stayed below 54%; the spike was isolated to export workers.",
+      delta:"Removed host-wide saturation from the working route.",
+      evidence:["SRC-18"],
+      residue:"The trigger for duplicate dispatch is still unresolved.",
+      nextRoutes:["STP-31"]
+    }}},
+    {id:"EVT-013",ts:"2026-09-21T01:47:00+08:00",type:"relationship.accepted",payload:{relationship:{id:"REL-50",from:"SRC-18",to:"RET-44",rel:"supports"}}},
+    {id:"EVT-014",ts:"2026-09-21T01:48:00+08:00",type:"relationship.accepted",payload:{relationship:{id:"REL-51",from:"RET-44",to:"STP-31",rel:"informs"}}},
+    {id:"EVT-015",ts:"2026-09-21T01:49:00+08:00",type:"relationship.accepted",payload:{relationship:{id:"REL-52",from:"SRC-21",to:"STP-31",rel:"supports"}}},
+    {id:"EVT-016",ts:"2026-09-21T01:50:00+08:00",type:"relationship.accepted",payload:{relationship:{id:"REL-53",from:"SRC-12",to:"UNT-24",rel:"derived-from"}}}
+  ];
+
+  const previewCatalog = [
+    {id:"PV-61",from:"SRC-12",to:"STP-32",rel:"supports",reason:"The original report describes the UI symptom this step is checking."},
+    {id:"PV-62",from:"INT-07",to:"STP-31",rel:"steers",reason:"This interpretation may steer the retry-ID check, but remains non-evidence."}
+  ];
+
+  const projectionMeta = {
+    NOW:["N","one identity, current pressure"],
+    FIELD:["F","accepted relations only"],
+    RUN:["R","execute one step, then replan"],
+    RETURN:["↩","preserve change and proof"],
+    ATLAS:["A","stream, identities, replay"]
+  };
+
+  function safeGet(key){
+    try { return window.localStorage.getItem(key); } catch { return null; }
+  }
+  function safeSet(key,value){
+    try { window.localStorage.setItem(key,value); return true; } catch { return false; }
+  }
+
+  let events = loadEvents();
+  let state = derive(events);
+  let activeProjection = "NOW";
+  let fieldMode = "geometry";
+  let dismissedPreviews = new Set();
+  let toastTimer = null;
+
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+  const esc = (s="") => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
+
+  function loadEvents(){
+    try{
+      const raw = safeGet(STORAGE_KEY);
+      if(!raw) return structuredClone(seedEvents);
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(seedEvents);
+    }catch{
+      return structuredClone(seedEvents);
+    }
+  }
+
+  function persist(){
+    safeSet(STORAGE_KEY, JSON.stringify(events));
+  }
+
+  function nowISO(){
+    return new Date().toISOString();
+  }
+
+  function nextEventId(){
+    const max = events.reduce((m,e)=>Math.max(m, Number((e.id.match(/\d+/)||["0"])[0])),0);
+    return "EVT-" + String(max+1).padStart(3,"0");
+  }
+
+  function newStableId(prefix){
+    const all = [...state.entities.keys(), ...state.relationships.keys()];
+    let n = 1;
+    for(const id of all){
+      if(id.startsWith(prefix+"-")){
+        const x = Number((id.match(/\d+/)||["0"])[0]);
+        n = Math.max(n,x+1);
+      }
+    }
+    return prefix+"-"+String(n).padStart(2,"0");
+  }
+
+  function append(type,payload){
+    const ev = {id:nextEventId(),ts:nowISO(),type,payload};
+    events = [...events, ev];
+    persist();
+    state = derive(events);
+    renderAll();
+    return ev;
+  }
+
+  function derive(log){
+    const entities = new Map();
+    const steps = new Map();
+    const relationships = new Map();
+    const returns = [];
+    for(const ev of log){
+      const p = ev.payload || {};
+      if(["entity.created","capture.added","unit.derived"].includes(ev.type)){
+        const e = structuredClone(p.entity);
+        entities.set(e.id,e);
+      }
+      if(ev.type === "step.created"){
+        const e = structuredClone(p.entity);
+        entities.set(e.id,e);
+        steps.set(e.id,{id:e.id,label:e.label,status:"active",order:p.order ?? 99,outcome:null,createdBy:ev.id});
+      }
+      if(ev.type === "step.activated"){
+        const s = steps.get(p.stepId);
+        if(s){s.status="active"; if(Number.isFinite(p.order)) s.order=p.order;}
+      }
+      if(ev.type === "step.parked"){
+        const s = steps.get(p.stepId); if(s) s.status="parked";
+      }
+      if(ev.type === "step.completed"){
+        const s = steps.get(p.stepId);
+        if(s){s.status="done";s.outcome=p.outcome || "";}
+      }
+      if(ev.type === "step.reopened"){
+        const s = steps.get(p.stepId);
+        if(s){s.status="active";s.outcome=null;}
+      }
+      if(ev.type === "relationship.accepted"){
+        const r = structuredClone(p.relationship); r.active = true; r.acceptedBy = ev.id;
+        relationships.set(r.id,r);
+      }
+      if(ev.type === "relationship.revoked"){
+        const r = relationships.get(p.relationshipId); if(r) r.active=false;
+      }
+      if(ev.type === "return.recorded"){
+        const r = structuredClone(p.return);
+        r.eventId = ev.id; r.ts = ev.ts;
+        returns.push(r);
+        entities.set(r.id,{id:r.id,kind:"return",role:"record",label:r.after,stepId:r.stepId});
+      }
+    }
+    return {entities,steps,relationships,returns,events:log};
+  }
+
+  function activeSteps(){
+    return [...state.steps.values()].filter(s=>s.status==="active").sort((a,b)=>a.order-b.order);
+  }
+
+  function evidenceEntities(){
+    return [...state.entities.values()].filter(e=>e.role==="evidence" && e.kind==="source");
+  }
+
+  function mission(){
+    return [...state.entities.values()].find(e=>e.kind==="mission");
+  }
+
+  function entity(id){
+    return state.entities.get(id);
+  }
+
+  function relationshipList(){
+    return [...state.relationships.values()].filter(r=>r.active);
+  }
+
+  function openSheet(kicker,title,bodyHtml,onOpen){
+    $("#sheetKicker").textContent = kicker;
+    $("#sheetTitle").textContent = title;
+    $("#sheetBody").innerHTML = bodyHtml;
+    $("#sheetWrap").classList.add("open");
+    $("#sheetWrap").setAttribute("aria-hidden","false");
+    if(onOpen) onOpen();
+  }
+
+  function closeSheet(){
+    $("#sheetWrap").classList.remove("open");
+    $("#sheetWrap").setAttribute("aria-hidden","true");
+    $("#sheetBody").innerHTML = "";
+  }
+
+  function toast(msg){
+    const t=$("#toast");
+    t.textContent=msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+  }
+
+  function setProjection(name){
+    activeProjection=name;
+    $$(".view").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
+    $$(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));
+    $("#projectionLabel").textContent=name;
+    $("#projectionSub").textContent=projectionMeta[name][1];
+    $("#brandMark").textContent=projectionMeta[name][0];
+    safeSet(UI_KEY, JSON.stringify({activeProjection:name,fieldMode}));
+  }
+
+  function openCapture(){
+    openSheet("OBSERVE","Capture source",`
+      <div class="field">
+        <label for="captureText">Wording</label>
+        <textarea id="captureText" placeholder="Keep the wording as close to the source as possible."></textarea>
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <div class="choice-row" id="captureRole">
+          <button class="choice" data-role="source" aria-pressed="true">SOURCE · evidence</button>
+          <button class="choice" data-role="context" aria-pressed="false">CONTEXT · steering</button>
+          <button class="choice" data-role="interpretation" aria-pressed="false">INTERPRETATION · steering</button>
+        </div>
+      </div>
+      <p class="note">Only SOURCE items can later be cited as RETURN evidence. The exact wording is preserved.</p>
+      <div class="action-row">
+        <button class="action" id="saveCapture">Append capture</button>
+        <button class="action secondary" id="cancelCapture">Cancel</button>
+      </div>
+    `,()=>{
+      let role="source";
+      $$("#captureRole .choice").forEach(btn=>btn.addEventListener("click",()=>{
+        role=btn.dataset.role;
+        $$("#captureRole .choice").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
+      }));
+      $("#cancelCapture").onclick=closeSheet;
+      $("#saveCapture").onclick=()=>{
+        const text=$("#captureText").value.trim();
+        if(!text){toast("Add wording first.");return;}
+        const prefix=role==="source"?"SRC":role==="context"?"CTX":"INT";
+        const roleClass=role==="source"?"evidence":"steering";
+        append("capture.added",{entity:{id:newStableId(prefix),kind:role,role:roleClass,label:text.length>54?text.slice(0,54)+"…":text,sourceWording:text}});
+        closeSheet();
+        toast(role==="source"?"Source appended.":"Steering item appended.");
+      };
+      setTimeout(()=>$("#captureText")?.focus(),0);
+    });
+  }
+
+  function openEntity(id){
+    const e=entity(id);
+    if(!e) return;
+    if(e.kind==="return"){ openReturn(id); return; }
+    if(e.kind==="step"){ openStep(id); return; }
+    const sourceBlock = e.sourceWording ? `
+      <div class="section">
+        <div class="section-head"><h3>Original wording</h3><span>${e.role==="evidence"?"recoverable evidence":"steering · not evidence"}</span></div>
+        <div class="source-box">${esc(e.sourceWording)}</div>
+      </div>` : "";
+    const rels = relationshipList().filter(r=>r.from===id || r.to===id);
+    openSheet(e.kind.toUpperCase(), e.label, `
+      <div class="meta-row">
+        <span class="chip">${esc(e.id)}</span>
+        <span class="chip">${esc(e.role)}</span>
+      </div>
+      ${sourceBlock}
+      ${e.kind==="unit" ? `<p class="note">Derived unit. Its source remains <button class="tiny-btn" data-open="${esc(e.sourceRef)}">${esc(e.sourceRef)}</button>; the unit itself is not evidence.</p>`:""}
+      <div class="section">
+        <div class="section-head"><h3>Accepted relations</h3><span>${rels.length}</span></div>
+        <div class="stack">
+          ${rels.length ? rels.map(r=>{
+            const other = r.from===id ? r.to : r.from;
+            const oe = entity(other);
+            return `<button class="card" data-open="${esc(other)}"><div class="card-top"><div><div class="id">${esc(r.id)} · ${esc(r.rel)}</div><div class="card-title">${esc(oe?.label || other)}</div></div><span class="status">ACCEPTED</span></div></button>`;
+          }).join("") : `<div class="empty">No accepted relations.</div>`}
+        </div>
+      </div>
+      ${e.kind==="source" || e.kind==="context" || e.kind==="interpretation" ? `
+        <div class="action-row">
+          <button class="action" id="routeCapture">Transform → RUN</button>
+        </div>`:""}
+    `,()=>{
+      $$("[data-open]",$("#sheetBody")).forEach(b=>b.onclick=()=>openEntity(b.dataset.open));
+      const route=$("#routeCapture");
+      if(route) route.onclick=()=>routeToRun(e.id);
+    });
+  }
+
+  function routeToRun(sourceId){
+    const actives=activeSteps();
+    if(actives.length>=3){toast("RUN is full: maximum 3 active steps.");return;}
+    const e=entity(sourceId);
+    const label=e.kind==="source" ? `Check: ${e.label}` : `Test: ${e.label}`;
+    const id=newStableId("STP");
+    append("step.created",{entity:{id,kind:"step",role:"operational",label},order:actives.length+1});
+    const relId=newStableId("REL");
+    append("relationship.accepted",{relationship:{id:relId,from:sourceId,to:id,rel:e.role==="evidence"?"supports":"steers"}});
+    closeSheet();
+    setProjection("RUN");
+    toast("Step added to RUN.");
+  }
+
+  function openStep(id){
+    const s=state.steps.get(id);
+    if(!s) return;
+    const activeCount=activeSteps().length;
+    const canReopen=s.status!=="active" && activeCount<3;
+    openSheet("RUN STEP",s.label,`
+      <div class="meta-row"><span class="chip">${esc(s.id)}</span><span class="chip">${esc(s.status)}</span></div>
+      <div class="section">
+        <div class="proof-line"><b>Status</b><span>${esc(s.status)}</span></div>
+        <div class="proof-line"><b>Outcome</b><span>${esc(s.outcome || "—")}</span></div>
+      </div>
+      <div class="action-row">
+        ${s.status==="active" ? `<button class="action" id="executeFromSheet">Record outcome</button><button class="action secondary" id="parkStep">Park step</button>` : ""}
+        ${canReopen ? `<button class="action secondary" id="reopenStep">Reopen step</button>` : ""}
+      </div>
+    `,()=>{
+      if($("#executeFromSheet")) $("#executeFromSheet").onclick=()=>openExecute(id);
+      if($("#parkStep")) $("#parkStep").onclick=()=>{
+        append("step.parked",{stepId:id}); closeSheet(); toast("Step parked; slot freed.");
+      };
+      if($("#reopenStep")) $("#reopenStep").onclick=()=>{
+        append("step.reopened",{stepId:id}); closeSheet(); toast("Step reopened.");
+      };
+    });
+  }
+
+  function openExecute(stepId){
+    const s=state.steps.get(stepId);
+    if(!s || s.status!=="active") return;
+    const evidence = evidenceEntities();
+    const remaining = activeSteps().filter(x=>x.id!==stepId);
+    openSheet("ONE STEP","Record outcome",`
+      <div class="source-box">${esc(s.label)}</div>
+      <div class="field">
+        <label for="afterText">After state / observed outcome</label>
+        <textarea id="afterText" placeholder="What is now true after this step?"></textarea>
+      </div>
+      <div class="field">
+        <label>Evidence</label>
+        <div class="check-list">
+          ${evidence.map(e=>`<label class="check"><input type="checkbox" value="${esc(e.id)}"><span><b>${esc(e.id)}</b><br>${esc(e.sourceWording)}</span></label>`).join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label for="residueText">Residue</label>
+        <textarea id="residueText" placeholder="What remains unresolved?"></textarea>
+      </div>
+      <div class="field">
+        <label for="nextRoute">Next route</label>
+        <select id="nextRoute">
+          <option value="">No route chosen yet</option>
+          ${remaining.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.label)}</option>`).join("")}
+        </select>
+      </div>
+      <p class="note">Saving completes only this step and writes a RETURN. No later route executes automatically.</p>
+      <div class="action-row">
+        <button class="action" id="saveOutcome">Complete + RETURN</button>
+        <button class="action secondary" id="cancelOutcome">Cancel</button>
+      </div>
+    `,()=>{
+      $("#cancelOutcome").onclick=closeSheet;
+      $("#saveOutcome").onclick=()=>{
+        const after=$("#afterText").value.trim();
+        if(!after){toast("Record the after state.");return;}
+        const evidenceIds=$$("#sheetBody input[type=checkbox]:checked").map(x=>x.value);
+        const residue=$("#residueText").value.trim();
+        const next=$("#nextRoute").value;
+        append("step.completed",{stepId,outcome:after});
+        const retId=newStableId("RET");
+        const retPayload={
+          id:retId,kind:"return",role:"record",stepId,
+          before:`${s.label} · status active`,
+          after,
+          delta:`${s.id}: active → done; ${after}`,
+          evidence:evidenceIds,
+          residue:residue || "No residue recorded.",
+          nextRoutes:next?[next]:[]
+        };
+        const returnEvent=append("return.recorded",{return:retPayload});
+        for(const evId of evidenceIds){
+          append("relationship.accepted",{relationship:{id:newStableId("REL"),from:evId,to:retId,rel:"supports"}});
+        }
+        if(next){
+          append("relationship.accepted",{relationship:{id:newStableId("REL"),from:retId,to:next,rel:"informs"}});
+        }
+        closeSheet();
+        setProjection("RETURN");
+        toast(`RETURN ${retId} written as ${returnEvent.id}.`);
+      };
+    });
+  }
+
+  function returnGates(r){
+    const truth = (r.evidence||[]).every(id=>entity(id)?.role==="evidence");
+    const fit = !!(r.stepId && state.steps.has(r.stepId));
+    const reversal = !!r.before && !!r.after;
+    const proof = (r.evidence||[]).length>0;
+    const returned = typeof r.residue==="string" && Array.isArray(r.nextRoutes);
+    return [
+      ["TRUTH",truth],["FIT",fit],["REVERSAL",reversal],["PROOF",proof],["RETURN",returned]
+    ];
+  }
+
+  function gatesHTML(r){
+    return `<div class="gate-row">${returnGates(r).map(([name,ok])=>`
+      <div class="gate"><b>${name}</b><span>${ok?"PASS":"NEED"}</span></div>`).join("")}</div>`;
+  }
+
+  function openReturn(id){
+    const r=state.returns.find(x=>x.id===id);
+    if(!r) return;
+    openSheet("RETURN",`${r.id} · ${state.steps.get(r.stepId)?.label || r.stepId}`,`
+      <div class="meta-row"><span class="chip">${esc(r.eventId)}</span><span class="chip">${esc(r.id)}</span></div>
+      ${gatesHTML(r)}
+      <div class="section">
+        <div class="proof-line"><b>Before</b><span>${esc(r.before)}</span></div>
+        <div class="proof-line"><b>After</b><span>${esc(r.after)}</span></div>
+        <div class="proof-line"><b>Delta</b><span>${esc(r.delta)}</span></div>
+        <div class="proof-line"><b>Evidence</b><span>${r.evidence?.length ? r.evidence.map(id=>`<button class="tiny-btn" data-open="${esc(id)}">${esc(id)}</button>`).join(" ") : "None recorded"}</span></div>
+        <div class="proof-line"><b>Residue</b><span>${esc(r.residue)}</span></div>
+        <div class="proof-line"><b>Next routes</b><span>${r.nextRoutes?.length ? r.nextRoutes.map(id=>`<button class="tiny-btn" data-open="${esc(id)}">${esc(id)}</button>`).join(" ") : "None"}</span></div>
+      </div>
+      ${state.steps.get(r.stepId)?.status==="done" && activeSteps().length<3 ? `<div class="action-row"><button class="action secondary" id="reverseStep">Reversal: reopen step</button></div>`:""}
+    `,()=>{
+      $$("[data-open]",$("#sheetBody")).forEach(b=>b.onclick=()=>openEntity(b.dataset.open));
+      if($("#reverseStep")) $("#reverseStep").onclick=()=>{
+        append("step.reopened",{stepId:r.stepId,reason:`reversal from ${r.id}`});
+        closeSheet(); toast("Compensating event appended; step reopened.");
+      };
+    });
+  }
+
+  function acceptedPreview(preview){
+    return relationshipList().some(r=>r.previewId===preview.id || (r.from===preview.from && r.to===preview.to && r.rel===preview.rel));
+  }
+
+  function visiblePreviews(){
+    return previewCatalog.filter(p=>!dismissedPreviews.has(p.id) && !acceptedPreview(p));
+  }
+
+  function acceptPreview(id){
+    const p=previewCatalog.find(x=>x.id===id);
+    if(!p) return;
+    append("relationship.accepted",{relationship:{id:newStableId("REL"),from:p.from,to:p.to,rel:p.rel,previewId:p.id}});
+    toast("Preview accepted into canonical state.");
+  }
+
+  function dismissPreview(id){
+    dismissedPreviews.add(id);
+    renderField();
+    toast("Preview hidden; canonical state unchanged.");
+  }
+
+  function renderNow(){
+    const m=mission();
+    const steps=activeSteps();
+    const next=steps[0];
+    const sources=evidenceEntities().slice(-3).reverse();
+    const latest=state.returns.at(-1);
+    $("#view-now").innerHTML=`
+      <article class="hero">
+        <div class="kicker">MISSION · steering, not evidence</div>
+        <h1>${esc(m?.label || "No mission set.")}</h1>
+        <div class="meta-row">
+          <span class="chip">${esc(m?.id || "—")}</span>
+          <span class="chip">${steps.length}/3 RUN slots</span>
+          <span class="chip">${evidenceEntities().length} source items</span>
+        </div>
+      </article>
+
+      <div class="capture-bar">
+        <button id="captureInline">Capture exact wording, context, or interpretation</button>
+        <button class="plus" id="capturePlus" aria-label="Capture">+</button>
+      </div>
+
+      <section class="section">
+        <div class="section-head"><h3>Next step</h3><span>one step only</span></div>
+        ${next ? `
+          <button class="card" id="nowNext">
+            <div class="card-top">
+              <div><div class="id">${esc(next.id)}</div><div class="card-title">${esc(next.label)}</div></div>
+              <span class="status">NEXT</span>
+            </div>
+            <div class="card-sub">Record an outcome, then RETURN before advancing.</div>
+          </button>` : `<div class="empty">RUN has no active step. Transform a capture into a step.</div>`}
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h3>Source rail</h3><span>original wording recoverable</span></div>
+        <div class="rail">
+          ${sources.map(e=>`
+            <button class="card" data-open="${esc(e.id)}">
+              <div class="id">${esc(e.id)} · SOURCE</div>
+              <div class="card-title">${esc(e.label)}</div>
+              <div class="card-sub">${esc(e.sourceWording)}</div>
+            </button>`).join("")}
+        </div>
+      </section>
+
+      ${latest ? `<section class="section">
+        <div class="section-head"><h3>Latest return</h3><span>${esc(latest.eventId)}</span></div>
+        <button class="card" data-return="${esc(latest.id)}">
+          <div class="card-top"><div><div class="id">${esc(latest.id)}</div><div class="card-title">${esc(latest.after)}</div></div><span class="status">RETURN</span></div>
+          <div class="card-sub">Residue: ${esc(latest.residue)}</div>
+        </button>
+      </section>`:""}
+    `;
+    $("#captureInline").onclick=openCapture;
+    $("#capturePlus").onclick=openCapture;
+    if($("#nowNext")) $("#nowNext").onclick=()=>setProjection("RUN");
+    $$("[data-open]",$("#view-now")).forEach(b=>b.onclick=()=>openEntity(b.dataset.open));
+    $$("[data-return]",$("#view-now")).forEach(b=>b.onclick=()=>openReturn(b.dataset.return));
+  }
+
+  function graphData(){
+    const rels=relationshipList();
+    const ids=[...new Set(rels.flatMap(r=>[r.from,r.to]))].filter(id=>entity(id));
+    const cols={source:0,context:0,interpretation:0,unit:1,return:2,step:3,mission:0};
+    const grouped=[[],[],[],[]];
+    ids.forEach(id=>{
+      const e=entity(id);
+      const col=cols[e.kind] ?? 1;
+      grouped[col].push(id);
+    });
+    const W=700,H=430, nodeW=150,nodeH=52, padX=24;
+    const xs=[padX, 190, 360, 525];
+    const positions={};
+    grouped.forEach((group,col)=>{
+      const gap = H/(group.length+1);
+      group.forEach((id,i)=>positions[id]={x:xs[col],y:Math.max(20,gap*(i+1)-nodeH/2)});
+    });
+    return {W,H,nodeW,nodeH,positions,rels,ids};
+  }
+
+  function renderGraph(){
+    const {W,H,nodeW,nodeH,positions,rels,ids}=graphData();
+    const edgeHtml=rels.map(r=>{
+      const a=positions[r.from], b=positions[r.to];
+      if(!a||!b) return "";
+      const x1=a.x+nodeW, y1=a.y+nodeH/2, x2=b.x, y2=b.y+nodeH/2;
+      const mx=(x1+x2)/2;
+      return `<path class="graph-edge" d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}"></path>
+      <text class="graph-label" x="${mx}" y="${(y1+y2)/2-5}" text-anchor="middle">${esc(r.rel)}</text>`;
+    }).join("");
+    const nodeHtml=ids.map(id=>{
+      const e=entity(id), p=positions[id]; if(!p) return "";
+      const label=e.label.length>24?e.label.slice(0,24)+"…":e.label;
+      return `<g class="graph-node" data-node="${esc(id)}" tabindex="0" role="button" aria-label="${esc(id)} ${esc(e.label)}">
+        <rect x="${p.x}" y="${p.y}" rx="10" ry="10" width="${nodeW}" height="${nodeH}"></rect>
+        <text class="node-id" x="${p.x+10}" y="${p.y+16}">${esc(id)} · ${esc(e.kind)}</text>
+        <text x="${p.x+10}" y="${p.y+35}">${esc(label)}</text>
+      </g>`;
+    }).join("");
+    return `<div class="graph-shell"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Accepted relationship field">
+      ${edgeHtml}${nodeHtml}
+    </svg></div>`;
+  }
+
+  function renderFieldList(){
+    const rels=relationshipList();
+    return `<div class="plain-list">
+      ${rels.map(r=>{
+        const a=entity(r.from),b=entity(r.to);
+        return `<button class="plain-item" data-open="${esc(r.to)}">
+          <b>${esc(r.id)} · ${esc(r.rel)} · ACCEPTED</b>
+          ${esc(r.from)} ${esc(a?.label||"")} → ${esc(r.to)} ${esc(b?.label||"")}
+        </button>`;
+      }).join("") || `<div class="empty">No accepted relationships.</div>`}
+    </div>`;
+  }
+
+  function renderField(){
+    const previews=visiblePreviews();
+    $("#view-field").innerHTML=`
+      <div class="section-head">
+        <div><div class="kicker">FIELD</div><h3 style="margin-top:4px">Accepted structure</h3></div>
+        <div class="seg" aria-label="Field representation">
+          <button class="seg-btn ${fieldMode==="geometry"?"active":""}" data-mode="geometry">Geometry</button>
+          <button class="seg-btn ${fieldMode==="list"?"active":""}" data-mode="list">List</button>
+        </div>
+      </div>
+      <p class="note" style="margin-bottom:10px">Only accepted relationships and recorded returns shape this view. Preview suggestions stay outside the field.</p>
+      ${fieldMode==="geometry" ? renderGraph() : renderFieldList()}
+      <section class="section">
+        <div class="section-head"><h3>Relationship previews</h3><span>not canonical</span></div>
+        ${previews.length ? previews.map(p=>{
+          const a=entity(p.from),b=entity(p.to);
+          return `<div class="preview-box">
+            <div class="preview-title">${esc(p.from)} → ${esc(p.to)} · ${esc(p.rel)}</div>
+            <div class="preview-copy">${esc(a?.label||p.from)} → ${esc(b?.label||p.to)}<br>${esc(p.reason)}</div>
+            <div class="action-row">
+              <button class="action" data-accept-preview="${esc(p.id)}">Accept</button>
+              <button class="action secondary" data-dismiss-preview="${esc(p.id)}">Hide preview</button>
+            </div>
+          </div>`;
+        }).join("") : `<div class="empty">No open previews.</div>`}
+      </section>
+    `;
+    $$("[data-mode]",$("#view-field")).forEach(b=>b.onclick=()=>{fieldMode=b.dataset.mode;renderField();});
+    $$("[data-node]",$("#view-field")).forEach(g=>{
+      g.addEventListener("click",()=>openEntity(g.dataset.node));
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEntity(g.dataset.node);}});
+    });
+    $$("[data-open]",$("#view-field")).forEach(b=>b.onclick=()=>openEntity(b.dataset.open));
+    $$("[data-accept-preview]",$("#view-field")).forEach(b=>b.onclick=()=>acceptPreview(b.dataset.acceptPreview));
+    $$("[data-dismiss-preview]",$("#view-field")).forEach(b=>b.onclick=()=>dismissPreview(b.dataset.dismissPreview));
+  }
+
+  function renderRun(){
+    const steps=activeSteps();
+    const next=steps[0];
+    const parked=[...state.steps.values()].filter(s=>s.status==="parked");
+    $("#view-run").innerHTML=`
+      ${next ? `<article class="step-next">
+        <div class="kicker">NEXT · ${esc(next.id)}</div>
+        <h2>${esc(next.label)}</h2>
+        <p class="note">Execute this step only. The route is reconsidered after its RETURN.</p>
+        <div class="action-row">
+          <button class="action" id="executeNext">Record outcome</button>
+          <button class="action secondary" data-open-step="${esc(next.id)}">Inspect</button>
+        </div>
+      </article>` : `<div class="hero"><div class="kicker">RUN</div><h2>No active step</h2><p>Transform a capture into RUN, or reopen a parked step.</p></div>`}
+
+      <section class="section">
+        <div class="section-head"><h3>Active route</h3><span>${steps.length}/3 max</span></div>
+        <div class="stack">
+          ${steps.map((s,i)=>`
+            <button class="card" data-open-step="${esc(s.id)}">
+              <div class="step-slot">
+                <div class="slot-index">${i+1}</div>
+                <div><div class="id">${esc(s.id)}</div><div class="card-title">${esc(s.label)}</div></div>
+                <span class="status">${i===0?"NEXT":"QUEUED"}</span>
+              </div>
+            </button>`).join("") || `<div class="empty">No active steps.</div>`}
+        </div>
+      </section>
+
+      ${parked.length ? `<section class="section">
+        <div class="section-head"><h3>Parked</h3><span>outside active cap</span></div>
+        <div class="stack">${parked.map(s=>`<button class="card" data-open-step="${esc(s.id)}"><div class="id">${esc(s.id)}</div><div class="card-title">${esc(s.label)}</div></button>`).join("")}</div>
+      </section>`:""}
+    `;
+    if($("#executeNext")) $("#executeNext").onclick=()=>openExecute(next.id);
+    $$("[data-open-step]",$("#view-run")).forEach(b=>b.onclick=()=>openStep(b.dataset.openStep));
+  }
+
+  function renderReturn(){
+    const rs=[...state.returns].reverse();
+    const latest=rs[0];
+    $("#view-return").innerHTML=`
+      ${latest ? `<article class="hero">
+        <div class="kicker">LATEST RETURN · ${esc(latest.id)}</div>
+        <h2>${esc(latest.after)}</h2>
+        ${gatesHTML(latest)}
+        <div class="action-row"><button class="action secondary" data-open-return="${esc(latest.id)}">Open packet</button></div>
+      </article>` : `<div class="hero"><div class="kicker">RETURN</div><h2>No returns yet</h2><p>Complete one RUN step to write the first return.</p></div>`}
+      <section class="section">
+        <div class="section-head"><h3>Return trace</h3><span>${rs.length} recorded</span></div>
+        <div class="stack">
+          ${rs.map(r=>`
+            <button class="card" data-open-return="${esc(r.id)}">
+              <div class="card-top"><div><div class="id">${esc(r.eventId)} · ${esc(r.id)}</div><div class="card-title">${esc(r.delta)}</div></div><span class="status">RETURN</span></div>
+              <div class="card-sub">Evidence: ${r.evidence?.length ? r.evidence.join(", ") : "none"} · Residue: ${esc(r.residue)}</div>
+            </button>`).join("")}
+        </div>
+      </section>
+    `;
+    $$("[data-open-return]",$("#view-return")).forEach(b=>b.onclick=()=>openReturn(b.dataset.openReturn));
+  }
+
+  function validateReplay(){
+    const replayed=derive(structuredClone(events));
+    const errors=[];
+    const seen=new Set();
+    for(const ev of events){
+      if(seen.has(ev.id)) errors.push(`duplicate event id ${ev.id}`);
+      seen.add(ev.id);
+    }
+    const active=[...replayed.steps.values()].filter(s=>s.status==="active");
+    if(active.length>3) errors.push(`active RUN count ${active.length} exceeds 3`);
+    for(const r of replayed.relationships.values()){
+      if(!replayed.entities.has(r.from)) errors.push(`${r.id} missing from ${r.from}`);
+      if(!replayed.entities.has(r.to)) errors.push(`${r.id} missing to ${r.to}`);
+    }
+    for(const r of replayed.returns){
+      for(const key of ["before","after","delta","evidence","residue","nextRoutes"]){
+        if(!(key in r)) errors.push(`${r.id} missing ${key}`);
+      }
+      for(const evId of r.evidence||[]){
+        const e=replayed.entities.get(evId);
+        if(!e || e.role!=="evidence") errors.push(`${r.id} cites non-evidence ${evId}`);
+      }
+    }
+    const signature = JSON.stringify({
+      entities:[...replayed.entities.keys()],
+      steps:[...replayed.steps.values()].map(s=>[s.id,s.status,s.order]),
+      rels:[...replayed.relationships.values()].map(r=>[r.id,r.active]),
+      returns:replayed.returns.map(r=>r.id)
+    });
+    return {ok:errors.length===0,errors,signatureLength:signature.length,counts:{events:events.length,entities:replayed.entities.size,active:active.length,relationships:[...replayed.relationships.values()].filter(r=>r.active).length,returns:replayed.returns.length}};
+  }
+
+  function openReplay(){
+    const v=validateReplay();
+    openSheet("REPLAY",v.ok?"Reconstructed state validates":"Replay found conflicts",`
+      <div class="meta-row">
+        <span class="chip">${v.counts.events} events</span>
+        <span class="chip">${v.counts.entities} identities</span>
+        <span class="chip">${v.counts.relationships} accepted links</span>
+        <span class="chip">${v.counts.returns} returns</span>
+      </div>
+      <div class="section">
+        <div class="proof-line"><b>Append order</b><span>Read in stored event order.</span></div>
+        <div class="proof-line"><b>Active RUN</b><span>${v.counts.active}/3</span></div>
+        <div class="proof-line"><b>Identity refs</b><span>${v.errors.filter(x=>x.includes("missing")).length?"Conflict":"Resolved"}</span></div>
+        <div class="proof-line"><b>Evidence refs</b><span>${v.errors.filter(x=>x.includes("non-evidence")).length?"Conflict":"Source-only"}</span></div>
+      </div>
+      ${v.errors.length ? `<div class="source-box">${v.errors.map(esc).join("\n")}</div>` : `<p class="note">Fresh reconstruction from the append-only stream produced a valid state under the implemented invariants.</p>`}
+    `);
+  }
+
+  function exportStream(){
+    const blob=new Blob([JSON.stringify(events,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="daily-work-event-stream.json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),250);
+    toast("Event stream exported.");
+  }
+
+  function renderAtlas(){
+    const v=validateReplay();
+    const recent=[...events].reverse().slice(0,8);
+    $("#view-atlas").innerHTML=`
+      <article class="hero">
+        <div class="kicker">CANONICAL SUBSTRATE</div>
+        <h2>${events.length} append-only events</h2>
+        <p>source → units → legal operations → event trace → projection → return</p>
+        <div class="meta-row">
+          <span class="chip">${state.entities.size} identities</span>
+          <span class="chip">${relationshipList().length} accepted relations</span>
+          <span class="chip">${v.ok?"REPLAY VALID":"REPLAY CHECK"}</span>
+        </div>
+        <div class="action-row">
+          <button class="action" id="replayBtn">Replay + validate</button>
+          <button class="action secondary" id="exportBtn">Export stream</button>
+        </div>
+      </article>
+
+      <section class="section">
+        <div class="section-head"><h3>Portable operators</h3><span>same kernel, any projection</span></div>
+        <div class="operator-grid">
+          <div class="operator"><b>OBSERVE</b><span>Capture exact wording without replacing it.</span></div>
+          <div class="operator"><b>TRANSFORM</b><span>Create units, steps, or accepted relations by event.</span></div>
+          <div class="operator"><b>PERSIST</b><span>Append; reversals add compensating events.</span></div>
+          <div class="operator"><b>TRANSLATE</b><span>Show the same stable identities in another projection.</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h3>Identity list</h3><span>plain ablation</span></div>
+        <div class="plain-list">
+          ${[...state.entities.values()].map(e=>{
+            const s=state.steps.get(e.id);
+            return `<button class="plain-item" data-open="${esc(e.id)}">
+              <b>${esc(e.id)} · ${esc(e.kind)} · ${esc(e.role)}${s?` · ${esc(s.status)}`:""}</b>
+              ${esc(e.label)}
+            </button>`;
+          }).join("")}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h3>Recent event trace</h3><span>newest first</span></div>
+        <div class="card">
+          ${recent.map(ev=>`<div class="event-row"><div class="event-type">${esc(ev.type)}</div><div class="event-meta">${esc(ev.id)} · ${esc(ev.ts)}</div></div>`).join("")}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h3>Demo controls</h3><span>local only</span></div>
+        <button class="action secondary" id="resetBtn">Reset seeded demo</button>
+      </section>
+    `;
+    $("#replayBtn").onclick=openReplay;
+    $("#exportBtn").onclick=exportStream;
+    $("#resetBtn").onclick=()=>{
+      if(confirm("Reset local changes and restore the seeded event stream?")){
+        events=structuredClone(seedEvents);persist();state=derive(events);dismissedPreviews.clear();renderAll();toast("Seeded demo restored.");
+      }
+    };
+    $$("[data-open]",$("#view-atlas")).forEach(b=>b.onclick=()=>openEntity(b.dataset.open));
+  }
+
+  function renderAll(){
+    state=derive(events);
+    renderNow();
+    renderField();
+    renderRun();
+    renderReturn();
+    renderAtlas();
+    setProjection(activeProjection);
+  }
+
+  $$(".nav-btn").forEach(b=>b.addEventListener("click",()=>setProjection(b.dataset.nav)));
+  $("#captureTop").onclick=openCapture;
+  $("#sheetClose").onclick=closeSheet;
+  $("#sheetWrap").addEventListener("click",e=>{if(e.target===$("#sheetWrap")) closeSheet();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape") closeSheet();});
+
+  try{
+    const ui=JSON.parse(safeGet(UI_KEY)||"{}");
+    if(projectionMeta[ui.activeProjection]) activeProjection=ui.activeProjection;
+    if(["geometry","list"].includes(ui.fieldMode)) fieldMode=ui.fieldMode;
+  }catch{}
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

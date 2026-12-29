@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ATLAS v0.1 — Living State Instrument</title>
+<style>
+  :root{--bg:#0c0d0f;--panel:#15171a;--line:#30343a;--text:#ece8df;--muted:#aaa49a;--accent:#d7b56d;--soft:#20242a}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:end}
+  h1{font-size:18px;margin:0;letter-spacing:.12em} .sub{color:var(--muted);max-width:760px}
+  main{display:grid;grid-template-columns:280px minmax(420px,1fr) 360px;min-height:calc(100vh - 82px)}
+  section,aside{padding:18px;border-right:1px solid var(--line)} aside:last-child{border-right:0}
+  .label{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);padding:12px;margin:0 0 12px;border-radius:8px}
+  .obs{padding:8px 0;border-bottom:1px dashed var(--line)} .obs:last-child{border-bottom:0}
+  button{font:inherit;background:var(--soft);color:var(--text);border:1px solid var(--line);padding:8px 10px;border-radius:6px;cursor:pointer}
+  button.active{border-color:var(--accent);color:var(--accent)}
+  .modes,.lenses{display:flex;flex-wrap:wrap;gap:6px}
+  .canvas{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+  svg{width:100%;height:auto;background:linear-gradient(#111317,#0f1012);border:1px solid var(--line);border-radius:14px}
+  .body-part{fill:#777;opacity:.55;stroke:#ddd;stroke-width:1;cursor:pointer}.body-part.hot{fill:#ddd;opacity:.95}
+  .meter{height:8px;background:#222;border-radius:10px;overflow:hidden}.meter>i{display:block;height:100%;background:var(--text)}
+  .hyp{display:grid;grid-template-columns:38px 1fr 46px;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .status{display:inline-block;padding:2px 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px}
+  .question{padding:8px 0;border-bottom:1px dotted var(--line)}
+  .warning{border-left:2px solid var(--accent);padding-left:9px;color:#d8c59e;margin-top:10px}
+  .timeline{font-size:12px;color:var(--muted)} .timeline b{color:var(--text)}
+  .legend{display:grid;grid-template-columns:110px 1fr;gap:5px;font-size:12px;color:var(--muted)}
+  .footer-note{color:var(--muted);font-size:12px;margin-top:14px}
+  @media(max-width:1000px){main{grid-template-columns:1fr}section,aside{border-right:0;border-bottom:1px solid var(--line)}.canvas{grid-template-columns:1fr}.canvas svg{max-width:260px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ATLAS / LIVING STATE INSTRUMENT / v0.1</h1><div class="sub">Same observations. Multiple lenses. No lens may overwrite evidence. Select body regions, change search mode, and inspect candidate operations.</div></div>
+  <span class="status">demo packet: programming-session</span>
+</header>
+<main>
+<aside>
+  <div class="label">Observed / immutable inputs</div>
+  <div class="card" id="observations"></div>
+
+  <div class="label">Search mode</div>
+  <div class="modes" id="modes"></div>
+  <p class="footer-note">Mode is meta-control: change the process before merely improving the current answer.</p>
+
+  <div class="label">Epistemic styles</div>
+  <div class="legend">
+    <b>solid</b><span>observation / bounded evidence</span>
+    <b>dashed</b><span>hypothesis / synthesis</span>
+    <b>dotted</b><span>historical / analogy</span>
+    <b>blocked</b><span>cannot directly promote to action</span>
+  </div>
+</aside>
+
+<section>
+  <div class="canvas">
+    <div>
+      <div class="label">Somatic report</div>
+      <svg viewBox="0 0 180 420" aria-label="clickable body map">
+        <circle class="body-part" data-part="head" cx="90" cy="45" r="26"/>
+        <rect class="body-part" data-part="chest" x="58" y="78" width="64" height="92" rx="24"/>
+        <rect class="body-part" data-part="abdomen" x="64" y="166" width="52" height="72" rx="20"/>
+        <rect class="body-part" data-part="left arm" x="34" y="92" width="22" height="140" rx="10" transform="rotate(8 45 92)"/>
+        <rect class="body-part" data-part="right arm" x="124" y="92" width="22" height="140" rx="10" transform="rotate(-8 135 92)"/>
+        <rect class="body-part" data-part="left leg" x="65" y="232" width="22" height="165" rx="10"/>
+        <rect class="body-part" data-part="right leg" x="93" y="232" width="22" height="165" rx="10"/>
+      </svg>
+      <div class="card" style="margin-top:10px"><b>Selected:</b> <span id="bodySelection">none</span><br><span style="color:var(--muted)">Report ≠ interpretation.</span></div>
+    </div>
+
+    <div>
+      <div class="label">Live hypotheses</div>
+      <div class="card" id="hypotheses"></div>
+      <div class="label">Best next discriminator</div>
+      <div class="card"><b>Run old fixtures against the new serializer.</b><br><span style="color:var(--muted)">Purpose: separate local serializer regression from fixture/schema incompatibility before another patch.</span></div>
+      <div class="label">Event history</div>
+      <div class="card timeline" id="timeline"></div>
+    </div>
+  </div>
+</section>
+
+<aside>
+  <div class="label">Lens</div>
+  <div class="lenses" id="lenses"></div>
+  <div class="card" style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b id="lensTitle"></b><span class="status" id="lensStatus"></span></div>
+    <div id="lensQuestions"></div>
+    <div id="lensRelations"></div>
+    <div class="warning" id="lensWarning"></div>
+  </div>
+  <div class="label">Promotion gate</div>
+  <div class="card">
+    <div>Historical/analogical lens outputs may:</div>
+    <div>→ generate questions</div><div>→ suggest relations</div><div>→ propose hypotheses</div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <b>They may not become verified claims without independent evidence.</b>
+  </div>
+</aside>
+</main>
+<script>
+const state={
+  mode:'verify',
+  observations:[
+    ['sensor','31 tests pass / 7 fail after refactor'],
+    ['self-report','3 attempted fixes did not resolve failure family'],
+    ['self-report','attention feels narrowed; urge to patch immediately']
+  ],
+  hypotheses:[
+    ['H1','local serializer regression',.41],
+    ['H2','fixture incompatibility after refactor',.28],
+    ['H3','shared schema invariant changed',.22],
+    ['H4','environment/cache contamination',.09]
+  ],
+  events:[['OBSERVED','test failure'],['INFERRED','4 competing hypotheses'],['MODE','exploit → verify'],['NEXT','run discriminator before patching']],
+};
+const lensData={
+  'Appraisal':{status:'bounded-evidence',qs:['What changed?','What valued goal or concern is implicated?','What cause or agent is being assumed?','What is actually controllable?','Which two explanations predict different observations?'],rels:['latent appraisal → candidate action'],warn:'Scientific lens, but still inferential: appraisal is not world-truth.'},
+  'Yijing':{status:'historical',qs:['What is stable, and what is changing?','Which local change could reorganize the whole configuration?','What possibility disappears if the state is treated as fixed?','What changes when position/context changes?'],rels:['local ↔ global configuration','constancy-within-change ↔ mutation'],warn:'Candidate operation derived from a historical philosophy of change; hexagrams are not empirical evidence.'},
+  'Wuxing':{status:'historical',qs:['What generates or feeds this process?','What restrains it?','What is it consuming?','Is restraint absent, adequate, or excessive?','What reciprocal effect follows if it strengthens?'],rels:['generation ↔ restraint','cyclic ↔ reciprocal transformation'],warn:'Use relational dynamics as a structural lens. Do not import traditional medical correspondences into anatomy without independent evidence.'},
+  'Abhidharma':{status:'historical',qs:['What was the earliest detectable event?','What appeared next?','When did recognition/interpretation enter?','Which events condition later events?','Can the apparent continuous state be decomposed into shorter transitions?'],rels:['event decomposition','causal conditioning'],warn:'Descriptive-analytic inspiration, not a modern scientific ontology.'},
+  'Rasa':{status:'historical',qs:['What durable experiential tendency is being cultivated?','Which transient states modulate it?','What conditions are prepared by maker/interface?','What must participant/spectator contribute?','Where do distance, absorption or recognition change?'],rels:['experiential trajectory','producer ↔ participant coupling'],warn:'Preserve cultural specificity; do not flatten rasa into a Western emotion lookup table.'}
+};
+
+observations.innerHTML=state.observations.map(([m,v])=>`<div class="obs"><span class="status">${m}</span><br>${v}</div>`).join('');
+hypotheses.innerHTML=state.hypotheses.map(([id,p,c])=>`<div class="hyp"><b>${id}</b><span>${p}<div class="meter"><i style="width:${c*100}%"></i></div></span><b>${c.toFixed(2)}</b></div>`).join('');
+timeline.innerHTML=state.events.map(([a,b],i)=>`${String(i+1).padStart(2,'0')} <b>${a}</b> — ${b}`).join('<br>');
+
+const modes=['exploit','explore','verify','abstain','reopen','transfer'];
+function renderModes(){modesEl=document.getElementById('modes');modesEl.innerHTML=modes.map(m=>`<button class="${m===state.mode?'active':''}" data-mode="${m}">${m}</button>`).join('');modesEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;state.events.push(['MODE',`→ ${state.mode}`]);renderModes();timeline.innerHTML=state.events.map(([a,c],i)=>`${String(i+1).padStart(2,'0')} <b>${a}</b> — ${c}`).join('<br>')})} renderModes();
+
+document.querySelectorAll('.body-part').forEach(el=>el.onclick=()=>{el.classList.toggle('hot');const active=[...document.querySelectorAll('.body-part.hot')].map(x=>x.dataset.part);bodySelection.textContent=active.join(', ')||'none'});
+
+let activeLens='Appraisal';
+function renderLenses(){
+  lenses.innerHTML=Object.keys(lensData).map(k=>`<button class="${k===activeLens?'active':''}" data-lens="${k}">${k}</button>`).join('');
+  lenses.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeLens=b.dataset.lens;renderLenses()});
+  const d=lensData[activeLens];lensTitle.textContent=activeLens;lensStatus.textContent=d.status;
+  lensQuestions.innerHTML=d.qs.map(q=>`<div class="question">→ ${q}</div>`).join('');
+  lensRelations.innerHTML='<div class="label" style="margin-top:12px">Candidate operations</div>'+d.rels.map(r=>`<div>⋯ ${r}</div>`).join('');
+  lensWarning.textContent=d.warn;
+} renderLenses();
+</script>
+</body>
+</html>

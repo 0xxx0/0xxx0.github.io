@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ENV-0 · One return</title>
+<style>
+  :root { font-family: Inter, system-ui, sans-serif; color: #172723; background: #f5f4eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 39rem; margin: auto; padding: 1.5rem 1.1rem 2rem; }
+  header { display: flex; justify-content: space-between; gap: 1rem; border-top: 5px solid #173c31; padding: .8rem 0; }
+  .tag, dt { font: 650 .75rem/1.5 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; }
+  #position { text-align: right; }
+  h1 { font-size: clamp(2rem, 7.5vw, 3.55rem); line-height: 1.03; letter-spacing: -.055em; margin: .75rem 0; }
+  p { line-height: 1.48; margin: .55rem 0 .9rem; }
+  button { width: 100%; min-height: 48px; padding: .7rem .8rem; margin-top: .55rem; text-align: left; color: inherit; background: transparent; border: 1px solid #537166; font: inherit; font-weight: 650; }
+  button.primary { background: #173c31; color: #fff; border-color: #173c31; }
+  button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  :focus-visible { outline: 3px solid #376ece; outline-offset: 3px; }
+  .minor, footer { font-size: .84rem; color: #43564e; }
+  footer { border-top: 1px solid #87988f; margin-top: 1.35rem; padding-top: .9rem; }
+  a { color: #194837; text-underline-offset: 3px; }
+  label { display: block; margin-top: .85rem; font-weight: 650; }
+  input, textarea { width: 100%; padding: .6rem; margin-top: .25rem; border: 1px solid #537166; background: #fffdf5; color: inherit; font: inherit; }
+  textarea { min-height: 6rem; resize: vertical; }
+  #receipt { min-height: 14rem; font: .86rem/1.45 'IBM Plex Mono', ui-monospace, monospace; }
+  dl { margin: .85rem 0; }
+  dl div { display: grid; grid-template-columns: 7rem 1fr; padding: .45rem 0; border-block-start: 1px solid #b0bab3; }
+  dd { margin: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><span class="tag">ENV-0 / Transfer &amp; return</span><span id="position" class="tag"></span></header>
+  <section id="step" aria-labelledby="heading">
+    <h1 id="heading" tabindex="-1"></h1>
+    <p id="instruction"></p>
+    <div id="details">
+      <label for="task">Task and item <span class="minor">(optional)</span></label>
+      <input id="task" maxlength="180" placeholder="Paper layout · pencil pouch">
+    </div>
+    <dl id="times" hidden></dl>
+    <div id="notes" hidden>
+      <label for="observation">What helped or got in the way? <span class="minor">(optional)</span></label>
+      <textarea id="observation" rows="2" maxlength="800"></textarea>
+    </div>
+    <div id="actions"></div>
+    <div id="output" hidden>
+      <label for="receipt">Receipt to paste back into the proof record</label>
+      <textarea id="receipt" readonly spellcheck="false"></textarea>
+      <button id="copy" type="button">Copy receipt</button>
+    </div>
+    <p id="message" class="minor" aria-live="polite"></p>
+  </section>
+  <footer>
+    <div id="storage" role="status"></div>
+    <p>Source pages ·
+      <a target="_blank" rel="noopener" href="https://forge-pages.metaname.chatgpt.site/">Consolidation §6</a> ·
+      <a target="_blank" rel="noopener" href="https://forge-pages.metaname.chatgpt.site/">A2 p. 1 §08</a> ·
+      <a target="_blank" rel="noopener" href="https://forge-pages.metaname.chatgpt.site/">A3 p. 1 §§04, 07</a>
+    </p>
+  </footer>
+</main>
+<script>
+'use strict';
+
+const key = 'env0-transfer-return-paired-screen-v1';
+const byId = id => document.getElementById(id);
+const fresh = () => ({
+  phase: 'baseline', task: '', observation: '', baseline: null, chair: null,
+  openedAt: null, decision: null, endedAt: null
+});
+const phases = new Set(['baseline', 'chair', 'running', 'interrupted', 'compare', 'receipt']);
+let state = fresh();
+let canSave = true;
+let started = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && phases.has(saved.phase)) state = { ...state, ...saved };
+} catch {
+  canSave = false;
+}
+
+function save() {
+  if (canSave) {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      canSave = false;
+    }
+  }
+  byId('storage').textContent = canSave
+    ? 'Progress stays in this browser. Copy the receipt to keep it with the proof.'
+    : 'This browser could not save progress. Keep this page open and copy the receipt.';
+}
+
+function setPhase(phase) {
+  state.phase = phase;
+  save();
+  render(true);
+}
+
+function start(round) {
+  state.openedAt ??= new Date().toISOString();
+  started = { round, at: performance.now() };
+  setPhase('running');
+}
+
+function finishRound(outcome) {
+  if (!started) return;
+  const { round, at } = started;
+  state[round] = { seconds: Math.round((performance.now() - at) / 100) / 10, outcome };
+  started = null;
+  setPhase(round === 'baseline' ? 'chair' : 'compare');
+}
+
+function finish(decision) {
+  state.decision = decision;
+  state.endedAt = new Date().toISOString();
+  started = null;
+  setPhase('receipt');
+}
+
+function button(label, action, primary = false) {
+  const item = document.createElement('button');
+  item.type = 'button';
+  item.textContent = label;
+  if (primary) item.className = 'primary';
+  item.addEventListener('click', action);
+  byId('actions').append(item);
+}
+
+function show(title, instruction, position) {
+  byId('heading').textContent = title;
+  byId('instruction').textContent = instruction;
+  byId('position').textContent = position;
+}
+
+function result(round) {
+  return round ? round.seconds.toFixed(1) + ' s · ' + round.outcome : 'No completed round';
+}
+
+function showTimes() {
+  byId('times').hidden = false;
+  byId('times').replaceChildren();
+  for (const [label, round] of [['Usual spot', state.baseline], ['Chair', state.chair]]) {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const value = document.createElement('dd');
+    term.textContent = label;
+    value.textContent = result(round);
+    row.append(term, value);
+    byId('times').append(row);
+  }
+}
+
+function receipt() {
+  return [
+    'ENV-0 / Transfer and return — first paired screen',
+    'Decision — ' + state.decision,
+    'Started — ' + state.openedAt,
+    'Recorded — ' + state.endedAt,
+    'Task and item — ' + (state.task.trim() || 'Not recorded'),
+    'Usual spot — ' + result(state.baseline),
+    'Chair — ' + result(state.chair),
+    'Observation — ' + (state.observation.trim() || 'None entered'),
+    'Timing is tap-to-tap across the whole interruption. One pair only.',
+    'Scope — this run uses a soft pouch and chair. ENV-D1, airflow and EXP-001 remain separate.',
+    'Source — Physical_Computing_Consolidation_2026-11-11.md §6; A2 p. 1 §08; A3 p. 1 §§04, 07.'
+  ].join('\n');
+}
+
+function render(moveFocus = false) {
+  byId('message').textContent = '';
+  byId('details').hidden = state.phase !== 'baseline';
+  byId('times').hidden = true;
+  byId('notes').hidden = true;
+  byId('output').hidden = true;
+  byId('actions').replaceChildren();
+
+  switch (state.phase) {
+    case 'baseline':
+      show('Park one tool. Resume the task.',
+        'Pick a light, dry tool you are already using. Use the same soft pouch in both rounds. Keep this phone at the work surface.',
+        '1 / 2 · Usual spot');
+      button('Start usual-spot round', () => start('baseline'), true);
+      break;
+    case 'chair':
+      show('Try the same return via the chair.',
+        'Use the same task, pouch and short stand–sit interruption. Choose a stable spot on the chair clear of where you sit or move. If there is no such spot, stop here.',
+        '2 / 2 · Chair');
+      button('Start chair round', () => start('chair'), true);
+      button('Stop here', () => finish('HOLD · Chair round left open'));
+      break;
+    case 'running': {
+      const chair = started.round === 'chair';
+      const location = chair ? 'the chosen chair spot' : 'where you usually leave it';
+      show('Stand. Park. Sit. Resume.',
+        'Stand up, place the pouch ' + location + ', then sit back down. Retrieve the tool and make the next move in your task. Then tap below.',
+        chair ? '2 / 2 · Timing' : '1 / 2 · Timing');
+      button('Resumed cleanly', () => finishRound('Resumed cleanly'), true);
+      button('Resumed after fiddling', () => finishRound('Had to fiddle'));
+      button('Stop · Drop, snag, or awkward reach', () => finish('STOP · Run aborted'));
+      break;
+    }
+    case 'interrupted': {
+      const round = state.baseline ? 'chair' : 'baseline';
+      show('Resume at the interrupted round.',
+        'The timer was interrupted when the page closed or reloaded. Bring the same item back to the starting position.',
+        round === 'chair' ? '2 / 2 · Chair' : '1 / 2 · Usual spot');
+      button(round === 'chair' ? 'Restart chair round' : 'Restart usual-spot round', () => start(round), true);
+      button('Stop here', () => finish('HOLD · Timed round interrupted'));
+      break;
+    }
+    case 'compare':
+      show('Did the chair make it easier to resume?',
+        'Use the actual task as the judge. The times include standing, sitting and tapping. If the chair helped, repeat before committing to hardware.',
+        'Return decision');
+      showTimes();
+      byId('notes').hidden = false;
+      button('Repeat · Chair helped', () => finish('REPEAT · Chair helped'), true);
+      button('Change · Something got in the way', () => finish('MODIFY · Friction observed'));
+      button('Drop · Usual spot worked as well or better', () => finish('REVERT · Usual spot preferred'));
+      button('Hold · Couldn’t tell', () => finish('HOLD · Inconclusive'));
+      break;
+    case 'receipt':
+      show('Return the receipt.',
+        'Paste it into the existing proof record or back into this thread.',
+        'Run recorded');
+      byId('notes').hidden = false;
+      byId('output').hidden = false;
+      byId('receipt').value = receipt();
+      button('Start a new run', () => {
+        if (!confirm('Start over in this browser? Copy the receipt first if you want to keep it.')) return;
+        state = fresh();
+        byId('task').value = '';
+        byId('observation').value = '';
+        setPhase('baseline');
+      });
+      break;
+  }
+  if (moveFocus) byId('heading').focus();
+}
+
+byId('task').value = state.task;
+byId('observation').value = state.observation;
+byId('task').addEventListener('input', event => {
+  state.task = event.target.value;
+  save();
+});
+byId('observation').addEventListener('input', event => {
+  state.observation = event.target.value;
+  save();
+  if (state.phase === 'receipt') byId('receipt').value = receipt();
+});
+byId('copy').addEventListener('click', async () => {
+  const field = byId('receipt');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    byId('message').textContent = 'Copied.';
+  } catch {
+    field.focus();
+    field.select();
+    byId('message').textContent = 'Text selected. Use your device’s Copy command.';
+  }
+});
+
+if (state.phase === 'running') state.phase = 'interrupted';
+save();
+render();
+</script>
+</body>
+</html>

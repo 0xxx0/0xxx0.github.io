@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Executable Text Fixture 0.1</title>
+<style>
+:root{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light dark}
+body{max-width:900px;margin:40px auto;padding:0 18px;line-height:1.45}
+h1{font-size:1.25rem}.grid{display:grid;grid-template-columns:repeat(4,minmax(70px,1fr));gap:6px;margin:20px 0}.cell{border:1px solid currentColor;padding:16px 8px;text-align:center;font-weight:700}.controls{display:flex;flex-wrap:wrap;gap:8px}.meta{white-space:pre-wrap;border-left:3px solid currentColor;padding-left:12px}.pass{font-weight:700}
+button{font:inherit;padding:7px 10px}code{font-size:.95em}
+</style>
+</head>
+<body>
+<h1>CAP-IR // executable-text fixture 0.1</h1>
+<p>Purpose: test controlled spatial operations separately from semantic claims. Machine invariants are checked automatically; human semantic recovery remains an observation task.</p>
+<div class="controls">
+<button onclick="op('transpose')">transpose</button>
+<button onclick="op('rot90')">rotate 90°</button>
+<button onclick="op('reverseRows')">reverse rows</button>
+<button onclick="op('reverseCols')">reverse columns</button>
+<button onclick="resetGrid()">reset</button>
+</div>
+<div id="grid" class="grid"></div>
+<div id="meta" class="meta"></div>
+<p><b>Human check:</b> after each transform, can you still recover the intended cycle <code>OBSERVE → ROUTE → VERIFY → RETURN</code>? Record accuracy/time separately; the page does not pretend to infer meaning.</p>
+<script>
+const base=[
+ ['OBSERVE','TYPE','TARGET','BOUND'],
+ ['INPUT','ROUTE','FIT','ACT'],
+ ['EVIDENCE','VERIFY','PROOF','RETURN'],
+ ['LEDGER','REPLAY','RESIDUE','WORLD']
+];
+let a=structuredClone(base), history=[];
+const flat=x=>x.flat();
+const bag=x=>flat(x).slice().sort().join('|');
+const baseBag=bag(base);
+function transpose(x){return x[0].map((_,c)=>x.map(r=>r[c]));}
+function rot90(x){return transpose(x).map(r=>r.reverse());}
+function reverseRows(x){return x.slice().reverse();}
+function reverseCols(x){return x.map(r=>r.slice().reverse());}
+function op(name){history.push(name);a=({transpose,rot90,reverseRows,reverseCols}[name])(a);render();}
+function resetGrid(){a=structuredClone(base);history=[];render();}
+function render(){
+ const g=document.querySelector('#grid');g.innerHTML='';flat(a).forEach(t=>{const d=document.createElement('div');d.className='cell';d.textContent=t;g.appendChild(d)});
+ const preserved=bag(a)===baseBag;
+ document.querySelector('#meta').textContent=
+  `operations: ${history.join(' → ')||'(none)'}\n`+
+  `token multiset preserved: ${preserved?'PASS':'FAIL'}\n`+
+  `shape: ${a.length}×${a[0].length}\n`+
+  `linearized: ${flat(a).join(' / ')}`;
+}
+render();
+</script>
+</body>
+</html>

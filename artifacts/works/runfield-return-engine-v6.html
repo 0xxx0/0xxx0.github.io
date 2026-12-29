@@ -1,0 +1,720 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>RUNFIELD // Return Engine v6</title>
+<style>
+:root{
+  --bg:#0b0d10; --panel:#12161c; --panel2:#181e27; --ink:#f3efe7; --muted:#9f998d;
+  --line:#2c3440; --line2:#485364; --gold:#cda04c; --blue:#88aaff; --green:#8fc0a0; --red:#d18d8d;
+  --shadow:0 18px 42px rgba(0,0,0,.30); --r:18px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.paper{
+  --bg:#efeadf; --panel:#fbf7ef; --panel2:#f4eee4; --ink:#171613; --muted:#6d675e;
+  --line:#d7cdbd; --line2:#b6a893; --gold:#9f7420; --blue:#2449a4; --green:#557b61; --red:#9e5b5b;
+  --shadow:0 12px 28px rgba(42,33,22,.10)
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+body{
+  background:
+    radial-gradient(900px 350px at 82% -10%,rgba(136,170,255,.12),transparent 60%),
+    radial-gradient(880px 320px at -10% 0,rgba(205,160,76,.09),transparent 60%),
+    var(--bg);
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+.top{
+  padding:10px 12px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);z-index:20
+}
+.brand .k{font:10px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.brand .t{font-size:17px;font-weight:700;margin-top:2px}
+.views{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
+.viewBtn{
+  border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase
+}
+.viewBtn.on{background:var(--ink);color:var(--bg)}
+.topActions{display:flex;gap:7px;justify-content:flex-end}
+.icon{
+  width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);color:var(--ink)
+}
+.main{position:relative;overflow:hidden}
+.stage{
+  height:100%;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;padding:12px
+}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.side{display:none}}
+.card{
+  border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:var(--shadow)
+}
+.runCard{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.runHead{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.runMeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.pill{
+  border:1px solid var(--line);border-radius:999px;padding:6px 9px;color:var(--muted);font:10px var(--mono);letter-spacing:.06em
+}
+.pill.hot{color:var(--ink);border-color:var(--line2)}
+.pill.user{border-color:var(--gold);color:var(--gold)}
+.runBody{flex:1;display:grid;place-items:center;padding:22px;overflow:auto}
+.unitText{max-width:860px;font-size:clamp(22px,3vw,42px);line-height:1.08;letter-spacing:-.02em}
+.unitText small{display:block;font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.06em;line-height:1.5;margin-top:18px}
+.stageRail{
+  padding:11px 14px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);gap:7px
+}
+.stageStep{
+  border:1px solid var(--line);border-radius:11px;padding:8px 6px;text-align:center;color:var(--muted);font:9px var(--mono);letter-spacing:.04em
+}
+.stageStep.done{color:var(--green);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.stageStep.now{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.side{height:100%;overflow:auto}
+.side .inner{padding:13px}
+.label{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:32px;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+.meter{height:8px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.03);margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--green))}
+.stat{padding:10px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.02);margin-top:9px}
+.stat b{display:block;font-size:13px}
+.stat span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+.dock{
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);
+  display:grid;grid-template-columns:auto auto 1fr auto auto;gap:7px;align-items:center
+}
+.btn{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px
+}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+.note{
+  width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 11px;outline:none
+}
+@media(max-width:640px){
+  .top{grid-template-columns:1fr auto}
+  .views{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:30}
+  .topActions{grid-column:2}
+  .brand .t{font-size:15px}
+  .main{padding-top:42px}
+  .dock{grid-template-columns:auto 1fr auto auto}
+  #prevBtn{display:none}
+  .unitText{font-size:26px}
+  .stageRail{grid-template-columns:repeat(3,1fr)}
+}
+.sheetBack{
+  position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:80
+}
+.sheetBack.show{display:flex}
+.sheet{
+  width:min(760px,100%);max-height:78vh;overflow:auto;border:1px solid var(--line);border-radius:20px 20px 0 0;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--shadow)
+}
+.sheetHead{position:sticky;top:0;background:inherit;padding:13px 14px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;z-index:2}
+.sheetBody{padding:14px}
+.sheet h2{margin:3px 0 0;font-size:20px}
+.sheet p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.close{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted)}
+textarea{
+  width:100%;min-height:90px;border:1px solid var(--line);background:rgba(0,0,0,.12);color:var(--ink);border-radius:12px;padding:10px 11px;resize:vertical;outline:none
+}
+body.paper textarea{background:rgba(255,255,255,.45)}
+.sheetBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.sourceExact{
+  white-space:pre-wrap;font:13px/1.5 var(--mono);padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)
+}
+.route{
+  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px
+}
+.route .rTitle{font-weight:700;font-size:13px}
+.route .rSub{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+.route button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px}
+.relationList{display:grid;gap:8px}
+.rel{
+  display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px
+}
+.rel small{color:var(--muted)}
+.fieldView,.plainView,.ledgerView,.caseView{height:100%;display:none}
+.fieldView.show,.plainView.show,.ledgerView.show,.caseView.show{display:block}
+.runView{height:100%}.runView.hide{display:none}
+.fieldWrap{height:100%;position:relative;overflow:hidden}
+.fieldWrap svg{width:100%;height:100%;display:block}
+.fieldEmpty{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);pointer-events:none
+}
+.fieldEmpty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.plainView,.ledgerView,.caseView{padding:12px;overflow:auto}
+.plainList,.ledgerList{display:grid;gap:8px;max-width:960px;margin:0 auto}
+.plainItem,.event{
+  border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));padding:11px 12px
+}
+.plainItem{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.plainItem .txt{font-size:14px;line-height:1.35}
+.plainItem .meta,.event .meta{font:10px var(--mono);color:var(--muted);margin-top:5px}
+.plainItem button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px}
+.caseBox{max-width:780px;margin:0 auto;display:grid;gap:10px}
+.casePrompt{font-size:24px;line-height:1.15;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel),var(--panel2))}
+.choice{
+  border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);text-align:left;color:var(--ink)
+}
+.choice:hover{border-color:var(--blue)}
+.choice.selected{border-color:var(--gold)}
+.caseResult{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.drawer{
+  position:fixed;right:10px;top:58px;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 120px);overflow:auto;z-index:70;
+  display:none;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--shadow)
+}
+.drawer.show{display:block}
+.drawer .inner{padding:13px}
+.drawer .sec{padding:10px 0;border-top:1px solid var(--line)}
+.drawer .sec:first-child{border-top:0;padding-top:0}
+.drawer .tiny{font-size:12px;color:var(--muted);line-height:1.4;margin-top:5px}
+.drawer .buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.hidden{display:none!important}
+.toast{
+  position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:100;opacity:0;pointer-events:none;transition:.15s;
+  padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);box-shadow:var(--shadow);font:10px var(--mono)
+}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="k">RUNFIELD // RETURN ENGINE V6</div>
+      <div class="t">One recoverable state. Projections must earn themselves.</div>
+    </div>
+    <nav class="views">
+      <button class="viewBtn on" data-view="run">RUN</button>
+      <button class="viewBtn" data-view="plain">PLAIN</button>
+      <button class="viewBtn" data-view="field">FIELD</button>
+      <button class="viewBtn" data-view="ledger">LEDGER</button>
+    </nav>
+    <div class="topActions">
+      <button class="icon" id="themeBtn" title="Paper/night">◐</button>
+      <button class="icon" id="settingsBtn" title="Settings">⋯</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="runView" id="runView">
+      <div class="stage">
+        <article class="card runCard">
+          <div class="runHead">
+            <div>
+              <div class="label">Selected identity</div>
+              <div id="unitId" style="font:12px var(--mono);margin-top:4px"></div>
+              <div class="runMeta" id="runMeta"></div>
+            </div>
+            <button class="btn" id="sourceBtn">Source</button>
+          </div>
+          <div class="runBody">
+            <div class="unitText" id="unitText"></div>
+          </div>
+          <div class="stageRail" id="stageRail"></div>
+        </article>
+
+        <aside class="card side">
+          <div class="inner">
+            <div class="label">Session</div>
+            <div class="big" id="returnRate">0%</div>
+            <div class="meter"><i id="returnMeter"></i></div>
+            <div class="stat"><b id="sessionActions">0 actions</b><span id="sessionStats">0 source descents · 0 accepted relations</span></div>
+            <div class="stat"><b>Current route</b><span id="currentRoute">No accepted route yet.</span></div>
+            <div class="stat"><b>Projection rule</b><span>FIELD begins blank. Strokes appear only for accepted relations; gold marks are Returns.</span></div>
+            <div class="stat"><b>Ablation</b><span>PLAIN uses the same state and actions without the visual field. Compare willingness to use and return quality.</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="plainView" id="plainView"><div class="plainList" id="plainList"></div></section>
+
+    <section class="fieldView" id="fieldView">
+      <div class="fieldWrap">
+        <svg id="fieldSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="fieldEmpty" id="fieldEmpty"><div><b>No accepted relations.</b>FIELD is intentionally empty until structure is earned in use.</div></div>
+      </div>
+    </section>
+
+    <section class="ledgerView" id="ledgerView"><div class="ledgerList" id="ledgerList"></div></section>
+
+    <section class="caseView" id="caseView">
+      <div class="caseBox" id="caseBox"></div>
+    </section>
+  </main>
+
+  <footer class="dock" id="dock">
+    <button class="btn" id="prevBtn">←</button>
+    <button class="btn" id="routeBtn">Routes</button>
+    <input class="note" id="actionNote" placeholder="reason / result / observation"/>
+    <button class="btn" id="testBtn">Test</button>
+    <button class="btn gold" id="returnBtn">Return</button>
+  </footer>
+</div>
+
+<div class="sheetBack" id="sheetBack">
+  <div class="sheet">
+    <div class="sheetHead">
+      <div><div class="label" id="sheetK"></div><h2 id="sheetTitle"></h2><p id="sheetHelp"></p></div>
+      <button class="close" id="closeSheet">×</button>
+    </div>
+    <div class="sheetBody" id="sheetBody"></div>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer">
+  <div class="inner">
+    <div class="sec">
+      <div class="label">Experiment</div>
+      <div class="tiny">RUN vs PLAIN share the same event substrate. FIELD is an earned renderer. CASE is a game adapter. No full-route autoplay.</div>
+    </div>
+    <div class="sec">
+      <div class="label">Actions</div>
+      <div class="buttons">
+        <button class="btn" id="caseBtn">Open CASE adapter</button>
+        <button class="btn" id="exportMd">Export Return</button>
+        <button class="btn" id="exportJson">Export JSON</button>
+        <button class="btn" id="importBtn">Import JSON</button>
+        <input class="hidden" id="importFile" type="file" accept=".json,application/json"/>
+        <button class="btn" id="undoBtn">Undo event</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="label">Current measurement</div>
+      <div class="tiny" id="drawerStats"></div>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const KEY = "runfield-return-engine-v6";
+  const RUN = ["OBSERVE","TARGET","ROUTES","TEST","RESULT","RETURN"];
+
+  const seedUnits = [
+    {
+      id:"u:user-sync",
+      sourceId:"src:user",
+      sourceName:"Current user directive",
+      sourceClass:"USER",
+      q:"Q0 PURPOSE",
+      op:"DESIGN",
+      priority:5,
+      text:"Synchronize this thread with concurrent projects and recent discussions, refine the forward plan, then pursue the vision with a working artifact.",
+      exact:"Synchronize and update this thread bearing in mind all the concurrent threads, separate projects, and recent discussions; review and refine forward plans; pursue the vision and build after relevant contemplations."
+    },
+    {
+      id:"u:dayline-stable",
+      sourceId:"src:poly-branches",
+      sourceName:"POLY-BRANCHES.md",
+      sourceClass:"DECISION",
+      q:"Q1 IDENTITY",
+      op:"IDENTIFY",
+      priority:4,
+      text:"Dayline is the conservative daily surface: direct manipulation, low clutter, reliable ordinary use.",
+      exact:"Practical todo-first surface. Keep this branch conservative: direct manipulation, low clutter, reliable daily use."
+    },
+    {
+      id:"u:merge-rule",
+      sourceId:"src:poly-branches",
+      sourceName:"POLY-BRANCHES.md",
+      sourceClass:"DECISION",
+      q:"Q3 TRANSFORM",
+      op:"TRANSFORM",
+      priority:4,
+      text:"Merge mechanisms, not ornament. A visual feature crosses branches only when it improves actionability, legibility, manipulation, or state comprehension.",
+      exact:"Merge mechanisms, not ornament. A visual feature crosses branches only when it improves actionability, legibility, manipulation, or state comprehension."
+    },
+    {
+      id:"u:field-earned",
+      sourceId:"src:cross-thread-sync",
+      sourceName:"CROSS_THREAD_SYNC_2026-09-14.md",
+      sourceClass:"DECISION",
+      q:"Q6 PERCEPTION",
+      op:"DESIGN",
+      priority:4,
+      text:"FIELD/BRUSH becomes meaningful only after accepted relations accumulate; beauty should be generated by real structure rather than painted over emptiness.",
+      exact:"If actual accepted relations accumulate, FIELD/BRUSH becomes meaningful: stroke = accepted/traceable path; branch = actual alternatives; convergence = actual independent paths arriving at one focus; discontinuity = explicit unresolved seam. Only then should we pursue the Chinese landscape / each bristle carries state ambition."
+    },
+    {
+      id:"u:run-spine",
+      sourceId:"src:workfield",
+      sourceName:"CROSS_THREAD_SYNC_2026-09-14.md",
+      sourceClass:"CANON",
+      q:"Q2 STRUCTURE",
+      op:"COMPOSE",
+      priority:4,
+      text:"Keep research coordinates separate from the work cycle. RUN is OBSERVE → TARGET → ROUTES → TEST → RESULT → RETURN.",
+      exact:"Research coordinate Q0–Q8 × OPERATOR answers what kind of unresolved distinction this is. Work cycle OBSERVE → TARGET → ROUTES → TEST → RESULT → RETURN answers what we are doing now."
+    },
+    {
+      id:"u:capir-return",
+      sourceId:"src:capir",
+      sourceName:"CAP_IR_ROUTE_SPEC_v0_2.md",
+      sourceClass:"WORKING_SPEC",
+      q:"Q8 RETURN",
+      op:"VERIFY",
+      priority:3,
+      text:"No result is complete until route, inputs, verifier outcomes, residue, unresolved questions, and changed claims return to the ledger.",
+      exact:"G4 RETURN asks what durable information comes back. At minimum: route taken, actual inputs, pre/post hashes, cost vector, verifier outcomes, residue/deviation, unresolved questions, new/invalidated claims. No result is complete until it returns to the ledger."
+    },
+    {
+      id:"u:play-relay",
+      sourceId:"src:play-transfer",
+      sourceName:"play_as_transfer_engine_24_kernels_v0.1.md",
+      sourceClass:"PROJECT_ATLAS",
+      q:"Q7 FALSIFY",
+      op:"TEST",
+      priority:3,
+      text:"Game kernels enter Atlas only if they pass pleasure, causality, replay, transfer, return, and consent; the Atlas routes provenance rather than forcing one genre.",
+      exact:"Integrate only kernels that pass PLEASURE + CAUSALITY + REPLAY + TRANSFER + RETURN + CONSENT. The Atlas should become a routing and provenance layer, not a container that forces every kernel to share one genre."
+    },
+    {
+      id:"u:house-adapter",
+      sourceId:"src:app-atlas",
+      sourceName:"App Atlas v1",
+      sourceClass:"PROJECT_ATLAS",
+      q:"Q3 TRANSFORM",
+      op:"ADAPT",
+      priority:2,
+      text:"House OS remains an adapter: begin with a 2D room/object graph and manual state changes before richer spatial models or sensors.",
+      exact:"Spatial State Engine / House OS: Attach state and action to place, object, and transition while gracefully degrading from manual to sensor-rich operation. Next: Start with a 2D room/object graph and manual state changes before any 3D/world-model layer."
+    }
+  ];
+
+  const defaults = {
+    paper:false,
+    view:"run",
+    selection:"u:user-sync",
+    baseUnits:seedUnits,
+    events:[],
+    session:{startedAt:null,actions:0,sourceViews:0,relationAccepts:0,returns:0,viewSwitches:0,tests:0,plainActions:0,runActions:0},
+    case:{choice:null,result:null,returned:false}
+  };
+
+  let app = structuredClone(defaults);
+
+  function storageGet(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function storageSet(){try{localStorage.setItem(KEY,JSON.stringify(app));return true}catch(e){return false}}
+  function save(){storageSet()}
+  function load(){
+    const raw=storageGet();
+    if(raw){try{app=mergeDeep(structuredClone(defaults),JSON.parse(raw))}catch(e){}}
+    if(!app.session.startedAt) app.session.startedAt=new Date().toISOString();
+    render();
+  }
+  function mergeDeep(t,s){
+    for(const [k,v] of Object.entries(s||{})){
+      if(v && typeof v==="object" && !Array.isArray(v)) t[k]=mergeDeep(t[k]||{},v); else t[k]=v;
+    }
+    return t;
+  }
+
+  function event(type,payload={}){
+    app.events.push({id:"e:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,at:new Date().toISOString(),...payload});
+    app.session.actions++;
+    if(app.view==="plain") app.session.plainActions++; else app.session.runActions++;
+    if(type==="SOURCE_VIEW") app.session.sourceViews++;
+    if(type==="RELATE") app.session.relationAccepts++;
+    if(type==="TEST") app.session.tests++;
+    if(type==="RETURN") app.session.returns++;
+    save(); render();
+  }
+
+  function world(){
+    const units = Object.fromEntries(app.baseUnits.map(u=>[u.id,{...u,stage:0,status:"sleeping",notes:[],route:null,test:null,result:null,returned:null}]));
+    const relations=[];
+    const returns=[];
+    for(const e of app.events){
+      const u=units[e.unitId];
+      if(e.type==="STAGE" && u){u.stage=Math.max(u.stage,e.stage);u.status=e.stage>=5?"returned":"active"}
+      if(e.type==="NOTE" && u)u.notes.push({note:e.note,at:e.at});
+      if(e.type==="ROUTE" && u){u.route=e.route;u.stage=Math.max(u.stage,2);u.status="active"}
+      if(e.type==="TEST" && u){u.test=e.note;u.stage=Math.max(u.stage,3);u.status="testing"}
+      if(e.type==="RESULT" && u){u.result=e.note;u.stage=Math.max(u.stage,4);u.status="result"}
+      if(e.type==="RETURN" && u){u.returned={delta:e.delta,residue:e.residue||"",at:e.at};u.stage=5;u.status="returned";returns.push({unitId:u.id,...u.returned})}
+      if(e.type==="RELATE"){relations.push({from:e.from,to:e.to,kind:e.kind||"RELATES",at:e.at})}
+    }
+    return {units:Object.values(units),relations,returns};
+  }
+
+  function selected(){
+    return world().units.find(u=>u.id===app.selection) || world().units[0];
+  }
+
+  function sortedUnits(){
+    const rank={USER:6,USER_IMPORT:5,DECISION:4,CANON:4,WORKING_SPEC:3,PROJECT_ATLAS:2,RESEARCH:1,DERIVED_TRANSFER:0};
+    const w=world();
+    return [...w.units].sort((a,b)=>{
+      if(a.status==="returned" && b.status!=="returned")return 1;
+      if(b.status==="returned" && a.status!=="returned")return -1;
+      return (rank[b.sourceClass]||0)-(rank[a.sourceClass]||0) || b.priority-a.priority;
+    });
+  }
+
+  function setView(v){
+    if(app.view!==v){app.view=v;app.session.viewSwitches++;save();render()}
+  }
+
+  function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function clip(s,n=120){s=String(s||"").trim().replace(/\s+/g," ");return s.length>n?s.slice(0,n-1)+"…":s}
+  function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1300)}
+
+  function render(){
+    document.body.classList.toggle("paper",app.paper);
+    $$(".viewBtn").forEach(b=>b.classList.toggle("on",b.dataset.view===app.view));
+    $("#runView").classList.toggle("hide",app.view!=="run");
+    $("#plainView").classList.toggle("show",app.view==="plain");
+    $("#fieldView").classList.toggle("show",app.view==="field");
+    $("#ledgerView").classList.toggle("show",app.view==="ledger");
+    $("#caseView").classList.toggle("show",app.view==="case");
+    $("#dock").classList.toggle("hidden",app.view==="ledger"||app.view==="field"||app.view==="case");
+    renderRun();renderPlain();renderField();renderLedger();renderCase();renderStats();
+  }
+
+  function renderRun(){
+    const u=selected();if(!u)return;
+    $("#unitId").textContent=u.id;
+    $("#runMeta").innerHTML=[
+      `<span class="pill ${u.sourceClass==="USER"?"user":""}">${esc(u.sourceClass)}</span>`,
+      `<span class="pill hot">${esc(u.q)}</span>`,
+      `<span class="pill">${esc(u.op)}</span>`,
+      `<span class="pill">${esc(u.status)}</span>`
+    ].join("");
+    $("#unitText").innerHTML=`${esc(u.text)}<small>${esc(u.sourceName)} · exact source is one tap away</small>`;
+    $("#stageRail").innerHTML=RUN.map((s,i)=>`<div class="stageStep ${i<u.stage?"done":i===u.stage?"now":""}">${s}</div>`).join("");
+    $("#currentRoute").textContent=u.route||"No accepted route yet.";
+  }
+
+  function renderPlain(){
+    const w=world();
+    $("#plainList").innerHTML=sortedUnits().map(u=>`
+      <div class="plainItem">
+        <div>
+          <div class="txt">${esc(u.text)}</div>
+          <div class="meta">${esc(u.sourceClass)} · ${esc(u.q)} · RUN ${RUN[u.stage]} · ${esc(u.status)}</div>
+        </div>
+        <button data-plain="${esc(u.id)}">${u.status==="returned"?"OPEN":"WORK"}</button>
+      </div>`).join("");
+    $$("[data-plain]").forEach(b=>b.onclick=()=>{app.selection=b.dataset.plain;app.session.plainActions++;save();setView("run")});
+  }
+
+  function renderField(){
+    const w=world();
+    const svg=$("#fieldSvg");
+    const pos={};
+    const cols=4, sx=240, sy=220, ox=180, oy=120;
+    sortedUnits().forEach((u,i)=>{pos[u.id]={x:ox+(i%cols)*sx,y:oy+Math.floor(i/cols)*sy}});
+    let out=`<defs><filter id="blur"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+    for(const r of w.relations){
+      const a=pos[r.from],b=pos[r.to];if(!a||!b)continue;
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-70;
+      out+=`<path d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="var(--blue)" stroke-width="3" opacity=".55"/>`;
+      out+=`<path d="M${a.x} ${a.y} Q${mx+8} ${my+12} ${b.x} ${b.y}" fill="none" stroke="var(--gold)" stroke-width="1.4" opacity=".45" stroke-dasharray="2 9"/>`;
+    }
+    for(const u of sortedUnits()){
+      const p=pos[u.id], ret=!!u.returned;
+      out+=`<g data-fieldu="${esc(u.id)}" style="cursor:pointer">
+        ${ret?`<circle cx="${p.x}" cy="${p.y}" r="34" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".8"/>`:""}
+        <circle cx="${p.x}" cy="${p.y}" r="22" fill="var(--panel2)" stroke="var(--line2)"/>
+        <circle cx="${p.x}" cy="${p.y}" r="5" fill="${ret?"var(--gold)":"var(--muted)"}"/>
+        <text x="${p.x}" y="${p.y+45}" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="var(--mono)">${esc(u.id.replace("u:",""))}</text>
+      </g>`;
+    }
+    svg.innerHTML=out;
+    $("#fieldEmpty").classList.toggle("hidden",w.relations.length>0);
+    $$("[data-fieldu]").forEach(g=>g.onclick=()=>{app.selection=g.dataset.fieldu;save();setView("run")});
+  }
+
+  function renderLedger(){
+    const w=world();
+    const items=[...app.events].reverse();
+    $("#ledgerList").innerHTML=(items.length?items.map(e=>`
+      <div class="event">
+        <b>${esc(e.type)}</b> ${e.unitId?`· ${esc(e.unitId)}`:""}
+        ${e.note?`<div>${esc(e.note)}</div>`:""}
+        ${e.delta?`<div>${esc(e.delta)}</div>`:""}
+        ${e.from?`<div>${esc(e.from)} → ${esc(e.to)} · ${esc(e.kind)}</div>`:""}
+        <div class="meta">${esc(e.at)}</div>
+      </div>`).join(""):`<div class="event"><b>No events yet.</b><div class="meta">Ledger is append-only. Work creates the structure.</div></div>`);
+  }
+
+  function renderStats(){
+    const w=world(), total=w.units.length, returned=w.units.filter(u=>u.status==="returned").length, pct=Math.round(returned/total*100);
+    $("#returnRate").textContent=pct+"%";
+    $("#returnMeter").style.width=pct+"%";
+    $("#sessionActions").textContent=`${app.session.actions} actions · ${returned}/${total} returned`;
+    $("#sessionStats").textContent=`${app.session.sourceViews} source descents · ${app.session.relationAccepts} accepted relations · ${app.session.tests} tests`;
+    $("#drawerStats").textContent=`Actions ${app.session.actions}; source descents ${app.session.sourceViews}; accepted relations ${app.session.relationAccepts}; returns ${app.session.returns}; view switches ${app.session.viewSwitches}; RUN actions ${app.session.runActions}; PLAIN actions ${app.session.plainActions}.`;
+  }
+
+  function openSheet(k,title,help,body){
+    $("#sheetK").textContent=k;$("#sheetTitle").textContent=title;$("#sheetHelp").textContent=help;$("#sheetBody").innerHTML=body;$("#sheetBack").classList.add("show")
+  }
+  function closeSheet(){$("#sheetBack").classList.remove("show")}
+
+  function sourceSheet(){
+    const u=selected();
+    event("SOURCE_VIEW",{unitId:u.id});
+    openSheet("SOURCE RETURN",u.sourceName,"Exact source unit remains authoritative.",`
+      <div class="sourceExact">${esc(u.exact)}</div>
+      <div class="sheetBtns"><button class="btn" id="sourceDone">Done</button></div>`);
+    $("#sourceDone").onclick=closeSheet;
+  }
+
+  function routeSheet(){
+    const u=selected(), w=world();
+    const routes=routeCandidates(u);
+    openSheet("ROUTES", "Choose one route", "No autoplay. Selecting a route appends an event; it does not rewrite source facts.",
+      routes.map(r=>`<div class="route"><div><div class="rTitle">${esc(r.title)}</div><div class="rSub">${esc(r.sub)}</div></div><button data-route="${esc(r.id)}">CHOOSE</button></div>`).join("")
+      + `<div class="label" style="margin-top:14px">Accepted relation</div><div class="relationList">`
+      + sortedUnits().filter(x=>x.id!==u.id).slice(0,5).map(x=>`<div class="rel"><div><b>${esc(x.id)}</b><br><small>${esc(clip(x.text,90))}</small></div><button class="btn" data-rel="${esc(x.id)}">CONNECT</button></div>`).join("")
+      + `</div>`);
+    $$("[data-route]").forEach(b=>b.onclick=()=>{const r=routes.find(x=>x.id===b.dataset.route);event("ROUTE",{unitId:u.id,route:r.title});closeSheet();});
+    $$("[data-rel]").forEach(b=>b.onclick=()=>{event("RELATE",{from:u.id,to:b.dataset.rel,kind:"RELATES"});closeSheet();toast("Relation accepted");});
+  }
+
+  function routeCandidates(u){
+    if(u.id==="u:user-sync")return[
+      {id:"real-return",title:"E-WF01 · Real Return Run",sub:"Process 8–12 real units; measure time to useful Return, source descents, relations, ambiguity, and next-action clarity."},
+      {id:"plain-ablation",title:"E-WF02 · Plain List Ablation",sub:"Do the same work in PLAIN. If FIELD adds little, demote it rather than rescuing it aesthetically."},
+      {id:"omega-bridge",title:"E-WF03 · Ω Bridge",sub:"Only after useful operations emerge, emit typed events into the canonical substrate."}
+    ];
+    if(u.id==="u:play-relay")return[
+      {id:"relay",title:"Cross-Surface Relay",sub:"Run one game result through the shared ledger and require an explicit Return artifact."},
+      {id:"hold",title:"Hold game integration",sub:"Do not integrate until pleasure + causality + replay + transfer + return + consent are observed."}
+    ];
+    return[
+      {id:"preserve",title:"Preserve as active constraint",sub:"Carry this decision into the current route without expanding its surface."},
+      {id:"test",title:"Turn into a falsifiable test",sub:"Name one observation that could demote or revise this rule."}
+    ];
+  }
+
+  function testAction(){
+    const u=selected(), note=$("#actionNote").value.trim();
+    if(!note){toast("Add a short test/result note first");$("#actionNote").focus();return}
+    event("TEST",{unitId:u.id,note});
+    event("RESULT",{unitId:u.id,note});
+    $("#actionNote").value="";
+  }
+
+  function returnAction(){
+    const u=selected(), note=$("#actionNote").value.trim();
+    openSheet("RETURN", "Return this unit", "Record only the durable delta and residue. This creates the receipt.",`
+      <label>Visible delta</label><textarea id="deltaBox">${esc(note||u.result||"")}</textarea>
+      <label style="margin-top:10px">Residue / unresolved</label><textarea id="residueBox"></textarea>
+      <div class="sheetBtns"><button class="btn gold" id="confirmReturn">RETURN</button></div>`);
+    $("#confirmReturn").onclick=()=>{
+      const delta=$("#deltaBox").value.trim(), residue=$("#residueBox").value.trim();
+      if(!delta){toast("Return needs a visible delta");return}
+      event("RETURN",{unitId:u.id,delta,residue});
+      $("#actionNote").value="";
+      closeSheet();
+      const xs=sortedUnits().filter(x=>x.status!=="returned");
+      if(xs.length){app.selection=xs[0].id;save();render()}
+    };
+  }
+
+  function renderCase(){
+    const outcomes={
+      publish:{label:"Publish unchanged",result:"Fastest path, but the claim outruns the narrow evidence. Strong downstream correction risk.",gain:"The decision exposes speed-vs-substantiation tension.",residue:"Evidence remains too narrow.",next:"Narrow the claim or verify further."},
+      qualify:{label:"Qualify wording",result:"Wording is narrowed to what the evidence actually supports. Reversible middle route.",gain:"A defensible claim without discarding the launch.",residue:"Underlying study quality still matters.",next:"Draft the narrowest defensible wording and list verification gaps."},
+      verify:{label:"Delay + verify",result:"Strongest evidence position, with explicit time cost.",gain:"Lower correction risk and stronger substantiation.",residue:"Launch delay and verification cost.",next:"Define the minimum verification package."}
+    };
+    const c=app.case.choice?outcomes[app.case.choice]:null;
+    $("#caseBox").innerHTML=`
+      <div class="label">CASE ADAPTER · FICTIONAL LEARNING SCENARIO</div>
+      <div class="casePrompt">A product team wants to publish a strong performance claim. Evidence exists, but it is narrow and not independently verified.</div>
+      ${["publish","qualify","verify"].map(k=>`<button class="choice ${app.case.choice===k?"selected":""}" data-choice="${k}"><b>${outcomes[k].label}</b><div style="color:var(--muted);font-size:12px;margin-top:4px">${k==="publish"?"speed > substantiation":k==="qualify"?"scope claim to evidence":"evidence > speed"}</div></button>`).join("")}
+      ${c?`<div class="caseResult"><b>${esc(c.label)}</b><div style="margin-top:6px">${esc(c.result)}</div><div class="sheetBtns"><button class="btn gold" id="caseReturn">${app.case.returned?"Returned ✓":"Return receipt"}</button><button class="btn" id="caseReplay">Replay</button></div></div>`:""}
+    `;
+    $$("[data-choice]").forEach(b=>b.onclick=()=>{app.case.choice=b.dataset.choice;app.case.result=outcomes[b.dataset.choice].result;app.case.returned=false;event("CASE_CHOICE",{note:outcomes[b.dataset.choice].label});renderCase()});
+    if(c){
+      $("#caseReturn").onclick=()=>{
+        app.case.returned=true;
+        event("RETURN",{unitId:"u:play-relay",delta:`CASE: ${c.label}. ${c.gain}`,residue:c.residue});
+        event("NOTE",{unitId:"u:play-relay",note:c.next});
+        save();render();toast("Case receipt returned to ledger");
+      };
+      $("#caseReplay").onclick=()=>{app.case={choice:null,result:null,returned:false};save();renderCase()};
+    }
+  }
+
+  function exportMd(){
+    const w=world();
+    return `# RUNFIELD // RETURN ENGINE V6
+
+## Session
+started: ${app.session.startedAt}
+actions: ${app.session.actions}
+source descents: ${app.session.sourceViews}
+accepted relations: ${app.session.relationAccepts}
+tests: ${app.session.tests}
+returns: ${app.session.returns}
+view switches: ${app.session.viewSwitches}
+RUN actions: ${app.session.runActions}
+PLAIN actions: ${app.session.plainActions}
+
+## Returns
+${w.returns.length?w.returns.map(r=>`### ${r.unitId}
+delta: ${r.delta}
+residue: ${r.residue||"—"}
+at: ${r.at}`).join("\n\n"):"No returns yet."}
+
+## Accepted relations
+${w.relations.length?w.relations.map(r=>`- ${r.from} --${r.kind}--> ${r.to}`).join("\n"):"No accepted relations yet."}
+
+## Event trace
+${app.events.map(e=>`- ${e.at} · ${e.type}${e.unitId?` · ${e.unitId}`:""}${e.note?` · ${e.note}`:""}${e.delta?` · ${e.delta}`:""}`).join("\n")}
+`;
+  }
+  function download(name,text,type){
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)
+  }
+
+  $$(".viewBtn").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+  $("#themeBtn").onclick=()=>{app.paper=!app.paper;save();render()};
+  $("#settingsBtn").onclick=()=>$("#drawer").classList.toggle("show");
+  $("#sourceBtn").onclick=sourceSheet;
+  $("#routeBtn").onclick=routeSheet;
+  $("#testBtn").onclick=testAction;
+  $("#returnBtn").onclick=returnAction;
+  $("#prevBtn").onclick=()=>{
+    const xs=sortedUnits();let i=xs.findIndex(x=>x.id===app.selection);i=(i-1+xs.length)%xs.length;app.selection=xs[i].id;save();render()
+  };
+  $("#closeSheet").onclick=closeSheet;
+  $("#sheetBack").onclick=e=>{if(e.target.id==="sheetBack")closeSheet()};
+  $("#caseBtn").onclick=()=>{app.view="case";$("#drawer").classList.remove("show");save();render()};
+  $("#exportMd").onclick=()=>download("runfield-return-v6.md",exportMd(),"text/markdown");
+  $("#exportJson").onclick=()=>download("runfield-return-v6.json",JSON.stringify(app,null,2),"application/json");
+  $("#importBtn").onclick=()=>$("#importFile").click();
+  $("#importFile").onchange=e=>{
+    const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=ev=>{try{app=mergeDeep(structuredClone(defaults),JSON.parse(String(ev.target.result||"{}")));save();render();toast("Import complete")}catch(err){toast("Invalid JSON")}};
+    r.readAsText(f);e.target.value="";
+  };
+  $("#undoBtn").onclick=()=>{if(app.events.length){app.events.pop();save();render();toast("Last event removed")}else toast("No event to undo")};
+  $("#resetBtn").onclick=()=>{if(confirm("Reset local RUNFIELD state?")){app=structuredClone(defaults);app.session.startedAt=new Date().toISOString();save();render()}};
+
+  document.addEventListener("keydown",e=>{
+    if(document.activeElement.matches("input,textarea"))return;
+    if(e.key==="Escape"){closeSheet();$("#drawer").classList.remove("show")}
+    if(e.key.toLowerCase()==="j"){const xs=sortedUnits();let i=xs.findIndex(x=>x.id===app.selection);app.selection=xs[(i+1+xs.length)%xs.length].id;save();render()}
+    if(e.key.toLowerCase()==="k"){const xs=sortedUnits();let i=xs.findIndex(x=>x.id===app.selection);app.selection=xs[(i-1+xs.length)%xs.length].id;save();render()}
+    if(e.key==="1")setView("run"); if(e.key==="2")setView("plain"); if(e.key==="3")setView("field"); if(e.key==="4")setView("ledger");
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

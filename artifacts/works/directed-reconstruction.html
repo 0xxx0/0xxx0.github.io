@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Directed Reconstruction — Five Projections</title>
+<style>
+:root{
+  --bg:#f4f1ea; --paper:#fffdf8; --ink:#171916; --muted:#666b63; --line:#d9d5cb;
+  --accent:#1c5a4a; --accent-soft:#e3eee8; --warn:#7b4a18; --warn-soft:#f6eadb;
+  --dark:#202520; --shadow:0 18px 50px rgba(26,30,26,.14); --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+body{display:grid;place-items:center;overflow:hidden}
+.app{width:min(100%,520px);height:100dvh;max-height:920px;background:var(--paper);position:relative;overflow:hidden;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.shell{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.topbar{padding:14px 16px 10px;border-bottom:1px solid var(--line);background:rgba(255,253,248,.96);backdrop-filter:blur(12px);z-index:5}
+.kicker{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.identity{margin-top:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.identity h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.02em}
+.identity .id{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);background:var(--accent-soft);border:1px solid #c9ded4;border-radius:999px;padding:7px 9px;white-space:nowrap}
+.statusline{margin-top:8px;font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;flex:0 0 auto}
+.viewport{position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow:auto;padding:16px 16px 28px;display:none;overscroll-behavior:contain}
+.screen.active{display:block}
+.screen::-webkit-scrollbar,.sheet-body::-webkit-scrollbar{width:0;height:0}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid var(--line);background:#f8f6f0;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:9px 3px 8px;font-weight:800;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.nav button.active{background:var(--dark);color:white}
+.card{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.card + .card{margin-top:12px}
+.card-head{padding:14px 14px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.badge{font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:6px 8px;background:#efeee9;color:#555b53}
+.badge.preview{background:var(--warn-soft);color:var(--warn)}
+.badge.accepted{background:var(--accent-soft);color:var(--accent)}
+.card-body{padding:12px 14px 14px}
+.quote{font-size:19px;line-height:1.35;letter-spacing:-.015em;margin:0 0 12px;font-weight:650}
+.meta{font-size:12px;color:var(--muted);line-height:1.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{appearance:none;border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:10px 12px;font-weight:800;font-size:12px}
+.btn.primary{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{padding:8px 9px;font-size:11px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.label{font-size:11px;color:var(--muted);font-weight:750}
+.section-title{font-size:13px;font-weight:900;letter-spacing:.02em;margin:20px 0 8px}
+.unit{padding:12px 0;border-top:1px solid var(--line)}
+.unit:first-child{border-top:0}
+.unit strong{font-size:14px}
+.unit p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#3f443e}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.notice{border:1px dashed #b8b3a9;background:#fbf8f1;padding:12px;border-radius:14px;font-size:12px;line-height:1.45;color:#52574f}
+.preview-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+.preview-item:first-child{border-top:0}
+.preview-item .link{font-size:13px;font-weight:800}
+.preview-item .why{font-size:11px;color:var(--muted);margin-top:3px}
+.field-toolbar{display:flex;gap:8px;margin-bottom:10px}
+.segment{display:inline-grid;grid-auto-flow:column;border:1px solid var(--line);border-radius:12px;background:white;padding:3px}
+.segment button{border:0;background:transparent;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:850;color:var(--muted)}
+.segment button.active{background:var(--dark);color:white}
+.field-canvas{height:410px;min-height:410px;position:relative;border:1px solid var(--line);border-radius:18px;background:linear-gradient(#fff,#fffdf9);overflow:hidden}
+.field-canvas svg{position:absolute;inset:0;width:100%;height:100%}
+.edge{stroke:#9ba299;stroke-width:1.5;fill:none}
+.edge.return-edge{stroke-dasharray:5 5;stroke:#587a6f}
+.node{position:absolute;transform:translate(-50%,-50%);width:112px;border:1px solid var(--line);border-radius:14px;background:white;padding:9px;box-shadow:0 7px 20px rgba(0,0,0,.06);text-align:left}
+.node .nid{font-size:10px;font-weight:900;color:var(--accent);letter-spacing:.05em}
+.node .ntext{font-size:11px;line-height:1.25;margin-top:3px;font-weight:800}
+.node.return{background:var(--accent-soft);border-color:#bfd5ca}
+.node.source{background:#f6f0e6}
+.field-list{display:none}
+.field-list.active{display:block}
+.field-canvas.hidden{display:none}
+.relrow{padding:12px 0;border-top:1px solid var(--line);font-size:12px}
+.relrow:first-child{border-top:0}
+.step{border:1px solid var(--line);border-radius:16px;padding:13px;background:white;margin-bottom:10px;position:relative}
+.step.current{border-color:#7a9d90;box-shadow:0 0 0 3px var(--accent-soft)}
+.step.done{opacity:.64}
+.step-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.step-num{font:900 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.step h3{font-size:15px;margin:5px 0 5px}
+.step p{font-size:12px;line-height:1.4;color:var(--muted);margin:0}
+.operator{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:#efeee9;border-radius:999px;padding:5px 6px;white-space:nowrap}
+.run-actions{position:sticky;bottom:0;background:linear-gradient(transparent 0,#fffdf8 22%);padding:26px 0 3px}
+.return-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.return-cell{border:1px solid var(--line);border-radius:13px;padding:10px;background:white;min-height:78px}
+.return-cell.wide{grid-column:1/-1}
+.return-cell .k{font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.return-cell .v{font-size:12px;line-height:1.4;margin-top:6px}
+.trace{position:relative;padding-left:19px}
+.trace:before{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:1px;background:var(--line)}
+.event{position:relative;padding:0 0 13px 8px}
+.event:before{content:"";position:absolute;left:-16px;top:5px;width:7px;height:7px;background:var(--paper);border:2px solid var(--accent);border-radius:50%}
+.event .ehead{font-size:11px;font-weight:900}
+.event .ebody{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px}
+.proof{border:1px solid #c9ded4;background:var(--accent-soft);border-radius:16px;padding:12px;margin-bottom:12px}
+.proof strong{font-size:13px}
+.proof p{font-size:11px;line-height:1.45;color:#3f5e54;margin:5px 0 0}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(16,18,16,.34);display:none;z-index:20}
+.sheet-backdrop.open{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:82%;background:var(--paper);border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:var(--shadow);display:grid;grid-template-rows:auto 1fr auto;transform:translateY(102%);transition:transform .18s ease;z-index:21}
+.sheet.open{transform:translateY(0)}
+.sheet-head{padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.handle{width:44px;height:4px;border-radius:99px;background:#cac5bb;margin:0 auto 10px}
+.sheet-head .title{font-weight:900;font-size:16px}
+.sheet-head .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.sheet-body{overflow:auto;padding:14px 16px}
+.sheet-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px;background:#fffdf8}
+.sheet-foot .btn{flex:1}
+.source-block{border-left:3px solid var(--ink);padding:4px 0 4px 12px;font-size:16px;line-height:1.45;font-weight:650}
+.field{margin-top:12px}
+.field label{display:block;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
+.field textarea,.field input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 11px;color:var(--ink);outline:none}
+.field textarea{min-height:70px;resize:vertical}
+.choices{display:grid;gap:8px}
+.choice{border:1px solid var(--line);border-radius:14px;padding:11px;background:white;text-align:left}
+.choice.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.choice b{font-size:12px}.choice div{font-size:11px;color:var(--muted);margin-top:3px}
+.toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,18px);opacity:0;pointer-events:none;z-index:50;background:var(--dark);color:white;border-radius:999px;padding:9px 12px;font-size:11px;font-weight:800;transition:.18s ease;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{padding:24px 8px;text-align:center;color:var(--muted);font-size:12px}
+@media (min-width:700px){body{padding:24px}.app{height:min(920px,calc(100dvh - 48px));border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}}
+</style>
+</head>
+<body>
+<main class="app" aria-label="Directed reconstruction artifact">
+  <div class="shell">
+    <header class="topbar">
+      <div class="kicker"><span id="projectionKicker">NOW · present attention</span><span>canonical <span id="eventCount">0</span></span></div>
+      <div class="identity"><h1 id="primaryTitle">Queue authority drift</h1><span class="id" id="primaryId">U-203</span></div>
+      <div class="statusline"><span class="dot"></span><span id="statusText">Source wording recoverable · previews non-canonical</span></div>
+    </header>
+
+    <section class="viewport">
+      <section class="screen active" data-screen="now" aria-label="NOW projection">
+        <article class="card">
+          <div class="card-head"><span class="eyebrow">Evidence source</span><span class="badge">S-014</span></div>
+          <div class="card-body">
+            <p class="quote">“By 3 PM the dispatch team starts copying order updates into chat because the queue view is already stale.”</p>
+            <div class="spread"><span class="meta">Interview note · exact wording preserved</span><button class="btn small" data-open-source="S-014">Open source</button></div>
+          </div>
+        </article>
+
+        <div class="section-title">Current unit</div>
+        <article class="card">
+          <div class="card-head"><span class="eyebrow">Derived steering material — not evidence</span><span class="badge accepted">U-203</span></div>
+          <div class="card-body">
+            <strong style="font-size:17px">Authority becomes ambiguous when queue and chat diverge.</strong>
+            <p class="meta" style="margin:7px 0 0">Traceable to S-014. This interpretation can steer attention; only the recoverable source wording counts as evidence.</p>
+          </div>
+        </article>
+
+        <div class="section-title">Relationship previews</div>
+        <article class="card"><div class="card-body" id="previewList"></div></article>
+        <div class="notice" style="margin-top:12px">Opening a preview does not append an event. Acceptance is a separate explicit operation.</div>
+      </section>
+
+      <section class="screen" data-screen="field" aria-label="FIELD projection">
+        <div class="field-toolbar">
+          <div class="segment" aria-label="FIELD view mode">
+            <button id="fieldGraphBtn" class="active">Geometry</button>
+            <button id="fieldListBtn">List ablation</button>
+          </div>
+        </div>
+        <div class="notice" style="margin-bottom:10px">Only accepted relationships and RETURN references are rendered. No decorative edges are generated.</div>
+        <div class="field-canvas" id="fieldCanvas" aria-label="Accepted relationship field"></div>
+        <article class="card field-list" id="fieldList"><div class="card-body" id="fieldListBody"></div></article>
+      </section>
+
+      <section class="screen" data-screen="run" aria-label="RUN projection">
+        <div class="notice" id="runRule">RUN holds at most 3 active steps. Execute one step, then replan before continuing.</div>
+        <div class="section-title">Route <span class="mono" id="routeId">RT-008</span></div>
+        <div id="steps"></div>
+        <div class="run-actions"><button class="btn primary" id="executeBtn" style="width:100%">Execute current step</button></div>
+      </section>
+
+      <section class="screen" data-screen="return" aria-label="RETURN projection">
+        <div class="spread"><div class="section-title" style="margin:0 0 10px">Latest RETURN</div><button class="btn small" id="newReturnBtn">Return current step</button></div>
+        <div id="returnView"></div>
+      </section>
+
+      <section class="screen" data-screen="atlas" aria-label="ATLAS projection">
+        <div class="proof" id="replayProof"><strong>Replay ready</strong><p>Rebuild derived state from the append-only event stream and compare it with the live projection.</p></div>
+        <button class="btn accent" id="replayBtn" style="width:100%;margin-bottom:14px">Replay & validate reconstructed state</button>
+        <div class="notice" style="margin-bottom:14px"><b>TRUTH</b> source wording · <b>FIT</b> bounded route · <b>REVERSAL</b> stable recoverable identities · <b>PROOF</b> replay · <b>RETURN</b> preserved transition</div><div class="section-title">Event trace</div>
+        <div class="trace" id="eventTrace"></div>
+      </section>
+
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
+      <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Secondary material">
+        <div class="sheet-head"><div class="handle"></div><div class="title" id="sheetTitle"></div><div class="sub" id="sheetSub"></div></div>
+        <div class="sheet-body" id="sheetBody"></div>
+        <div class="sheet-foot" id="sheetFoot"></div>
+      </aside>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <nav class="nav" aria-label="Projections">
+      <button class="active" data-nav="now">NOW</button>
+      <button data-nav="field">FIELD</button>
+      <button data-nav="run">RUN</button>
+      <button data-nav="return">RETURN</button>
+      <button data-nav="atlas">ATLAS</button>
+    </nav>
+  </div>
+</main>
+
+<script>
+(() => {
+  const sources = {
+    'S-014': { id:'S-014', wording:'By 3 PM the dispatch team starts copying order updates into chat because the queue view is already stale. The copy helps for a while, but nobody knows which version is authoritative.', context:'Dispatch lead interview · 2026-09-18 · line 42', evidence:true },
+    'S-019': { id:'S-019', wording:'We can clear the morning backlog if exceptions stay below ten. Once they spill over, the supervisor starts triaging by memory.', context:'Shift review note · 2026-09-19 · line 11', evidence:true },
+    'S-021': { id:'S-021', wording:'The queue timestamp updates when the record is opened, not when the carrier status actually changed.', context:'Operations audit note · 2026-09-19 · line 28', evidence:true }
+  };
+
+  const units = {
+    'U-201': { id:'U-201', text:'Queue freshness degrades after 15:00.', sourceId:'S-014' },
+    'U-202': { id:'U-202', text:'Order updates are duplicated into chat.', sourceId:'S-014' },
+    'U-203': { id:'U-203', text:'Authority becomes ambiguous when queue and chat diverge.', sourceId:'S-014' },
+    'U-208': { id:'U-208', text:'Exception load changes the dispatch decision method.', sourceId:'S-019' },
+    'U-211': { id:'U-211', text:'Queue timestamps can misrepresent carrier-change time.', sourceId:'S-021' }
+  };
+
+  const suggested = {
+    'P-501': { id:'P-501', from:'U-211', to:'U-201', relation:'may explain', rationale:'Timestamp semantics could contribute to perceived queue staleness.', sourceIds:['S-021','S-014'] },
+    'P-502': { id:'P-502', from:'U-208', to:'U-203', relation:'may amplify', rationale:'Higher exception load may worsen cross-view authority ambiguity.', sourceIds:['S-019','S-014'] }
+  };
+
+  const seedEvents = [
+    {id:'E-001',type:'SOURCE_CAPTURED',at:'2026-09-18T15:40:00+08:00',payload:{sourceId:'S-014'}},
+    {id:'E-002',type:'UNITS_DERIVED',at:'2026-09-18T15:44:00+08:00',payload:{sourceId:'S-014',unitIds:['U-201','U-202','U-203']}},
+    {id:'E-003',type:'SOURCE_CAPTURED',at:'2026-09-19T09:12:00+08:00',payload:{sourceId:'S-019'}},
+    {id:'E-004',type:'UNITS_DERIVED',at:'2026-09-19T09:15:00+08:00',payload:{sourceId:'S-019',unitIds:['U-208']}},
+    {id:'E-005',type:'SOURCE_CAPTURED',at:'2026-09-19T11:04:00+08:00',payload:{sourceId:'S-021'}},
+    {id:'E-006',type:'UNITS_DERIVED',at:'2026-09-19T11:07:00+08:00',payload:{sourceId:'S-021',unitIds:['U-211']}},
+    {id:'E-007',type:'RELATION_ACCEPTED',at:'2026-09-19T11:20:00+08:00',payload:{relationId:'L-041',from:'U-201',to:'U-202',relation:'precedes',basis:['S-014']}},
+    {id:'E-008',type:'RELATION_ACCEPTED',at:'2026-09-19T11:23:00+08:00',payload:{relationId:'L-042',from:'U-202',to:'U-203',relation:'creates competing update surface',basis:['S-014']}},
+    {id:'E-009',type:'RUN_STEP_EXECUTED',at:'2026-09-20T15:06:00+08:00',payload:{routeId:'RT-007',stepId:'ST-071',operator:'OBSERVE',before:'Queue freshness assumed from visible timestamp.',after:'Timestamp semantics isolated as a separate uncertainty.',delta:'Freshness claim narrowed.',evidence:['S-021']}},
+    {id:'E-010',type:'RETURN_CREATED',at:'2026-09-20T15:11:00+08:00',payload:{returnId:'R-031',before:'Queue freshness assumed from visible timestamp.',after:'Timestamp semantics isolated as a separate uncertainty.',eventId:'E-009',delta:'Freshness claim narrowed.',evidence:['S-021'],residue:'Actual delay between carrier change and queue visibility remains unmeasured.',nextRoutes:['Measure update latency at 15:00','Compare queue and chat timestamps']}}
+  ];
+
+  let events = seedEvents.map(e => JSON.parse(JSON.stringify(e)));
+  let run = {
+    routeId:'RT-008',
+    steps:[
+      {id:'ST-081',operator:'OBSERVE',text:'Compare S-021 timestamp semantics against the ‘stale queue’ wording in S-014.',detail:'Use only recoverable source wording; do not invent a measurement.'},
+      {id:'ST-082',operator:'TRANSFORM',text:'Separate “stale queue” from “late carrier update” in the working interpretation.',detail:'Produce a narrower unit; do not upgrade it to evidence.'},
+      {id:'ST-083',operator:'PERSIST',text:'Persist the tested distinction and attach its evidence references.',detail:'Stable identities must survive NOW, FIELD, RETURN, and ATLAS.'}
+    ],
+    cursor:0,
+    awaitingReplan:false,
+    executed:[]
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const uid = prefix => `${prefix}-${String(events.length + 1).padStart(3,'0')}`;
+  const esc = s => String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
+  const nowIso = () => new Date().toISOString();
+
+  function commit(type,payload){
+    const e = {id:uid('E'),type,at:nowIso(),payload:JSON.parse(JSON.stringify(payload))};
+    events.push(e); renderAll(); toast(`${e.id} appended`); return e;
+  }
+
+  function derive(stream=events){
+    const accepted=[]; const returns=[]; const executed=[];
+    for(const e of stream){
+      if(e.type==='RELATION_ACCEPTED') accepted.push({...e.payload,eventId:e.id});
+      if(e.type==='RETURN_CREATED') returns.push({...e.payload,eventId:e.id});
+      if(e.type==='RUN_STEP_EXECUTED') executed.push({...e.payload,eventId:e.id});
+    }
+    return {accepted,returns,executed};
+  }
+
+  function projectionMeta(name){
+    const map={
+      now:['NOW · present attention','Queue authority drift','U-203','Source wording recoverable · previews non-canonical'],
+      field:['FIELD · accepted geometry','Accepted causal field','FIELD','Geometry from accepted links + returns only'],
+      run:['RUN · bounded execution',run.routeId,run.steps[run.cursor]?.id || 'COMPLETE','One step at a time · maximum 3 active'],
+      return:['RETURN · preserved transition','Latest state transition',derive().returns.at(-1)?.returnId || 'R-—','Before / after / event / delta / evidence / residue / next'],
+      atlas:['ATLAS · event trace','Canonical reconstruction','STREAM',`${events.length} append-only events · replayable`]
+    };
+    return map[name];
+  }
+
+  function switchScreen(name){
+    $$('.screen').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));
+    $$('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav===name));
+    const [k,t,id,status]=projectionMeta(name);
+    $('#projectionKicker').textContent=k; $('#primaryTitle').textContent=t; $('#primaryId').textContent=id; $('#statusText').textContent=status;
+  }
+
+  function renderPreviews(){
+    const acceptedPreviewIds = new Set(events.filter(e=>e.type==='RELATION_ACCEPTED' && e.payload.previewId).map(e=>e.payload.previewId));
+    const items=Object.values(suggested).filter(p=>!acceptedPreviewIds.has(p.id));
+    $('#previewList').innerHTML = items.length ? items.map(p=>`
+      <div class="preview-item">
+        <div><div class="link"><span class="mono">${p.from}</span> ${esc(p.relation)} <span class="mono">${p.to}</span></div><div class="why">${esc(p.rationale)}</div></div>
+        <button class="btn small" data-preview="${p.id}">Preview</button>
+      </div>`).join('') : '<div class="empty">No pending relationship previews.</div>';
+    $$('[data-preview]').forEach(b=>b.onclick=()=>openPreview(b.dataset.preview));
+  }
+
+  function fieldNodes(){
+    const d=derive();
+    const relUnits = new Set(d.accepted.flatMap(r=>[r.from,r.to]));
+    const returnEvidenceSources = new Set(d.returns.flatMap(r=>r.evidence||[]));
+    const sourceNodes=[...returnEvidenceSources].map(id=>({id,type:'source',text:'Evidence '+id}));
+    const unitNodes=[...relUnits].map(id=>({id,type:'unit',text:units[id]?.text||id}));
+    const returnNodes=d.returns.map(r=>({id:r.returnId,type:'return',text:r.delta,eventId:r.eventId,evidence:r.evidence||[]}));
+    return {d,nodes:[...sourceNodes,...unitNodes,...returnNodes]};
+  }
+
+  function computeLayout(nodes,d){
+    const accepted=d.accepted;
+    const unitIds=nodes.filter(n=>n.type==='unit').map(n=>n.id);
+    const indeg=Object.fromEntries(unitIds.map(id=>[id,0]));
+    accepted.forEach(r=>{if(r.to in indeg) indeg[r.to]++});
+    const levels={}; let changed=true; unitIds.forEach(id=>levels[id]=0);
+    for(let pass=0;pass<unitIds.length && changed;pass++){
+      changed=false;
+      accepted.forEach(r=>{ if(levels[r.from]!==undefined && levels[r.to]!==undefined && levels[r.to] <= levels[r.from]){levels[r.to]=levels[r.from]+1;changed=true;} });
+    }
+    const maxL=Math.max(0,...Object.values(levels));
+    const positions={};
+    const groups={}; unitIds.forEach(id=>{const l=levels[id]||0;(groups[l]??=[]).push(id)});
+    Object.entries(groups).forEach(([l,ids])=>ids.forEach((id,i)=>{positions[id]={x:18 + (Number(l)/(Math.max(1,maxL)))*64, y:18 + ((i+1)/(ids.length+1))*45}}));
+    const sourceIds=nodes.filter(n=>n.type==='source').map(n=>n.id);
+    sourceIds.forEach((id,i)=>positions[id]={x:14 + (i%2)*72,y:88 - Math.floor(i/2)*10});
+    const returns=nodes.filter(n=>n.type==='return');
+    returns.forEach((n,i)=>positions[n.id]={x:50 + ((i%2)*20-10),y:70 + Math.floor(i/2)*12});
+    return positions;
+  }
+
+  function renderField(){
+    const {d,nodes}=fieldNodes(); const pos=computeLayout(nodes,d);
+    const width=1000,height=1000;
+    let svg=`<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">`;
+    d.accepted.forEach(r=>{const a=pos[r.from],b=pos[r.to]; if(a&&b) svg+=`<path class="edge" d="M ${a.x*10} ${a.y*10} L ${b.x*10} ${b.y*10}"/>`;});
+    d.returns.forEach(r=>{const rp=pos[r.returnId]; (r.evidence||[]).forEach(s=>{const sp=pos[s];if(sp&&rp)svg+=`<path class="edge return-edge" d="M ${sp.x*10} ${sp.y*10} L ${rp.x*10} ${rp.y*10}"/>`;});});
+    svg+='</svg>';
+    const html=nodes.map(n=>`<button class="node ${n.type}" style="left:${pos[n.id].x}%;top:${pos[n.id].y}%" data-field-node="${n.id}"><div class="nid">${n.id}</div><div class="ntext">${esc(n.text)}</div></button>`).join('');
+    $('#fieldCanvas').innerHTML=svg+html;
+    $$('[data-field-node]').forEach(b=>b.onclick=()=>openNode(b.dataset.fieldNode));
+
+    const rels=d.accepted.map(r=>`<div class="relrow"><b class="mono">${r.from}</b> → <b class="mono">${r.to}</b><br><span class="meta">${esc(r.relation)} · accepted in ${r.eventId}</span></div>`).join('');
+    const rets=d.returns.map(r=>`<div class="relrow"><b class="mono">${r.returnId}</b> preserves <b class="mono">${r.eventId}</b><br><span class="meta">evidence ${r.evidence.join(', ')} · ${esc(r.delta)}</span></div>`).join('');
+    $('#fieldListBody').innerHTML=(rels+rets)||'<div class="empty">No accepted geometry.</div>';
+  }
+
+  function renderRun(){
+    $('#routeId').textContent=run.routeId;
+    $('#steps').innerHTML=run.steps.map((s,i)=>{
+      const done=run.executed.includes(s.id), current=i===run.cursor && !done;
+      return `<article class="step ${done?'done':''} ${current?'current':''}"><div class="step-top"><div><div class="step-num">${s.id} · ${i+1}/3</div><h3>${esc(s.text)}</h3></div><span class="operator">${s.operator}</span></div><p>${esc(s.detail)}</p></article>`;
+    }).join('');
+    const btn=$('#executeBtn');
+    if(run.cursor>=run.steps.length){btn.textContent='Route complete — RETURN required';btn.disabled=true;}
+    else if(run.awaitingReplan){btn.textContent='Replan before continuing';btn.disabled=true;}
+    else {btn.textContent=`Execute ${run.steps[run.cursor].id}`;btn.disabled=false;}
+  }
+
+  function renderReturn(){
+    const r=derive().returns.at(-1);
+    if(!r){$('#returnView').innerHTML='<div class="empty">No RETURN yet.</div>';return;}
+    const cells=[
+      ['Before',r.before],['After',r.after],['Event identity',r.eventId],['Delta',r.delta],['Evidence',r.evidence.join(', ')],['Residue',r.residue],['Next routes',r.nextRoutes.join(' · ')]
+    ];
+    $('#returnView').innerHTML=`<article class="card"><div class="card-head"><span class="eyebrow">Preserved transition</span><span class="badge accepted">${r.returnId}</span></div><div class="card-body"><div class="return-grid">${cells.map((c,i)=>`<div class="return-cell ${i>4?'wide':''}"><div class="k">${c[0]}</div><div class="v">${esc(c[1])}</div></div>`).join('')}</div></div></article>`;
+  }
+
+  function renderTrace(){
+    $('#eventTrace').innerHTML=[...events].reverse().map(e=>`<div class="event"><div class="ehead"><span class="mono">${e.id}</span> · ${e.type}</div><div class="ebody">${describeEvent(e)}<br>${esc(e.at)}</div></div>`).join('');
+  }
+
+  function describeEvent(e){
+    const p=e.payload;
+    if(e.type==='SOURCE_CAPTURED')return `Captured ${p.sourceId}`;
+    if(e.type==='UNITS_DERIVED')return `${p.unitIds.join(', ')} derived from ${p.sourceId}`;
+    if(e.type==='RELATION_ACCEPTED')return `${p.from} ${p.relation} ${p.to}`;
+    if(e.type==='RUN_STEP_EXECUTED')return `${p.stepId} / ${p.operator} · ${p.delta}`;
+    if(e.type==='RETURN_CREATED')return `${p.returnId} preserves ${p.eventId}`;
+    if(e.type==='RUN_REPLANNED')return `${p.afterStepId} → ${p.nextRoute}`;
+    return JSON.stringify(p);
+  }
+
+  function renderAll(){
+    $('#eventCount').textContent=events.length;
+    renderPreviews(); renderField(); renderRun(); renderReturn(); renderTrace();
+    const active=$('.screen.active')?.dataset.screen || 'now';
+    const [k,t,id,status]=projectionMeta(active); $('#projectionKicker').textContent=k;$('#primaryTitle').textContent=t;$('#primaryId').textContent=id;$('#statusText').textContent=status;
+  }
+
+  function openSheet(title,sub,body,foot=''){
+    $('#sheetTitle').textContent=title;$('#sheetSub').textContent=sub;$('#sheetBody').innerHTML=body;$('#sheetFoot').innerHTML=foot;
+    $('#sheetBackdrop').classList.add('open');$('#sheet').classList.add('open');
+  }
+  function closeSheet(){ $('#sheetBackdrop').classList.remove('open');$('#sheet').classList.remove('open'); }
+  function toast(msg){ const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400); }
+
+  function openSource(id){
+    const s=sources[id]; if(!s)return;
+    openSheet(`Source ${id}`,'Canonical wording · recoverable evidence',`<div class="source-block">${esc(s.wording)}</div><div class="meta" style="margin-top:12px">${esc(s.context)}</div><div class="notice" style="margin-top:12px">Interpretations derived from this source may steer attention, but they do not replace this evidence.</div>`,`<button class="btn" data-close>Close</button>`);
+    $('[data-close]').onclick=closeSheet;
+  }
+
+  function openPreview(id){
+    const p=suggested[id]; const beforeCount=events.length;
+    openSheet(`Preview ${id}`,'PREVIEW · not canonical',`
+      <div class="badge preview" style="display:inline-block;margin-bottom:10px">No mutation</div>
+      <div class="source-block"><span class="mono">${p.from}</span> ${esc(p.relation)} <span class="mono">${p.to}</span></div>
+      <p class="meta">${esc(p.rationale)}</p>
+      <div class="section-title">Recoverable basis</div>
+      ${p.sourceIds.map(s=>`<button class="btn small" data-open-source="${s}" style="margin:0 5px 5px 0">${s}</button>`).join('')}
+      <div class="notice" style="margin-top:10px">Canonical count on open: ${beforeCount}. Closing this sheet leaves the count unchanged.</div>`,
+      `<button class="btn" data-close>Keep as preview</button><button class="btn accent" id="acceptPreview">Accept relationship</button>`);
+    $('[data-close]').onclick=closeSheet;
+    $$('[data-open-source]').forEach(b=>b.onclick=()=>openSource(b.dataset.openSource));
+    $('#acceptPreview').onclick=()=>{
+      commit('RELATION_ACCEPTED',{relationId:`L-${String(events.length+40).padStart(3,'0')}`,previewId:p.id,from:p.from,to:p.to,relation:p.relation,basis:p.sourceIds});
+      closeSheet(); switchScreen('field');
+    };
+  }
+
+  function openNode(id){
+    if(sources[id]) return openSource(id);
+    if(units[id]){
+      const u=units[id];
+      openSheet(id,'Derived unit · steering material, not evidence',`<div class="source-block">${esc(u.text)}</div><div class="meta" style="margin-top:12px">Stable identity ${id} · derived from ${u.sourceId}</div>`,`<button class="btn" data-source>Open ${u.sourceId}</button><button class="btn" data-close>Close</button>`);
+      $('[data-close]').onclick=closeSheet;$('[data-source]').onclick=()=>openSource(u.sourceId); return;
+    }
+    const r=derive().returns.find(x=>x.returnId===id); if(r){
+      openSheet(id,'RETURN node',`<div class="notice">${esc(r.delta)}</div><div class="meta" style="margin-top:10px">Preserves ${r.eventId} · evidence ${r.evidence.join(', ')}</div>`,`<button class="btn" data-close>Close</button>`);$('[data-close]').onclick=closeSheet;
+    }
+  }
+
+  function executeCurrent(){
+    if(run.awaitingReplan || run.cursor>=run.steps.length)return;
+    const step=run.steps[run.cursor];
+    const templates={
+      'ST-081':{before:'Queue staleness treated as one undifferentiated condition.',after:'Timestamp semantics are separated from the stale-queue interpretation.',delta:'Staleness claim split into source-supported semantic components.',evidence:['S-021','S-014']},
+      'ST-082':{before:'Working interpretation conflates queue staleness with upstream lateness.',after:'Working interpretation separates queue delay from carrier-update delay.',delta:'Interpretation narrowed without adding evidence.',evidence:['S-021','S-014']},
+      'ST-083':{before:'Tested distinction exists only in the current run context.',after:'Tested distinction is persisted with stable evidence references.',delta:'Reconstructable distinction persisted.',evidence:['S-021','S-014']}
+    };
+    const x=templates[step.id] || (step.id.startsWith('ST-081') ? templates['ST-081'] : {before:'Current run state.',after:'Current run state changed by one bounded step.',delta:'Bounded step executed.',evidence:[]});
+    const e=commit('RUN_STEP_EXECUTED',{routeId:run.routeId,stepId:step.id,operator:step.operator,...x});
+    run.executed.push(step.id); run.awaitingReplan=true;
+    openReplan(step,e);
+  }
+
+  function openReplan(step,event){
+    const choices = step.id==='ST-081' ? [
+      ['Continue narrowed route','Transform the distinction without claiming new evidence.'],
+      ['Repeat source check','Re-read both source wordings before transforming.']
+    ] : step.id==='ST-082' ? [
+      ['Persist tested distinction','Carry stable evidence references into the next step.'],
+      ['Return early','Preserve the transition now and leave persistence as residue.']
+    ] : [
+      ['Return route','Close the daily loop with a preserved RETURN.'],
+      ['Start no new route','Stop after persistence; keep next routes as residue.']
+    ];
+    let selected=0;
+    openSheet(`Replan after ${step.id}`,`${event.id} appended · choose one next move`,`<div class="choices">${choices.map((c,i)=>`<button class="choice ${i===0?'active':''}" data-choice="${i}"><b>${esc(c[0])}</b><div>${esc(c[1])}</div></button>`).join('')}</div><div class="notice" style="margin-top:12px">No next step executes automatically.</div>`,`<button class="btn accent" id="commitReplan">Commit replan</button>`);
+    $$('[data-choice]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.choice);$$('[data-choice]').forEach(x=>x.classList.toggle('active',x===b));});
+    $('#commitReplan').onclick=()=>{
+      const next=choices[selected][0]; commit('RUN_REPLANNED',{routeId:run.routeId,afterStepId:step.id,nextRoute:next});
+      run.awaitingReplan=false;
+      if(next==='Repeat source check'){
+        run.steps[run.cursor]={id:step.id+'A',operator:'OBSERVE',text:'Repeat the source check for wording drift.',detail:'Re-read S-021 and S-014; no new evidence is created.'};
+      } else if(next==='Return early' || next==='Return route' || next==='Start no new route'){
+        run.cursor=run.steps.length;
+      } else { run.cursor=Math.min(run.cursor+1,run.steps.length); }
+      closeSheet(); renderAll();
+      if(next==='Return early' || next==='Return route') switchScreen('return');
+    };
+  }
+
+  function openReturnForm(){
+    const last=derive().executed.at(-1);
+    if(!last){toast('Execute a step first');return;}
+    const defaultResidue='Effect size and recurrence across later shifts remain unverified.';
+    openSheet('Create RETURN','Preserve a reconstructable transition',`
+      <div class="return-grid">
+        <div class="return-cell"><div class="k">Before</div><div class="v">${esc(last.before)}</div></div>
+        <div class="return-cell"><div class="k">After</div><div class="v">${esc(last.after)}</div></div>
+        <div class="return-cell"><div class="k">Event identity</div><div class="v mono">${last.eventId}</div></div>
+        <div class="return-cell"><div class="k">Delta</div><div class="v">${esc(last.delta)}</div></div>
+        <div class="return-cell wide"><div class="k">Evidence</div><div class="v">${last.evidence.join(', ')}</div></div>
+      </div>
+      <div class="field"><label for="residue">Residue</label><textarea id="residue">${esc(defaultResidue)}</textarea></div>
+      <div class="field"><label for="routes">Next routes · separate with |</label><input id="routes" value="Measure timing across 5 orders | Compare 15:00 and 10:00 queue lag" /></div>`,
+      `<button class="btn accent" id="saveReturn">Append RETURN</button>`);
+    $('#saveReturn').onclick=()=>{
+      const residue=$('#residue').value.trim()||'No residue recorded.';
+      const nextRoutes=$('#routes').value.split('|').map(s=>s.trim()).filter(Boolean).slice(0,3);
+      commit('RETURN_CREATED',{returnId:`R-${String(31+derive().returns.length).padStart(3,'0')}`,before:last.before,after:last.after,eventId:last.eventId,delta:last.delta,evidence:last.evidence,residue,nextRoutes});
+      closeSheet();switchScreen('return');
+    };
+  }
+
+  function replayValidate(){
+    const rebuilt=derive(seedEvents.concat(events.slice(seedEvents.length).map(e=>JSON.parse(JSON.stringify(e)))));
+    const live=derive();
+    const sig=x=>JSON.stringify({accepted:x.accepted.map(r=>[r.relationId,r.from,r.to]),returns:x.returns.map(r=>[r.returnId,r.eventId]),executed:x.executed.map(r=>[r.stepId,r.delta])});
+    const ok=sig(rebuilt)===sig(live);
+    $('#replayProof').innerHTML=`<strong>${ok?'Replay valid':'Replay mismatch'}</strong><p>${ok?`Reconstructed ${live.accepted.length} accepted relationships, ${live.executed.length} executed steps, and ${live.returns.length} RETURN packets from ${events.length} events.`:'Live projection differs from reconstruction.'}</p>`;
+    toast(ok?'Reconstruction validated':'Mismatch found');
+  }
+
+  $$('[data-nav]').forEach(b=>b.onclick=()=>switchScreen(b.dataset.nav));
+  $('#sheetBackdrop').onclick=closeSheet;
+  $$('[data-open-source]').forEach(b=>b.onclick=()=>openSource(b.dataset.openSource));
+  $('#executeBtn').onclick=executeCurrent;
+  $('#newReturnBtn').onclick=openReturnForm;
+  $('#replayBtn').onclick=replayValidate;
+  $('#fieldGraphBtn').onclick=()=>{$('#fieldGraphBtn').classList.add('active');$('#fieldListBtn').classList.remove('active');$('#fieldCanvas').classList.remove('hidden');$('#fieldList').classList.remove('active')};
+  $('#fieldListBtn').onclick=()=>{$('#fieldListBtn').classList.add('active');$('#fieldGraphBtn').classList.remove('active');$('#fieldCanvas').classList.add('hidden');$('#fieldList').classList.add('active')};
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
