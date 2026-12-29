@@ -5972,6 +5972,40 @@
       }
     },
     {
+      "href": "/house/lab/atlas/",
+      "title": "BLIGHT ATLAS · Digital twin",
+      "kind": "instrument",
+      "parent": "/house/lab/",
+      "family": "HOUSE / SPATIAL STATE",
+      "family_href": "/house/",
+      "operation": "PLACE / TRACE / COMPARE / EXPORT",
+      "state": "CANDIDATE",
+      "version": "1.0",
+      "tier": "FIELD",
+      "showcase_card": false,
+      "role": "Compare trial layouts and walking paths on a type plan. Open a private BLIGHT atlas locally to fit artwork to photos, place inventory and export a portable copy.",
+      "index": {
+        "updated_at": "2026-12-29T21:30:00+08:00",
+        "work_modes": [
+          "RESEARCH",
+          "IMPLEMENT",
+          "VERIFY",
+          "OPERATE"
+        ]
+      },
+      "evidence": {
+        "checks": [
+          "Chromium mobile viewport: trolley path A/B, private file import, portable HTML round trip",
+          "No private captures embedded in public seed. Tab-local changes only."
+        ],
+        "limits": [
+          "Reference geometry only. Check dimensions on site.",
+          "No live device connection."
+        ],
+        "return_path": "/house/lab/"
+      }
+    },
+    {
       "href": "/house/lab/",
       "title": "FIELD LAB · MURAL / BUILD / SIM",
       "kind": "instrument",
