@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SINDER Glyph Foundry v0.1</title>
+  <style>
+    :root {
+      --ink: #0b0b0b;
+      --paper: #eee9dc;
+      --muted: #9c978c;
+      --orange: #ff5c18;
+      --blue: #3158ff;
+      --green: #39d98a;
+      --red: #ff496a;
+      --line: rgba(238, 233, 220, .17);
+      --panel: #121212;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, transparent 49.8%, rgba(255,92,24,.07) 50%, transparent 50.2%),
+        linear-gradient(#0a0a0a, #0f0f0e);
+      color: var(--paper);
+      min-height: 100vh;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--paper);
+      padding: .65rem .75rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    button:hover, button:focus-visible { border-color: var(--orange); outline: none; }
+    button.active { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+    button.primary { background: var(--paper); color: var(--ink); border-color: var(--paper); font-weight: 700; }
+    button.danger { color: #ff8da2; }
+
+    input, textarea {
+      width: 100%;
+      color: var(--paper);
+      background: #090909;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      padding: .6rem;
+    }
+
+    input:focus, textarea:focus { outline: 1px solid var(--blue); border-color: var(--blue); }
+    textarea { min-height: 4.2rem; resize: vertical; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(18rem, 24rem) minmax(28rem, 1fr) minmax(18rem, 24rem);
+      min-height: 100vh;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 1.25rem;
+      border-right: 1px solid var(--line);
+      background: rgba(13, 13, 13, .9);
+    }
+
+    .panel:last-child { border-right: 0; border-left: 1px solid var(--line); }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 1.3rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 4.6rem);
+      font-weight: 850;
+      line-height: .86;
+      letter-spacing: -.065em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 1.4rem 0 .7rem;
+    }
+
+    p { line-height: 1.45; }
+    .micro { font: .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); }
+    .index { color: var(--orange); font: 700 .75rem ui-monospace, monospace; }
+    .tag { padding: .25rem .4rem; border: 1px solid var(--line); font: .68rem ui-monospace, monospace; white-space: nowrap; }
+
+    .field { display: grid; gap: .3rem; margin-bottom: .8rem; }
+    .field label { color: var(--muted); font: .68rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+    .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem; }
+    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+
+    .stage {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(30rem, 1fr) auto;
+      padding: 1.25rem;
+      background:
+        radial-gradient(circle at 70% 25%, rgba(49,88,255,.11), transparent 28%),
+        transparent;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 36rem;
+      overflow: hidden;
+    }
+
+    .canvas-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 4% 5%;
+      border: 1px solid var(--line);
+      transform: rotate(-1.5deg);
+      pointer-events: none;
+    }
+
+    #canvas {
+      width: min(72vh, 82vw, 46rem);
+      height: min(72vh, 82vw, 46rem);
+      max-width: 100%;
+      touch-action: none;
+      filter: drop-shadow(0 1.8rem 3rem rgba(0,0,0,.35));
+    }
+
+    .paper { fill: var(--paper); }
+    .safe { fill: none; stroke: rgba(11,11,11,.17); stroke-dasharray: 1.2 1.2; vector-effect: non-scaling-stroke; }
+    .grid-dot { fill: rgba(11,11,11,.24); }
+    .grid-dot:hover { fill: var(--orange); }
+    .glyph-line { stroke: var(--ink); stroke-linecap: round; }
+    .glyph-ring { fill: none; stroke: var(--ink); }
+    .glyph-dot { fill: var(--ink); }
+    .selected-node { fill: var(--orange); stroke: var(--ink); stroke-width: .08; }
+
+    .lineage {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-top: 1rem;
+    }
+
+    .lineage div { padding: .8rem .65rem; border-right: 1px solid var(--line); }
+    .lineage div:last-child { border: 0; }
+    .lineage strong { display: block; font-size: .72rem; text-transform: uppercase; }
+    .lineage span { color: var(--muted); font: .65rem ui-monospace, monospace; }
+
+    .status-card {
+      border: 1px solid var(--line);
+      margin-bottom: .65rem;
+      padding: .75rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .5rem;
+    }
+
+    .status-card strong { font-size: 1.3rem; }
+    .status-card span { color: var(--muted); font-size: .7rem; text-transform: uppercase; }
+    .status-card.pass { border-left: .3rem solid var(--green); }
+    .status-card.warn { border-left: .3rem solid var(--orange); }
+    .status-card.fail { border-left: .3rem solid var(--red); }
+
+    .messages { list-style: none; padding: 0; margin: .5rem 0 0; }
+    .messages li { padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .78rem; line-height: 1.35; }
+    .messages .error { color: #ff8da2; }
+    .messages .warning { color: #ffc09f; }
+
+    .hash { overflow-wrap: anywhere; color: var(--blue); }
+    .help { border-left: .22rem solid var(--blue); padding-left: .75rem; color: var(--muted); font-size: .8rem; }
+
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: minmax(17rem, 22rem) 1fr; }
+      .panel:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+      .panel:last-child > h2 { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .panel { border: 0; border-bottom: 1px solid var(--line); }
+      .panel:last-child { display: block; }
+      .stage { min-height: 70vh; }
+      .canvas-wrap { min-height: 23rem; }
+      .lineage { grid-template-columns: 1fr 1fr; }
+      .lineage div:nth-child(2) { border-right: 0; }
+      .lineage div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="panel" aria-label="Semantic and fabrication controls">
+      <header>
+        <div>
+          <div class="index">SINDER / PROOF 01</div>
+          <h1>Glyph<br>Foundry</h1>
+        </div>
+        <span class="tag">v0.1</span>
+      </header>
+
+      <p class="micro">semantic identity → controlled transform → inspectable lineage → fabrication check</p>
+
+      <h2>01 / Identity</h2>
+      <div class="field"><label for="glyph-id">Glyph ID</label><input id="glyph-id" value="glyph-untitled-001"></div>
+      <div class="field"><label for="title">Title</label><input id="title" value="Untitled glyph"></div>
+      <div class="field"><label for="identity">Identity — what remains recognizable?</label><textarea id="identity"></textarea></div>
+      <div class="field"><label for="operation">Operation — what does it change?</label><textarea id="operation"></textarea></div>
+      <div class="field"><label for="jurisdiction">Jurisdiction — where may it act?</label><textarea id="jurisdiction"></textarea></div>
+      <div class="field"><label for="limit">Limit — what can it not authorize?</label><textarea id="limit"></textarea></div>
+
+      <h2>02 / Primitive</h2>
+      <div class="tool-grid" role="group" aria-label="Drawing tools">
+        <button data-tool="line" class="active">Line / two points</button>
+        <button data-tool="dot">Dot / one point</button>
+        <button data-tool="ring">Ring / centre + edge</button>
+        <button data-tool="erase">Erase / nearest</button>
+      </div>
+
+      <h2>03 / Fabrication</h2>
+      <div class="field-row">
+        <div class="field"><label for="size-mm">Size mm</label><input id="size-mm" type="number" min="10" max="300" step="1" value="40"></div>
+        <div class="field"><label for="stroke-mm">Stroke mm</label><input id="stroke-mm" type="number" min="0.1" max="20" step="0.1" value="1.6"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="minimum-mm">Tool minimum mm</label><input id="minimum-mm" type="number" min="0.1" max="20" step="0.1" value="1.2"></div>
+        <div class="field"><label for="margin-mm">Margin mm</label><input id="margin-mm" type="number" min="0" max="100" step="0.5" value="4"></div>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="Glyph canvas">
+      <header>
+        <div>
+          <div class="index">DRAW ON A 9×9 CANONICAL GRID</div>
+          <p class="micro" id="instruction">Line tool: choose two grid points.</p>
+        </div>
+        <span class="tag" id="primitive-count">0 primitives</span>
+      </header>
+
+      <div class="canvas-wrap">
+        <svg id="canvas" viewBox="0 0 40 40" role="img" aria-label="Interactive glyph canvas">
+          <rect class="paper" x="0" y="0" width="40" height="40"></rect>
+          <g id="safe-layer"></g>
+          <g id="grid-layer"></g>
+          <g id="glyph-layer"></g>
+          <g id="selection-layer"></g>
+        </svg>
+      </div>
+
+      <div>
+        <div class="action-grid">
+          <button id="undo">Undo</button>
+          <button id="rotate">Rotate 90°</button>
+          <button id="reflect">Reflect X</button>
+          <button id="example">Load example</button>
+          <button id="clear" class="danger">Clear geometry</button>
+          <button id="copy-json">Copy manifest</button>
+        </div>
+        <div class="lineage" aria-label="Transformation lineage">
+          <div><strong>Primitive</strong><span>line · dot · ring</span></div>
+          <div><strong>Glyph</strong><span>identity · operation</span></div>
+          <div><strong>Composition</strong><span>controlled transforms</span></div>
+          <div><strong>Output</strong><span>SVG · JSON · stencil flag</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Validation and export">
+      <h2>04 / Validation</h2>
+      <div id="validation-summary"></div>
+      <ul class="messages" id="messages"></ul>
+
+      <h2>05 / Lineage</h2>
+      <div class="field"><label>Parent</label><div class="micro" id="parent-id">—</div></div>
+      <div class="field"><label>Transforms</label><div class="micro" id="transforms">—</div></div>
+      <div class="field"><label>Content hash</label><div class="micro hash" id="content-hash">—</div></div>
+
+      <h2>06 / Export</h2>
+      <div class="tool-grid">
+        <button class="primary" id="export-svg">Export SVG</button>
+        <button class="primary" id="export-json">Export JSON</button>
+      </div>
+      <p class="help">Export is blocked when semantic or fabrication errors remain. Warnings stay visible in the SVG metadata.</p>
+
+      <h2>Acceptance gate</h2>
+      <p class="micro">Meaning retrievable · lineage visible · topology counted · tool width valid · edge clearance measured · stencil islands flagged · deterministic export.</p>
+    </section>
+  </main>
+
+  <script src="glyph-core.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const core = window.GlyphCore;
+      let manifest = core.defaultManifest();
+      let tool = "line";
+      let pendingPoint = null;
+      let history = [];
+
+      const canvas = document.querySelector("#canvas");
+      const gridLayer = document.querySelector("#grid-layer");
+      const glyphLayer = document.querySelector("#glyph-layer");
+      const safeLayer = document.querySelector("#safe-layer");
+      const selectionLayer = document.querySelector("#selection-layer");
+      const messages = document.querySelector("#messages");
+      const summary = document.querySelector("#validation-summary");
+
+      const semanticFields = {
+        identity: document.querySelector("#identity"),
+        operation: document.querySelector("#operation"),
+        jurisdiction: document.querySelector("#jurisdiction"),
+        limit: document.querySelector("#limit"),
+      };
+
+      function element(name, attrs = {}) {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        return node;
+      }
+
+      function saveHistory() {
+        history.push(core.clone(manifest));
+        if (history.length > 50) history.shift();
+      }
+
+      function syncFromFields() {
+        manifest.id = document.querySelector("#glyph-id").value.trim();
+        manifest.title = document.querySelector("#title").value.trim();
+        for (const [key, field] of Object.entries(semanticFields)) manifest.semantics[key] = field.value.trim();
+        manifest.geometry.sizeMm = Number(document.querySelector("#size-mm").value);
+        manifest.geometry.defaultStrokeMm = Number(document.querySelector("#stroke-mm").value);
+        manifest.geometry.minimumToolWidthMm = Number(document.querySelector("#minimum-mm").value);
+        manifest.geometry.marginMm = Number(document.querySelector("#margin-mm").value);
+        manifest = core.refreshManifest(manifest);
+      }
+
+      function syncToFields() {
+        document.querySelector("#glyph-id").value = manifest.id;
+        document.querySelector("#title").value = manifest.title;
+        for (const [key, field] of Object.entries(semanticFields)) field.value = manifest.semantics[key];
+        document.querySelector("#size-mm").value = manifest.geometry.sizeMm;
+        document.querySelector("#stroke-mm").value = manifest.geometry.defaultStrokeMm;
+        document.querySelector("#minimum-mm").value = manifest.geometry.minimumToolWidthMm;
+        document.querySelector("#margin-mm").value = manifest.geometry.marginMm;
+      }
+
+      function addPrimitive(primitive) {
+        saveHistory();
+        const nextId = `p${String(manifest.primitives.length + 1).padStart(2, "0")}`;
+        manifest.primitives.push({ id: nextId, strokeMm: manifest.geometry.defaultStrokeMm, ...primitive });
+        manifest = core.refreshManifest(manifest);
+        pendingPoint = null;
+        render();
+      }
+
+      function nearestPrimitive(point) {
+        let best = null;
+        let bestDistance = Infinity;
+        for (let index = 0; index < manifest.primitives.length; index += 1) {
+          const primitive = manifest.primitives[index];
+          const targets = primitive.type === "line" ? [primitive.a, primitive.b] : [primitive.c];
+          const distance = Math.min(...targets.map((target) => Math.hypot(point.x - target.x, point.y - target.y)));
+          if (distance < bestDistance) { best = index; bestDistance = distance; }
+        }
+        return bestDistance <= 2.2 ? best : null;
+      }
+
+      function pointFromEvent(event) {
+        const rect = canvas.getBoundingClientRect();
+        const xMm = ((event.clientX - rect.left) / rect.width) * 40;
+        const yMm = ((event.clientY - rect.top) / rect.height) * 40;
+        const geometry = manifest.geometry;
+        const usable = geometry.sizeMm - geometry.marginMm * 2;
+        const sourceX = (xMm / 40) * geometry.sizeMm;
+        const sourceY = (yMm / 40) * geometry.sizeMm;
+        return {
+          x: Math.max(0, Math.min(8, Math.round(((sourceX - geometry.marginMm) / usable) * 8))),
+          y: Math.max(0, Math.min(8, Math.round(((sourceY - geometry.marginMm) / usable) * 8))),
+        };
+      }
+
+      function handleCanvas(event) {
+        const point = pointFromEvent(event);
+        if (tool === "erase") {
+          const index = nearestPrimitive(point);
+          if (index !== null) {
+            saveHistory();
+            manifest.primitives.splice(index, 1);
+            manifest = core.refreshManifest(manifest);
+            render();
+          }
+          return;
+        }
+        if (tool === "dot") {
+          addPrimitive({ type: "dot", c: point, radius: 0.42 });
+          return;
+        }
+        if (!pendingPoint) {
+          pendingPoint = point;
+          render();
+          return;
+        }
+        if (tool === "line") {
+          if (pendingPoint.x === point.x && pendingPoint.y === point.y) addPrimitive({ type: "dot", c: point, radius: 0.42 });
+          else addPrimitive({ type: "line", a: pendingPoint, b: point });
+          return;
+        }
+        const radius = Math.max(0.6, Math.hypot(point.x - pendingPoint.x, point.y - pendingPoint.y));
+        addPrimitive({ type: "ring", c: pendingPoint, radius: Math.min(radius, 4) });
+      }
+
+      function renderGrid() {
+        gridLayer.replaceChildren();
+        safeLayer.replaceChildren();
+        const geometry = manifest.geometry;
+        const scale = 40 / geometry.sizeMm;
+        const margin = geometry.marginMm * scale;
+        safeLayer.append(element("rect", { class: "safe", x: margin, y: margin, width: 40 - margin * 2, height: 40 - margin * 2 }));
+        for (let x = 0; x <= 8; x += 1) {
+          for (let y = 0; y <= 8; y += 1) {
+            const point = core.mapPoint({ x, y }, geometry);
+            gridLayer.append(element("circle", { class: "grid-dot", cx: point.x * scale, cy: point.y * scale, r: .095 }));
+          }
+        }
+      }
+
+      function renderGlyph() {
+        glyphLayer.replaceChildren();
+        selectionLayer.replaceChildren();
+        const geometry = manifest.geometry;
+        const scale = 40 / geometry.sizeMm;
+        for (const primitive of manifest.primitives) {
+          const stroke = Number(primitive.strokeMm || geometry.defaultStrokeMm) * scale;
+          if (primitive.type === "line") {
+            const a = core.mapPoint(primitive.a, geometry);
+            const b = core.mapPoint(primitive.b, geometry);
+            glyphLayer.append(element("line", { class: "glyph-line", x1: a.x * scale, y1: a.y * scale, x2: b.x * scale, y2: b.y * scale, "stroke-width": stroke }));
+          } else {
+            const c = core.mapPoint(primitive.c, geometry);
+            const radius = Number(primitive.radius) * ((geometry.sizeMm - geometry.marginMm * 2) / 8) * scale;
+            glyphLayer.append(element("circle", { class: primitive.type === "dot" ? "glyph-dot" : "glyph-ring", cx: c.x * scale, cy: c.y * scale, r: radius, "stroke-width": stroke }));
+          }
+        }
+        if (pendingPoint) {
+          const point = core.mapPoint(pendingPoint, geometry);
+          selectionLayer.append(element("circle", { class: "selected-node", cx: point.x * scale, cy: point.y * scale, r: .35 }));
+        }
+      }
+
+      function renderValidation() {
+        const validation = core.validateManifest(manifest);
+        const analysis = validation.analysis || {};
+        const status = validation.ok ? (validation.warnings.length ? "warn" : "pass") : "fail";
+        const label = validation.ok ? (validation.warnings.length ? "PASS / REVIEW" : "PASS") : "BLOCKED";
+        summary.innerHTML = `
+          <div class="status-card ${status}"><span>Export state</span><strong>${label}</strong></div>
+          <div class="status-card"><span>Components</span><strong>${analysis.components ?? "—"}</strong></div>
+          <div class="status-card"><span>Minimum stroke</span><strong>${analysis.minimumStrokeMm ?? "—"} mm</strong></div>
+          <div class="status-card"><span>Edge clearance</span><strong>${analysis.edgeClearanceMm ?? "—"} mm</strong></div>
+        `;
+        messages.replaceChildren();
+        const allMessages = [
+          ...validation.errors.map((text) => ({ text, kind: "error" })),
+          ...validation.warnings.map((text) => ({ text, kind: "warning" })),
+        ];
+        if (!allMessages.length) allMessages.push({ text: "All semantic and fabrication gates pass.", kind: "" });
+        for (const message of allMessages) {
+          const item = document.createElement("li");
+          item.className = message.kind;
+          item.textContent = message.text;
+          messages.append(item);
+        }
+        document.querySelector("#parent-id").textContent = manifest.lineage.parentId || "—";
+        document.querySelector("#transforms").textContent = manifest.lineage.transforms.join(" → ") || "—";
+        document.querySelector("#content-hash").textContent = manifest.contentHash;
+        document.querySelector("#primitive-count").textContent = `${manifest.primitives.length} primitive${manifest.primitives.length === 1 ? "" : "s"}`;
+        return validation;
+      }
+
+      function render() {
+        syncFromFields();
+        renderGrid();
+        renderGlyph();
+        renderValidation();
+        document.querySelector("#instruction").textContent = {
+          line: pendingPoint ? "Line tool: choose the terminal point." : "Line tool: choose two grid points.",
+          dot: "Dot tool: choose one grid point.",
+          ring: pendingPoint ? "Ring tool: choose the radius point." : "Ring tool: choose centre, then radius.",
+          erase: "Erase tool: choose near a primitive.",
+        }[tool];
+      }
+
+      function download(name, text, type) {
+        const blob = new Blob([text], { type });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = name;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function safeFilename(extension) {
+        return `${(manifest.id || "glyph").replace(/[^a-z0-9-]+/gi, "-")}.${extension}`;
+      }
+
+      for (const button of document.querySelectorAll("[data-tool]")) {
+        button.addEventListener("click", () => {
+          tool = button.dataset.tool;
+          pendingPoint = null;
+          for (const candidate of document.querySelectorAll("[data-tool]")) candidate.classList.toggle("active", candidate === button);
+          render();
+        });
+      }
+
+      for (const field of document.querySelectorAll("input, textarea")) field.addEventListener("input", render);
+      canvas.addEventListener("pointerdown", handleCanvas);
+
+      document.querySelector("#undo").addEventListener("click", () => {
+        if (!history.length) return;
+        manifest = history.pop();
+        pendingPoint = null;
+        syncToFields();
+        render();
+      });
+
+      document.querySelector("#rotate").addEventListener("click", () => {
+        saveHistory();
+        manifest = core.transformManifest(manifest, "rotate90");
+        syncToFields();
+        render();
+      });
+
+      document.querySelector("#reflect").addEventListener("click", () => {
+        saveHistory();
+        manifest = core.transformManifest(manifest, "reflectX");
+        syncToFields();
+        render();
+      });
+
+      document.querySelector("#example").addEventListener("click", () => {
+        saveHistory();
+        manifest = core.exampleManifest();
+        pendingPoint = null;
+        syncToFields();
+        render();
+      });
+
+      document.querySelector("#clear").addEventListener("click", () => {
+        saveHistory();
+        manifest.primitives = [];
+        manifest.lineage.transforms = [];
+        manifest = core.refreshManifest(manifest);
+        pendingPoint = null;
+        render();
+      });
+
+      document.querySelector("#copy-json").addEventListener("click", async (event) => {
+        syncFromFields();
+        await navigator.clipboard.writeText(JSON.stringify(manifest, null, 2));
+        const original = event.currentTarget.textContent;
+        event.currentTarget.textContent = "Copied";
+        setTimeout(() => { event.currentTarget.textContent = original; }, 900);
+      });
+
+      document.querySelector("#export-json").addEventListener("click", () => {
+        syncFromFields();
+        const validation = core.validateManifest(manifest);
+        if (!validation.ok) return renderValidation();
+        download(safeFilename("json"), JSON.stringify(manifest, null, 2), "application/json");
+      });
+
+      document.querySelector("#export-svg").addEventListener("click", () => {
+        syncFromFields();
+        const validation = core.validateManifest(manifest);
+        if (!validation.ok) return renderValidation();
+        download(safeFilename("svg"), core.svgForManifest(manifest), "image/svg+xml");
+      });
+
+      syncToFields();
+      render();
+    })();
+  </script>
+</body>
+</html>

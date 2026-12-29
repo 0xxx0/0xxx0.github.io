@@ -1,6 +1,6 @@
 {
  "schema": "field-fold/v2",
- "generated": "2026-12-26T15:48:00.000Z",
+ "generated": "2026-12-28T07:20:00.000Z",
  "returns_total": 304,
  "raw_distinct_states": 115,
  "folded_onto_enum": 4,
@@ -3023,13 +3023,13 @@
   }
  ],
  "routes": {
-  "routes_total": 278,
+  "routes_total": 304,
   "route_state_raw_distinct": 10,
   "route_state_folded_onto": 3,
   "route_state_dist": {
    "SOURCE": 42,
    "HOLD": 50,
-   "RETURN": 186,
+   "RETURN": 212,
    "RESIDUE": 0
   },
   "route_state_residue": [],
@@ -3054,9 +3054,9 @@
    "OTHER": 2
   },
   "operation_class_map": {
+   "RECOVER": "RECOVER",
    "ADDRESS": "RECOVER",
    "OPERATE": "OPERATE",
-   "RECOVER": "RECOVER",
    "CAPTURE": "SEE",
    "PLAN": "MAKE",
    "OBSERVE": "OPERATE",

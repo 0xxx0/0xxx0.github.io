@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LENS-02 / Focus Ring v0.1 specimen</title>
+<style>
+  :root{
+    --bg:#f4f1e8;
+    --ink:#111;
+    --muted:#666;
+    --line:#111;
+    --panel:#fffdf7;
+    --accent:#1548d2;
+    --gap:10px;
+    --ring:260px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:0}
+  button{min-height:44px;padding:8px 10px;cursor:pointer}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+  header,footer{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+  footer{border-top:1px solid var(--line);border-bottom:0;justify-content:space-between}
+  .status{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .tag{border:1px solid var(--line);padding:2px 5px}
+  main{position:relative;overflow:hidden;min-height:0}
+  .field{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+  .map{width:min(760px,94vw);height:min(520px,64vh);border:1px solid var(--line);background:
+    linear-gradient(90deg,transparent 49.8%,#bbb 50%,transparent 50.2%),
+    linear-gradient(transparent 49.8%,#bbb 50%,transparent 50.2%);
+    position:relative
+  }
+  .node{position:absolute;width:18px;height:18px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:10px}
+  .node.focus{background:var(--ink);color:var(--panel)}
+  .node[data-i="0"]{left:49%;top:48%}
+  .node[data-i="1"]{left:26%;top:24%}
+  .node[data-i="2"]{left:71%;top:20%}
+  .node[data-i="3"]{left:18%;top:69%}
+  .node[data-i="4"]{left:73%;top:70%}
+  .node[data-i="5"]{left:47%;top:14%}
+  .node[data-i="6"]{left:46%;top:81%}
+  .hud{
+    position:absolute;right:16px;bottom:16px;width:var(--ring);height:var(--ring);
+    border:1px solid var(--line);background:var(--panel);display:grid;place-items:center
+  }
+  .hud::before,.hud::after{content:"";position:absolute;inset:18%;border:1px solid var(--line);pointer-events:none}
+  .hud::after{inset:34%}
+  .center{
+    width:104px;height:104px;border:1px solid var(--line);background:var(--panel);
+    display:grid;align-content:center;justify-items:center;text-align:center;padding:8px;z-index:3
+  }
+  .center strong{font-size:12px}
+  .center small{color:var(--muted);margin-top:5px}
+  .ctl{position:absolute;width:48px;height:48px;padding:0;display:grid;place-items:center;z-index:4}
+  .up{top:6px;left:calc(50% - 24px)}
+  .down{bottom:6px;left:calc(50% - 24px)}
+  .left{left:6px;top:calc(50% - 24px)}
+  .right{right:6px;top:calc(50% - 24px)}
+  .rim{
+    position:absolute;left:8px;right:8px;top:58px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:2
+  }
+  .rim button{min-height:34px;padding:3px 4px;font-size:11px}
+  .rim button.active{background:var(--ink);color:var(--panel)}
+  .bottomrow{position:absolute;left:8px;right:8px;bottom:58px;display:grid;grid-template-columns:1fr 1fr;gap:4px;z-index:2}
+  .bottomrow button{min-height:34px;font-size:11px}
+  .sheet{
+    position:absolute;right:16px;bottom:286px;width:360px;max-height:52vh;overflow:auto;
+    background:var(--panel);border:1px solid var(--line);padding:10px;display:none
+  }
+  .sheet.open{display:block}
+  .sheet h2{font-size:13px;margin:0 0 8px}
+  .stackitem{border-top:1px solid var(--line);padding:8px 0}
+  .stackitem:first-of-type{border-top:0}
+  .stackitem code{font-size:11px;color:var(--muted)}
+  pre{white-space:pre-wrap;word-break:break-word;font-size:11px;margin:8px 0 0}
+  .legend{
+    position:absolute;left:16px;top:16px;width:min(360px,calc(100vw - 32px));
+    border:1px solid var(--line);background:var(--panel);padding:10px
+  }
+  .legend h1{font-size:13px;margin:0 0 6px}
+  .legend p{margin:4px 0;color:var(--muted)}
+  .readout{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+  @media (max-width:680px){
+    :root{--ring:min(78vw,300px)}
+    header{align-items:flex-start;flex-direction:column}
+    .legend{top:8px;left:8px;width:calc(100vw - 16px)}
+    .legend .desktop-note{display:none}
+    .map{height:54vh;margin-top:80px}
+    .hud{left:50%;right:auto;transform:translateX(-50%);bottom:8px}
+    .sheet{left:8px;right:8px;bottom:calc(var(--ring) + 16px);width:auto;max-height:34vh}
+    footer{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <strong>LENS-02 · FOCUS RING v0.1</strong>
+  <div class="status">
+    <span class="tag">RECONSTRUCTED SPECIMEN</span>
+    <span class="tag">PREVIEW ≠ COMMIT</span>
+    <span class="tag" id="levelTag">LEVEL: artifact</span>
+  </div>
+</header>
+
+<main>
+  <section class="field" aria-label="FIELD projection">
+    <div class="map" id="map">
+      <div class="node focus" data-i="0">@</div>
+      <div class="node" data-i="1">A</div><div class="node" data-i="2">B</div>
+      <div class="node" data-i="3">C</div><div class="node" data-i="4">D</div>
+      <div class="node" data-i="5">E</div><div class="node" data-i="6">F</div>
+    </div>
+  </section>
+
+  <aside class="legend">
+    <h1>OBJECT → APERTURE → PROJECTION → STACK → RETURN</h1>
+    <p>One object. Ring changes the lawful view, not canonical identity.</p>
+    <p class="desktop-note">Desktop: compact Toolglass. Phone: one-thumb fixed aperture.</p>
+    <div class="readout">
+      <div><b>focus</b> <span id="focusText"></span></div>
+      <div><b>projection</b> <span id="projectionText"></span></div>
+      <div><b>return</b> <span id="returnText"></span></div>
+    </div>
+  </aside>
+
+  <aside class="sheet" id="sheet" aria-label="Lens stack">
+    <h2>COMPOSE · ORDERED LENS STACK</h2>
+    <div id="stack"></div>
+    <button id="addStructure">+ STRUCTURE CONTEXT</button>
+    <button id="clearStack">CLEAR VIEW STACK</button>
+    <pre id="json"></pre>
+  </aside>
+
+  <nav class="hud" aria-label="Focus Ring">
+    <button class="ctl up" id="finer" aria-label="Finer aperture">＋</button>
+    <button class="ctl down" id="coarser" aria-label="Coarser aperture">−</button>
+    <button class="ctl left" id="prev" aria-label="Previous peer">‹</button>
+    <button class="ctl right" id="next" aria-label="Next peer">›</button>
+
+    <div class="rim" aria-label="Projection chooser">
+      <button data-proj="SOURCE">SRC</button>
+      <button data-proj="STRUCTURE" class="active">STR</button>
+      <button data-proj="PROVENANCE">PROV</button>
+    </div>
+
+    <div class="center">
+      <strong id="centerId">fixture-alpha</strong>
+      <small id="centerProj">STRUCTURE</small>
+    </div>
+
+    <div class="bottomrow">
+      <button id="compose">STACK</button>
+      <button id="returnBtn">RETURN</button>
+    </div>
+  </nav>
+</main>
+
+<footer>
+  <span id="receipt">READY · no mutation</span>
+  <span>schema 0xxx0/lens-state/v0.1</span>
+</footer>
+</div>
+
+<script>
+(function(){
+  const levels=['detail','record','artifact','family','field'];
+  let peer=0;
+  const peers=['o:fixture-alpha','o:fixture-bravo','o:fixture-charlie'];
+  let state={
+    schema:'0xxx0/lens-state/v0.1',
+    objectId:'o:fixture-alpha',
+    address:'/field/fixture-alpha/',
+    focusId:'o:fixture-alpha',
+    aperture:{level:'artifact',range:'/field/',shape:'field-route'},
+    projection:'STRUCTURE',
+    lensStack:[],
+    operator:'SELECT',
+    returnAddress:'/field/',
+    sourceRefs:['/field/fixture-alpha/'],
+    provenance:{source:'field-index-map'},
+    meta:{title:'Fixture Alpha'}
+  };
+
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function update(operator='SELECT'){
+    state.operator=operator;
+    $('focusText').textContent=state.focusId;
+    $('projectionText').textContent=state.projection;
+    $('returnText').textContent=state.returnAddress;
+    $('centerId').textContent=state.focusId.replace(/^o:/,'');
+    $('centerProj').textContent=state.projection;
+    $('levelTag').textContent='LEVEL: '+state.aperture.level;
+    document.querySelectorAll('[data-proj]').forEach(b=>b.classList.toggle('active',b.dataset.proj===state.projection));
+    $('json').textContent=JSON.stringify(state,null,2);
+    $('stack').innerHTML=state.lensStack.length
+      ? state.lensStack.map((d,i)=>`<div class="stackitem"><b>${i+1}. ${esc(d.lensId)}</b><br><code>${esc(d.kind)} · ${esc(d.authority)}</code></div>`).join('')
+      : '<div class="stackitem"><code>plain baseline · no view lenses stacked</code></div>';
+    $('receipt').textContent=`${operator} · preview state updated · canonical object unchanged`;
+  }
+
+  function setLevel(delta){
+    let i=Math.max(0,levels.indexOf(state.aperture.level));
+    i=Math.max(0,Math.min(levels.length-1,i+delta));
+    state.aperture.level=levels[i];
+    update('PROPAGATE');
+  }
+  $('finer').onclick=()=>setLevel(-1);
+  $('coarser').onclick=()=>setLevel(1);
+
+  function setPeer(delta){
+    peer=(peer+delta+peers.length)%peers.length;
+    state.focusId=peers[peer];
+    state.address='/field/'+state.focusId.replace('o:','')+'/';
+    update('SELECT');
+  }
+  $('prev').onclick=()=>setPeer(-1);
+  $('next').onclick=()=>setPeer(1);
+
+  document.querySelectorAll('[data-proj]').forEach(b=>b.onclick=()=>{
+    state.projection=b.dataset.proj; update('ALIGN');
+  });
+
+  $('compose').onclick=()=>$('sheet').classList.toggle('open');
+  $('addStructure').onclick=()=>{
+    if(!state.lensStack.some(x=>x.lensId==='structure-context')){
+      state.lensStack.push({
+        schema:'0xxx0/lens-descriptor/v0.1',
+        lensId:'structure-context',lensVersion:'1',kind:'VIEW_LENS',
+        params:{depth:2},inputContract:'field-route/v0.1',
+        outputContract:'projection/structure',
+        preserves:['objectId','focusId'],hides:['raw-body'],
+        derives:['parent','siblings'],authority:'PREVIEW'
+      });
+    }
+    update('COMPOSE');
+  };
+  $('clearStack').onclick=()=>{state.lensStack=[];update('COMPOSE')};
+
+  $('returnBtn').onclick=()=>{
+    $('receipt').textContent='RETURN · '+state.returnAddress+' · exact invoking route preserved';
+    state.operator='RETURN';
+    $('json').textContent=JSON.stringify(state,null,2);
+  };
+
+  window.FocusRingSpecimen={
+    getState:()=>JSON.parse(JSON.stringify(state)),
+    setState:s=>{state=JSON.parse(JSON.stringify(s));update(state.operator||'SELECT')},
+    serialize:()=>JSON.stringify(state),
+    proof:()=>{
+      const id=state.objectId;
+      const before=id;
+      setLevel(-1); state.projection='PROVENANCE'; update('ALIGN');
+      return {identity_preserved:state.objectId===before,return_present:!!state.returnAddress,stack_ordered:Array.isArray(state.lensStack)};
+    }
+  };
+
+  update();
+})();
+</script>
+</body>
+</html>

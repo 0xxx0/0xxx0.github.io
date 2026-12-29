@@ -11,86 +11,290 @@
   ],
   "routes": [
     {
-      "href": "/artifacts/fulcrum-pattern-bench.html",
-      "title": "FULCRUM / PATTERN BENCH",
+      "href": "/artifacts/pages/field_instrument.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Visual grammar",
       "kind": "artifact",
       "parent": "/artifacts/",
-      "family": "FIELD / ARTIFACTS",
-      "operation": "EXPERIMENT",
-      "state": "CANDIDATE",
-      "version": "0.1",
       "showcase_card": false,
-      "role": "Exact original chat attachment preserved (Git blob 2af467e5e67d2ab8f83bef96ab8569b46a3e5e30). Four pattern modes; SVG/JSON export and 50 mm calibration. Physical print untested.",
-      "index": {
-        "updated_at": "2026-12-26T23:45:00+08:00",
-        "work_modes": [
-          "RECOVER",
-          "IMPLEMENT",
-          "VERIFY"
-        ]
-      },
-      "evidence": {
-        "return_path": "/artifacts/",
-        "limits": [
-          "Physical calibration and recognition unverified"
-        ]
-      },
-      "tier": "FIELD"
+      "role": "Change one source and export its geometry in different readings.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
     },
     {
-      "href": "/artifacts/morphology-trace.html",
-      "title": "MORPHOLOGY / TRACE BENCH",
+      "href": "/artifacts/pages/DataDisc.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "DataDisc",
       "kind": "artifact",
       "parent": "/artifacts/",
-      "family": "FIELD / ARTIFACTS",
-      "operation": "EXPERIMENT",
-      "state": "CANDIDATE",
-      "version": "0.2",
       "showcase_card": false,
-      "role": "Seven curated morphology families and 94 CMUdict English entries; graph/replay tests, phonetic relation fixtures, native VERSE source-only packet, cropped artwork PNG for BLIGHT import. Browser and physical proof pending. Not a general parser or dictionary.",
-      "index": {
-        "updated_at": "2026-12-26T23:45:00+08:00",
-        "work_modes": [
-          "RECOVER",
-          "IMPLEMENT",
-          "VERIFY"
-        ]
-      },
-      "evidence": {
-        "return_path": "/artifacts/",
-        "limits": [
-          "Physical calibration and recognition unverified"
-        ]
-      },
-      "tier": "FIELD"
+      "role": "Find a work, mark a word and connect two records. Save the result as an SVG or an interactive HTML file.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
     },
     {
-      "href": "/converge/",
-      "title": "CONVERGE / MAKE",
-      "kind": "instrument",
-      "parent": "/",
-      "family": "FIELD / ARTIFACTS",
-      "operation": "EXPERIMENT",
-      "state": "CANDIDATE",
-      "version": "0.2",
-      "tier": "FIELD",
+      "href": "/artifacts/pages/FIELD-review.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "FIELD review",
+      "kind": "artifact",
+      "parent": "/artifacts/",
       "showcase_card": false,
-      "role": "User-selected practical entry point. Edge-compatible tile field and SVG plate, exact LAB/TYPE donor, retained pattern and morphology tools; no second CURRENT or state authority.",
-      "index": {
-        "updated_at": "2026-12-26T23:45:00+08:00",
-        "work_modes": [
-          "RECOVER",
-          "IMPLEMENT",
-          "VERIFY",
-          "OPERATE"
-        ]
-      },
-      "evidence": {
-        "return_path": "/",
-        "limits": [
-          "Physical calibration and recognition unverified"
-        ]
-      }
+      "role": "Compare 1,049 PRs through #1070. Record decisions in a local copy.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/interphase_executable_map.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Interphase · executable map",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Keep one object selected as you switch between structure, leverage and failure. Scores are hypothetical.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/interphase-executable-difference.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Interphase · executable difference",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare two interventions against a fixed constraint. This is a simulation.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/field_grammar.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "One path, three readings",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Follow the same path through terrain, inscription and orbit.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/field_study.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Aperiodic flow",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare flow, vorticity and defects in a five-wave field.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/threshold_atlas.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Threshold atlas",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Change the drawing while keeping the same topology.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/atlas_specimen.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "The same path, two worlds",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare two engravings of one network.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/glyph-composer.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Glyph foundry",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Change a glyph and inspect its geometry.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/driftloom.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Drift loom",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Bend a field of letters, tie a knot and save a PNG.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/silt.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Silt",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Drag to leave a trace and watch the field respond.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/palimpsest.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Palimpsest",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Render type, sample it and choose its next alphabet.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/error_garden.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Error garden",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Explore how numerical errors alter a species.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/law_districts.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Law districts",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Walk between four rule sets with arrow keys.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/threadcutter.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Threadcutter",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Choose a branch as the seed for another generation.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/one_law_two_senses.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "One law, two senses",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Watch and hear two readings of one recurrence.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/PARALLAX.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Parallax",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Rotate the sample line and compare complementary masks.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/attractor_instrument.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Attractor",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Drag to bend an orbit and its pitch together.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/lens_focus_ring_v0_1_specimen.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Focus ring",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare a preview with a committed focus.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/state_transform_instrument_v0_3.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "State × transform",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Try the semantic rings and inspect a transformation.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/grid_path_compiler.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Grid path compiler",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Trace a reading through the verse matrix. Compare routes.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/projection_contract_harness.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Projection checks",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Inspect what stays fixed across Foundry views.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/anthropy_pathweaver.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Anthropy pathweaver",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Trace an addressed path and inspect the reading.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/foundry_federation.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Foundry federation",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Compare the retained map packs.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
+    },
+    {
+      "href": "/artifacts/pages/fold_bloom_field_sigil_portrait_donor_2026-09-28.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
+      "title": "Fold / Bloom · field sigil",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "showcase_card": false,
+      "role": "Explore the portrait ecology study.",
+      "state": "REFERENCE",
+      "operation": "RECOVER"
     },
     {
       "href": "/20261007-art-atlas/",
@@ -102,7 +306,7 @@
       "versionless": true,
       "showcase_card": true,
       "family": "FIELD / ART",
-      "role": "Library of art instruments: Borrowed River (playable ink), Painting/Path (recovery), Atlas Dayline (radial planning), Dayline Confluence (mobile cockpit), and external links (InkPainting, inkField, Pure Ink, Google Arts & Culture). Each entry shows source, play path, and return type.",
+      "role": "Search FIELD routes and retained artifacts, compare works in DataDisc, edit a plate and export a PNG or reusable settings. Includes the original ink and painting instruments.",
       "index": {
         "updated_at": "2026-10-07T07:07:41+08:00",
         "work_modes": [
@@ -263,6 +467,88 @@
       "tier": "FIELD",
       "latest_return": "/returns/FIELD_INDEX_CREW_HANDOFF_0101_2026-10-24.json",
       "interphase_return": "/returns/DAYLINE_INTERPHASE_FIELD_PROPAGATION_2026-09-26.json"
+    },
+    {
+      "href": "/artifacts/fulcrum-pattern-bench.html",
+      "title": "FULCRUM / PATTERN BENCH",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "family": "FIELD / ARTIFACTS",
+      "operation": "EXPERIMENT",
+      "state": "CANDIDATE",
+      "version": "0.1",
+      "showcase_card": false,
+      "role": "Exact original chat attachment preserved (Git blob 2af467e5e67d2ab8f83bef96ab8569b46a3e5e30). Four pattern modes; SVG/JSON export and 50 mm calibration. Physical print untested.",
+      "index": {
+        "updated_at": "2026-12-26T23:45:00+08:00",
+        "work_modes": [
+          "RECOVER",
+          "IMPLEMENT",
+          "VERIFY"
+        ]
+      },
+      "evidence": {
+        "return_path": "/artifacts/",
+        "limits": [
+          "Physical calibration and recognition unverified"
+        ]
+      },
+      "tier": "FIELD"
+    },
+    {
+      "href": "/artifacts/morphology-trace.html",
+      "title": "MORPHOLOGY / TRACE BENCH",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "family": "FIELD / ARTIFACTS",
+      "operation": "EXPERIMENT",
+      "state": "CANDIDATE",
+      "version": "0.2",
+      "showcase_card": false,
+      "role": "Seven curated morphology families and 94 CMUdict English entries; graph/replay tests, phonetic relation fixtures, native VERSE source-only packet, cropped artwork PNG for BLIGHT import. Browser and physical proof pending. Not a general parser or dictionary.",
+      "index": {
+        "updated_at": "2026-12-26T23:45:00+08:00",
+        "work_modes": [
+          "RECOVER",
+          "IMPLEMENT",
+          "VERIFY"
+        ]
+      },
+      "evidence": {
+        "return_path": "/artifacts/",
+        "limits": [
+          "Physical calibration and recognition unverified"
+        ]
+      },
+      "tier": "FIELD"
+    },
+    {
+      "href": "/converge/",
+      "title": "CONVERGE / MAKE",
+      "kind": "instrument",
+      "parent": "/",
+      "family": "FIELD / ARTIFACTS",
+      "operation": "EXPERIMENT",
+      "state": "CANDIDATE",
+      "version": "0.3",
+      "tier": "FIELD",
+      "showcase_card": false,
+      "role": "Flip tiles or draw lettering. Reopen geometry, print at full scale or preview in HOUSE.",
+      "index": {
+        "updated_at": "2026-12-26T23:45:00+08:00",
+        "work_modes": [
+          "RECOVER",
+          "IMPLEMENT",
+          "VERIFY",
+          "OPERATE"
+        ]
+      },
+      "evidence": {
+        "return_path": "/",
+        "limits": [
+          "Physical calibration and recognition unverified"
+        ]
+      }
     },
     {
       "href": "/artifacts/",
@@ -11192,531 +11478,531 @@
     },
     {
       "href": "/artifacts/pages/INITI8-playable-return.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "INITI8 / playable return",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "INITI8-playable-return.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/VERSES-return-card.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "VERSES / ONE MOMENT",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "VERSES-return-card.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/WIT-02_optical-instrument.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "WIT / 02 — Sliding poem",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "WIT-02_optical-instrument.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/WIT-instrument.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "WIT / WHAT IS THIS — instrument 01",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "WIT-instrument.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/ascii_sleeper_cut_v0.5.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "ASCII Sleeper — CUT v0.5",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "ascii_sleeper_cut_v0.5.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/capability_symbol_workbench_v0.1.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "Capability Symbol Workbench v0.1",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "capability_symbol_workbench_v0.1.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/code_city_reachable_states.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "CODE//CITY — Reachable States",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "code_city_reachable_states.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/code_city_rule_arcade.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "CODE//CITY — Experimental Rule Arcade",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "code_city_rule_arcade.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/code_city_singapore_rule_space.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "CODE//CITY — Singapore Executable Rule-Space",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "code_city_singapore_rule_space.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_breeder_lab.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_breeder_lab.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_complete.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_complete.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_composition_engine.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_composition_engine.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_critter_field_01.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Critter Field 0.1",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_critter_field_01.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_critter_field_focus.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Critter Field",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_critter_field_focus.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_ecology_instrument_02.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Ecology Instrument 0.2",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_ecology_instrument_02.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_fold_weave_01(1).html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — FOLD WEAVE 0.1",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_fold_weave_01(1).html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_full_game.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Living Ring",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_full_game.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_game.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_game.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_harmonagon.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Harmonagon",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_harmonagon.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_instrument_field_validated.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Instrument Field",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_instrument_field_validated.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_law_zoo_archaeology_validated.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Law Zoo 01",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_law_zoo_archaeology_validated.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_living_ring.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Living Ring",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_living_ring.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_major_leap_validated.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Instrument Field",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_major_leap_validated.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_phrase_duet.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_phrase_duet.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_product.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_product.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_product_05.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_product_05.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_product_06.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_product_06.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_product_07.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_product_07.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_product_08.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_product_08.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_progression.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Living Ring",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_progression.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_progression_volume.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_progression_volume.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_push.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_push.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_rc2_attractor_lab.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — RC2 Attractor Lab",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_rc2_attractor_lab.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_rc3_repaired.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — RC3 Aesthetic Field",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_rc3_repaired.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_release_09.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_release_09.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_repaired(1).html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_repaired(1).html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_repaired.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — Living Ring",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_repaired.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_return_field_validated.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM RETURN FIELD BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_return_field_validated.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_sensory_safe.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_sensory_safe.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_sound_fixed.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_sound_fixed.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_synesthetic_generations.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM BREEDER LAB — Complete",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_synesthetic_generations.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_two_dial.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_two_dial.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_two_dial_field.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_two_dial_field.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_two_dial_instrument.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_two_dial_instrument.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_two_dial_livefield.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_two_dial_livefield.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/fold_bloom_two_dial_soundfix.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FOLD//BLOOM — TWO DIAL",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "fold_bloom_two_dial_soundfix.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/artifacts/pages/sinderesis_9gate_transducer_v02.html",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "SINDERESIS // 9-GATE TRANSDUCER",
       "kind": "artifact",
       "parent": "/artifacts/",
       "showcase_card": false,
       "role": "sinderesis_9gate_transducer_v02.html",
       "state": "REFERENCE",
-      "operation": "RECOVER",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["RECOVER"]}
+      "operation": "RECOVER"
     },
     {
       "href": "/field/forge/",
+      "index": {"updated_at": "2026-12-28T10:18:00+08:00", "work_modes": ["ADDRESS", "VERIFY"]},
       "title": "FORGE / Work-Trance",
       "kind": "hub",
       "parent": "/field/",
       "showcase_card": false,
       "role": "Work-Trance listening shortcuts and the original operator sequence.",
       "state": "ACTIVE",
-      "operation": "OPERATE",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["OPERATE"]}
+      "operation": "OPERATE"
     },
     {
       "href": "/forge/",
@@ -11726,8 +12012,7 @@
       "showcase_card": false,
       "role": "Compare three bass rests over the same eight bars. Mark the beat.",
       "state": "ACTIVE",
-      "operation": "OPERATE",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["OPERATE"]}
+      "operation": "OPERATE"
     },
     {
       "href": "/forge/wheel.html",
@@ -11737,8 +12022,7 @@
       "showcase_card": false,
       "role": "FORGE-wheel-v0.1.html · browser edition with local notes and JSON transfer.",
       "state": "ACTIVE",
-      "operation": "OPERATE",
-      "index": {"updated_at":"2026-12-26T23:48:00+08:00","work_modes":["OPERATE"]}
+      "operation": "OPERATE"
     }
   ],
   "release_law": [

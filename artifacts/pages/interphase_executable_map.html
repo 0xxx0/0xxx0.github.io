@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>FIELD / INTERPHASE — Executable Map</title>
+<style>
+  :root{
+    --bg:#090a0c; --fg:#e8e8e4; --muted:#8b8d91; --line:#26282d; --hi:#f1f1ed;
+    --soft:#14161a; --soft2:#1a1c21; --warn:#cfcfc8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  body{min-height:100vh;overflow-x:hidden}
+  #app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+  header{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:rgba(9,10,12,.94);backdrop-filter:blur(10px);z-index:20}
+  .title{font-size:12px;letter-spacing:.16em}
+  .sub{font-size:10px;color:var(--muted);margin-top:5px;max-width:78ch;line-height:1.5}
+  .pill{border:1px solid var(--line);padding:5px 7px;font-size:9px;color:var(--muted);white-space:nowrap}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
+  #stageWrap{position:relative;min-height:70vh;border-right:1px solid var(--line);overflow:hidden}
+  svg{width:100%;height:100%;min-height:70vh;display:block;touch-action:none}
+  .edge{stroke:#303239;stroke-width:1.1;opacity:.75}
+  .edge.hot{stroke:#d9d9d2;stroke-width:1.8;opacity:.95}
+  .node circle{fill:#0f1013;stroke:#6d7077;stroke-width:1.2}
+  .node text{fill:var(--fg);font-size:10px;pointer-events:none}
+  .node .tag{fill:var(--muted);font-size:8px}
+  .node.active circle{stroke:var(--hi);stroke-width:2.3;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))}
+  .node.lever circle{stroke-dasharray:3 3}
+  .ring{fill:none;stroke:#181a1f;stroke-width:1;stroke-dasharray:2 5}
+  #lensNote{position:absolute;left:12px;bottom:10px;font-size:9px;color:var(--muted);pointer-events:none}
+  aside{padding:14px;overflow:auto;max-height:calc(100vh - 62px)}
+  .section{border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:14px}
+  h3{font-size:10px;letter-spacing:.14em;font-weight:500;margin:0 0 10px;color:#bfc1c5}
+  .viewBtns,.presetBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  button{appearance:none;border:1px solid var(--line);background:var(--soft);color:var(--fg);font:inherit;font-size:9px;padding:8px 7px;cursor:pointer}
+  button:hover,button.active{background:var(--soft2);border-color:#686b72}
+  .kv{display:grid;grid-template-columns:86px 1fr;gap:6px 8px;font-size:9px;line-height:1.45}
+  .k{color:var(--muted)}
+  .v{color:var(--fg)}
+  .desc{font-size:10px;line-height:1.55;color:#d2d3cf}
+  .small{font-size:9px;line-height:1.5;color:var(--muted)}
+  .slider{margin:10px 0}
+  .slider label{display:flex;justify-content:space-between;font-size:9px;color:#b8babf;margin-bottom:5px}
+  input[type=range]{width:100%;accent-color:#b8babf}
+  .meter{display:grid;grid-template-columns:92px 1fr 28px;gap:7px;align-items:center;margin:7px 0;font-size:9px}
+  .bar{height:6px;background:#181a1f;position:relative;overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;background:#c9cac5}
+  .delta{font-size:8px;color:#8b8d91;text-align:right}
+  .delta.pos{color:#d9d9d2}.delta.neg{color:#777a80}
+  .lever{padding:8px;border:1px solid var(--line);margin:6px 0;cursor:pointer}
+  .lever:hover{border-color:#777a80}
+  .lever b{font-size:9px;font-weight:600}
+  .lever span{display:block;margin-top:4px;font-size:8px;color:var(--muted);line-height:1.45}
+  footer{border-top:1px solid var(--line);padding:9px 14px;font-size:9px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+  .badge{border:1px solid var(--line);padding:3px 5px}
+  @media(max-width:860px){
+    main{grid-template-columns:1fr}
+    #stageWrap{border-right:0;border-bottom:1px solid var(--line);min-height:58vh}
+    svg{min-height:58vh}
+    aside{max-height:none}
+    header{position:static}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div>
+    <div class="title">FIELD / INTERPHASE · EXECUTABLE MAP</div>
+    <div class="sub">Same addressed objects. Different lawful projections. Click any node; switch view; perturb the system; compare Δ without overwriting baseline.</div>
+  </div>
+  <div class="pill">SOURCE → HOLD → TURN → TRACE → RETURN</div>
+</header>
+
+<main>
+  <div id="stageWrap">
+    <svg id="stage" viewBox="0 0 980 720" preserveAspectRatio="xMidYMid meet">
+      <g id="rings"></g>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+    <div id="lensNote">projection ≠ truth · identity persists</div>
+  </div>
+
+  <aside>
+    <div class="section">
+      <h3>PROJECTION</h3>
+      <div class="viewBtns">
+        <button data-view="architecture" class="active">ARCH</button>
+        <button data-view="leverage">LEVERAGE</button>
+        <button data-view="failure">FAILURE</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>HELD OBJECT</h3>
+      <div id="heldName" style="font-size:12px;margin-bottom:8px">INTERPHASE</div>
+      <div id="heldDesc" class="desc"></div>
+      <div class="kv" style="margin-top:10px">
+        <div class="k">AUTHORITY</div><div class="v" id="auth"></div>
+        <div class="k">BEST MOVE</div><div class="v" id="move"></div>
+        <div class="k">FAILURE</div><div class="v" id="failure"></div>
+        <div class="k">PROOF</div><div class="v" id="proof"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>COUNTERFACTUAL FORK</h3>
+      <div class="presetBtns">
+        <button data-preset="subtract">SUBTRACT</button>
+        <button data-preset="world">BIND WORLD</button>
+        <button data-preset="swarm">AGENT SWARM</button>
+      </div>
+
+      <div class="slider">
+        <label><span>surface area</span><span id="surfaceVal">0</span></label>
+        <input id="surface" type="range" min="-2" max="2" step="1" value="0">
+      </div>
+      <div class="slider">
+        <label><span>world coupling</span><span id="worldVal">0</span></label>
+        <input id="world" type="range" min="-2" max="2" step="1" value="0">
+      </div>
+      <div class="slider">
+        <label><span>evidence / receipts</span><span id="evidenceVal">0</span></label>
+        <input id="evidence" type="range" min="-2" max="2" step="1" value="0">
+      </div>
+      <div class="slider">
+        <label><span>agent autonomy</span><span id="autonomyVal">0</span></label>
+        <input id="autonomy" type="range" min="-2" max="2" step="1" value="0">
+      </div>
+      <div class="slider">
+        <label><span>centralized authority</span><span id="centralVal">0</span></label>
+        <input id="central" type="range" min="-2" max="2" step="1" value="0">
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="meter"><span>maneuverability</span><div class="bar"><div class="fill" id="m1"></div></div><span class="delta" id="d1"></span></div>
+        <div class="meter"><span>conversion</span><div class="bar"><div class="fill" id="m2"></div></div><span class="delta" id="d2"></span></div>
+        <div class="meter"><span>orientation</span><div class="bar"><div class="fill" id="m3"></div></div><span class="delta" id="d3"></span></div>
+        <div class="meter"><span>sovereignty</span><div class="bar"><div class="fill" id="m4"></div></div><span class="delta" id="d4"></span></div>
+        <div class="meter"><span>evidence density</span><div class="bar"><div class="fill" id="m5"></div></div><span class="delta" id="d5"></span></div>
+      </div>
+      <div id="forkReading" class="small" style="margin-top:10px"></div>
+    </div>
+
+    <div class="section">
+      <h3>THREE LEVERS</h3>
+      <div class="lever" data-select="interphase"><b>1 · SUBTRACT TO CARRIER</b><span>Delete duplicate sovereignty. INTERPHASE carries continuity; native hosts keep meaning and effects.</span></div>
+      <div class="lever" data-select="house"><b>2 · FORCE WORLD RETURN</b><span>Use House / physical action as the proof boundary: observation → actuation → measured consequence → RETURN.</span></div>
+      <div class="lever" data-select="counterfactual"><b>3 · MAKE ALTERNATIVES EXECUTABLE</b><span>Fork → Δ → test → replay/revert. Turn “what if?” from prose into a first-class operation.</span></div>
+    </div>
+
+    <div class="small">Heuristic model, not empirical scoring. Its purpose is to expose trade-offs and failure directions quickly.</div>
+  </aside>
+</main>
+
+<footer>
+  <span>Invariant under projection: object identity, provenance, native authority, RETURN.</span>
+  <span class="badge" id="status">BASELINE</span>
+</footer>
+</div>
+
+<script>
+const nodes = [
+ {id:'canon',name:'CANON / CURRENT',tag:'truth',desc:'Durable source state and event history. Slow center; projections may summarize it but do not replace it.',auth:'canonical state + event log',move:'append evidence, never silently rewrite',failure:'parallel mirrors become rival truths',proof:'replay reconstructs current state',lev:9,ev:9,bloat:2,conv:7,
+  arch:[490,92], leverage:[770,110], failure:[210,160]},
+ {id:'interphase',name:'INTERPHASE',tag:'carrier',desc:'Continuity envelope for one addressed object across unequal hosts. It should transport identity, focus, capability, witness and RETURN — not become a mega-app.',auth:'handoff only; fail-closed',move:'hold one object + ≤3 lawful moves',failure:'carrier becomes sovereign shell/store',proof:'same object returns after host operation',lev:10,ev:7,bloat:4,conv:8,
+  arch:[490,250], leverage:[840,250], failure:[420,210]},
+ {id:'field',name:'FIELD INDEX',tag:'address',desc:'Orientation and routing surface. Finds the object, its source, available hosts and re-entry path.',auth:'address / locate / route',move:'reduce orientation loss',failure:'dashboard accretion; too many buttons',proof:'user reaches correct host without semantic drift',lev:8,ev:6,bloat:5,conv:6,
+  arch:[250,250], leverage:[690,370], failure:[500,320]},
+ {id:'dayline',name:'ATLAS DAYLINE',tag:'time',desc:'Temporal projection: see → simulate → compare → act → return. Owns time constraints, not other domains’ truth.',auth:'time + scheduling semantics',move:'simulate bounded temporal alternatives',failure:'planner tries to finalize foreign state',proof:'offer-only evidence returns to native host',lev:7,ev:7,bloat:4,conv:7,
+  arch:[190,430], leverage:[640,470], failure:[420,430]},
+ {id:'fold',name:'FOLD // BLOOM',tag:'space',desc:'Embodied/spatial projection for exact sources: ring, ride, motion, optic-flow. Valuable when transformation of viewpoint changes operation.',auth:'spatial / perceptual transform',move:'preserve source while changing aperture',failure:'beautiful representation without operational gain',proof:'task improves vs plain projection',lev:6,ev:5,bloat:6,conv:5,
+  arch:[330,520], leverage:[520,520], failure:[650,430]},
+ {id:'sleeper',name:'SLEEPER',tag:'narrative',desc:'Narrative deformation engine: encounter → challenge → world deformation → return. It should transform experience, never govern operations.',auth:'narrative consequence',move:'bind story to real player action',failure:'worldbuilding expands faster than game loop',proof:'one memorable complete loop beats added lore',lev:6,ev:4,bloat:7,conv:4,
+  arch:[490,570], leverage:[450,590], failure:[760,350]},
+ {id:'house',name:'HOUSE OS',tag:'world',desc:'First hard reality boundary. Sensors, devices, cats, rooms and actuators convert abstractions into measured world consequences.',auth:'physical state / device effects',move:'observation → bounded act → witness',failure:'automation without ground truth',proof:'real episode closes with measured RETURN',lev:10,ev:8,bloat:3,conv:10,
+  arch:[650,520], leverage:[860,410], failure:[270,540]},
+ {id:'sovereign',name:'SOVEREIGN NODE',tag:'runtime',desc:'Local AI/runtime substrate: model, tools, network, storage and agent execution. Provides competence; must not erase authority boundaries.',auth:'compute / execution',move:'make adapters deterministic + inspectable',failure:'agent competence outruns evidence and permission',proof:'replayable task with bounded effects',lev:8,ev:6,bloat:5,conv:7,
+  arch:[790,430], leverage:[700,570], failure:[590,550]},
+ {id:'maker',name:'MAKER / PHYSICAL',tag:'fabricate',desc:'Fabrication and hardware work is a conversion test: source → toolpath/procedure → artifact → measured return.',auth:'material consequence',move:'specimen / fixture before ambitious build',failure:'project fantasy without test coupon',proof:'measured artifact, photo, dimensions, defect log',lev:8,ev:8,bloat:3,conv:9,
+  arch:[730,250], leverage:[810,520], failure:[330,620]},
+ {id:'counterfactual',name:'FORK / Δ / REPLAY',tag:'operator',desc:'Executable alternatives: fork canonical state, apply a bounded transformation, inspect Δ, test, then commit or revert.',auth:'simulation until commit boundary',move:'make differences computable',failure:'simulation silently mutates truth',proof:'failed branches remain replayable evidence',lev:10,ev:9,bloat:2,conv:8,
+  arch:[490,400], leverage:[900,170], failure:[180,320]},
+ {id:'glyph',name:'GLYPH / SCALE LENS',tag:'compression',desc:'Scale-changing carrier. Compresses structure while preserving identity, composition, connectivity, residue and route back to source.',auth:'projection only',move:'compress only what can be recovered',failure:'decorative iconography / semantic loss',proof:'faster operation with exact re-entry',lev:7,ev:6,bloat:4,conv:6,
+  arch:[285,360], leverage:[580,300], failure:[540,490]},
+ {id:'comms',name:'COMMS',tag:'obligation',desc:'Native authority for human obligations and message state. Strong proof case: COMMS → Dayline → COMMS with identity preserved.',auth:'obligation / resolution state',move:'route timing out; resolve natively',failure:'schedule projection becomes source of truth',proof:'OPEN/COVERED/DEFERRED decided on return',lev:7,ev:8,bloat:3,conv:8,
+  arch:[690,355], leverage:[730,310], failure:[300,400]}
+];
+
+const edges = [
+ ['canon','interphase'],['field','interphase'],['interphase','dayline'],['interphase','fold'],
+ ['interphase','sleeper'],['interphase','house'],['interphase','sovereign'],['interphase','maker'],
+ ['interphase','comms'],['interphase','glyph'],['counterfactual','canon'],['counterfactual','interphase'],
+ ['house','sovereign'],['maker','sovereign'],['comms','dayline'],['glyph','field']
+];
+
+let view='architecture', selected='interphase';
+const svgNS='http://www.w3.org/2000/svg';
+const ringsG=document.getElementById('rings'), edgesG=document.getElementById('edges'), nodesG=document.getElementById('nodes');
+
+function make(tag,attrs={}){const e=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}
+
+function drawRings(){
+  ringsG.innerHTML='';
+  if(view!=='architecture') return;
+  [[490,340,120],[490,340,250],[490,340,355]].forEach(r=>{
+    ringsG.appendChild(make('circle',{cx:r[0],cy:r[1],r:r[2],class:'ring'}));
+  });
+}
+function pos(id){return nodes.find(n=>n.id===id)[view]}
+function draw(){
+  drawRings(); edgesG.innerHTML=''; nodesG.innerHTML='';
+  edges.forEach(([a,b])=>{
+    const A=pos(a),B=pos(b), hot=(a===selected||b===selected);
+    edgesG.appendChild(make('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],class:'edge'+(hot?' hot':'')}));
+  });
+  nodes.forEach(n=>{
+    const [x,y]=n[view];
+    const g=make('g',{class:'node '+(n.id===selected?'active ':'')+(n.lev>=9?'lever':''),transform:`translate(${x},${y})`});
+    const r= n.id===selected ? 27 : 22;
+    g.appendChild(make('circle',{r}));
+    const t=make('text',{'text-anchor':'middle',y:r+16});
+    t.textContent=n.name;
+    g.appendChild(t);
+    const tag=make('text',{'text-anchor':'middle',y:3,class:'tag'});
+    tag.textContent=n.tag.toUpperCase();
+    g.appendChild(tag);
+    g.addEventListener('click',()=>select(n.id));
+    nodesG.appendChild(g);
+  });
+}
+function select(id){
+  selected=id; const n=nodes.find(n=>n.id===id);
+  document.getElementById('heldName').textContent=n.name;
+  document.getElementById('heldDesc').textContent=n.desc;
+  document.getElementById('auth').textContent=n.auth;
+  document.getElementById('move').textContent=n.move;
+  document.getElementById('failure').textContent=n.failure;
+  document.getElementById('proof').textContent=n.proof;
+  draw();
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+  view=b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
+  draw();
+});
+document.querySelectorAll('[data-select]').forEach(x=>x.onclick=()=>select(x.dataset.select));
+
+const ids=['surface','world','evidence','autonomy','central'];
+ids.forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input',()=>{document.getElementById(id+'Val').textContent=Number(el.value)>0?'+'+el.value:el.value;calc()})
+});
+
+const baseline={maneuverability:68,conversion:52,orientation:64,sovereignty:78,evidence:55};
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)))}
+function calc(){
+  const s=+surface.value,w=+world.value,e=+evidence.value,a=+autonomy.value,c=+central.value;
+  const scores={
+    maneuverability: clamp(baseline.maneuverability - 8*s + 4*w + 5*e + 2*a - 8*c),
+    conversion:       clamp(baseline.conversion - 4*s + 13*w + 9*e + 4*a - 4*c),
+    orientation:      clamp(baseline.orientation - 7*s + 2*w + 7*e - 3*a - 4*c),
+    sovereignty:      clamp(baseline.sovereignty - 2*s + 5*w + 6*e - 4*a - 10*c),
+    evidence:         clamp(baseline.evidence - 3*s + 8*w + 15*e - 2*a - 3*c)
+  };
+  const arr=['maneuverability','conversion','orientation','sovereignty','evidence'];
+  arr.forEach((k,i)=>{
+    document.getElementById('m'+(i+1)).style.width=scores[k]+'%';
+    const d=scores[k]-baseline[k], de=document.getElementById('d'+(i+1));
+    de.textContent=(d>0?'+':'')+d; de.className='delta '+(d>0?'pos':d<0?'neg':'');
+  });
+  const vals=[s,w,e,a,c];
+  const active=vals.some(v=>v!==0);
+  document.getElementById('status').textContent=active?'FORK · UNCOMMITTED':'BASELINE';
+  let read='No fork applied.';
+  if(active){
+    const deltas=arr.map(k=>[k,scores[k]-baseline[k]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+    const best=deltas.filter(x=>x[1]>0).slice(0,2).map(x=>x[0]).join(' + ')||'none';
+    const risk=deltas.filter(x=>x[1]<0).slice(0,2).map(x=>x[0]).join(' + ')||'none';
+    read=`Largest modeled gain: ${best}. Largest modeled risk: ${risk}. This branch is simulation-only until a native host commits and a RETURN receipt exists.`;
+  }
+  document.getElementById('forkReading').textContent=read;
+}
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.preset;
+  const v = p==='subtract' ? [-2,0,1,0,-1] : p==='world' ? [-1,2,2,0,-1] : [1,0,1,2,0];
+  ids.forEach((id,i)=>{document.getElementById(id).value=v[i];document.getElementById(id+'Val').textContent=v[i]>0?'+'+v[i]:v[i]});
+  calc();
+});
+select('interphase'); calc();
+</script>
+</body>
+</html>
