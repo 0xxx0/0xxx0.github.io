@@ -73,6 +73,16 @@ $('#packSave').onclick=()=>download('BLIGHT_private_session.json',JSON.stringify
 $('#undoRoom').onclick=()=>{if(!roomHistory.length)return toast('No arrangement change to undo');lab.room=roomHistory.pop();lastRoom=structuredClone(lab.room);go('Simulation');toast('Arrangement restored')};
 window.addEventListener('beforeunload',e=>{if(state.items.length||sources.length||lab.customPhoto||lab.room.objects.length){e.preventDefault();e.returnValue=''}});
 sessionNotice();
-
+// Only the rendered pattern crosses tabs. The photo stays in this session.
+if(location.hash==='#converge'){
+ try {
+  const key='converge:preview', png=sessionStorage.getItem(key);
+  sessionStorage.removeItem(key);
+  if(png && png.length<5000000 && /^data:image\/png;base64,[a-zA-Z0-9+/]+=*$/.test(png)){
+   lab.art=png;lab.pattern='Custom';tab='Mural lab';
+   $('#packStatus').textContent='Pattern received · add a photo and align four corners. Preview only.';
+  }else toast('No pattern received. Choose a saved SVG in Mural lab.');
+ }catch{toast('Preview unavailable. Import the saved artwork manually.')}
+}
 render();
 </script></body></html>

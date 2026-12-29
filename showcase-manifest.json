@@ -469,6 +469,88 @@
       "interphase_return": "/returns/DAYLINE_INTERPHASE_FIELD_PROPAGATION_2026-09-26.json"
     },
     {
+      "href": "/artifacts/fulcrum-pattern-bench.html",
+      "title": "FULCRUM / PATTERN BENCH",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "family": "FIELD / ARTIFACTS",
+      "operation": "EXPERIMENT",
+      "state": "CANDIDATE",
+      "version": "0.1",
+      "showcase_card": false,
+      "role": "Exact original chat attachment preserved (Git blob 2af467e5e67d2ab8f83bef96ab8569b46a3e5e30). Four pattern modes; SVG/JSON export and 50 mm calibration. Physical print untested.",
+      "index": {
+        "updated_at": "2026-12-26T23:45:00+08:00",
+        "work_modes": [
+          "RECOVER",
+          "IMPLEMENT",
+          "VERIFY"
+        ]
+      },
+      "evidence": {
+        "return_path": "/artifacts/",
+        "limits": [
+          "Physical calibration and recognition unverified"
+        ]
+      },
+      "tier": "FIELD"
+    },
+    {
+      "href": "/artifacts/morphology-trace.html",
+      "title": "MORPHOLOGY / TRACE BENCH",
+      "kind": "artifact",
+      "parent": "/artifacts/",
+      "family": "FIELD / ARTIFACTS",
+      "operation": "EXPERIMENT",
+      "state": "CANDIDATE",
+      "version": "0.2",
+      "showcase_card": false,
+      "role": "Seven curated morphology families and 94 CMUdict English entries; graph/replay tests, phonetic relation fixtures, native VERSE source-only packet, cropped artwork PNG for BLIGHT import. Browser and physical proof pending. Not a general parser or dictionary.",
+      "index": {
+        "updated_at": "2026-12-26T23:45:00+08:00",
+        "work_modes": [
+          "RECOVER",
+          "IMPLEMENT",
+          "VERIFY"
+        ]
+      },
+      "evidence": {
+        "return_path": "/artifacts/",
+        "limits": [
+          "Physical calibration and recognition unverified"
+        ]
+      },
+      "tier": "FIELD"
+    },
+    {
+      "href": "/converge/",
+      "title": "CONVERGE / MAKE",
+      "kind": "instrument",
+      "parent": "/",
+      "family": "FIELD / ARTIFACTS",
+      "operation": "EXPERIMENT",
+      "state": "CANDIDATE",
+      "version": "0.3",
+      "tier": "FIELD",
+      "showcase_card": false,
+      "role": "Flip tiles or draw lettering. Reopen geometry, print at full scale or preview in HOUSE.",
+      "index": {
+        "updated_at": "2026-12-26T23:45:00+08:00",
+        "work_modes": [
+          "RECOVER",
+          "IMPLEMENT",
+          "VERIFY",
+          "OPERATE"
+        ]
+      },
+      "evidence": {
+        "return_path": "/",
+        "limits": [
+          "Physical calibration and recognition unverified"
+        ]
+      }
+    },
+    {
       "href": "/artifacts/",
       "title": "FIELD / ARTIFACTS",
       "kind": "hub",
@@ -1986,7 +2068,7 @@
       "operation": "OPERATE",
       "state": "ACTIVE",
       "showcase_card": false,
-      "role": "One-day reading dial: the day folds into 24 hour-ribs and opens into a range card. Events come from the day's own record (git log, machine noise removed); past/now ribs, hub readout, one transform, swipe fold/open. Presentation/read-only: reads the record, writes nothing.",
+      "role": "One-day reading dial: the day folds into 24 hour-ribs and opens into a range card. Events come from the day's own record (git log, machine noise removed); past/now ribs, hub readout, one transform, swipe fold/open. Read-only. Export eight pivoting A4 strips with optional abbreviated marks from the same day window.",
       "index": {
         "updated_at": "2026-10-07T13:00:20+08:00",
         "work_modes": [

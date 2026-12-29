@@ -10,11 +10,75 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 95,
+    "entries": 103,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
   "entries": [
+    {
+      "label": "Converge / Make",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/converge/",
+      "note": "Edit a pattern, print it at scale or preview it in HOUSE."
+    },
+    {
+      "label": "Morphology / Trace",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/morphology-trace.html",
+      "note": "Trace a word and export its geometry."
+    },
+    {
+      "label": "Fulcrum / Pattern Bench",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/artifacts/fulcrum-pattern-bench.html",
+      "note": "Generate a pattern and export its SVG."
+    },
+    {
+      "label": "Dayline / Fan",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/dayline/fan/",
+      "note": "Fold a day into a dial or cut eight paper leaves."
+    },
+    {
+      "label": "Semantic Painting",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/recovery/semantic-painting-v0.8/",
+      "note": "Revisit the Atlas Dayline ancestor."
+    },
+    {
+      "label": "Painting / Path",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/recovery/sleeper/painting-path/",
+      "note": "Trace image regions or follow a route."
+    },
+    {
+      "label": "Projection contract",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/recovery/path-grid/projection-harness/",
+      "note": "Switch layouts and inject a fault."
+    },
+    {
+      "label": "HET12",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/spikes/003-het12-harness/",
+      "note": "Run the twelve-object projection laws."
+    },
     {
       "label": "FORGE / Below the Bell",
       "kind": "html",
