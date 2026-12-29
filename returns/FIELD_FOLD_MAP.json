@@ -1,6 +1,6 @@
 {
  "schema": "field-fold/v2",
- "generated": "2026-12-28T07:20:00.000Z",
+ "generated": "2026-12-29T06:07:26.347Z",
  "returns_total": 304,
  "raw_distinct_states": 115,
  "folded_onto_enum": 4,
@@ -3047,16 +3047,17 @@
   "operation_class_dist": {
    "RECOVER": 11,
    "OPERATE": 6,
+   "PLAY": 13,
    "SEE": 18,
    "MAKE": 21,
    "WAYFIND": 7,
-   "PLAY": 13,
    "OTHER": 2
   },
   "operation_class_map": {
    "RECOVER": "RECOVER",
    "ADDRESS": "RECOVER",
    "OPERATE": "OPERATE",
+   "EXPERIMENT": "PLAY",
    "CAPTURE": "SEE",
    "PLAN": "MAKE",
    "OBSERVE": "OPERATE",
@@ -3105,7 +3106,6 @@
    "MUTATE": "PLAY",
    "MODULATE": "PLAY",
    "RERENDER": "MAKE",
-   "EXPERIMENT": "PLAY",
    "ADDRESS / RELEASE": "RECOVER",
    "READ / RIDE / SOURCE": "SEE",
    "PRINT": "MAKE",
