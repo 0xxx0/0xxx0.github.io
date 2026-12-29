@@ -34,7 +34,7 @@ button.on{border-color:rgba(255,152,82,.65);color:#ffd1af}
 </style>
 </head>
 <body>
-<iframe id="surface" src="../fold-bloom-ecology/index.html" title="Active experiment surface"></iframe>
+<iframe id="surface" src="/artifacts/pages/fold_bloom_ecology_instrument_02.html" title="Active experiment surface"></iframe>
 <div id="veil"></div>
 <div id="lens"></div>
 <div id="hint">KALA · DRAG GUARDIAN · TAP TO OPEN</div>
@@ -97,7 +97,7 @@ button.on{border-color:rgba(255,152,82,.65);color:#ffd1af}
 'use strict';
 const $=s=>document.querySelector(s);
 const surface=$('#surface'),kala=$('#kala'),panel=$('#panel'),lens=$('#lens'),veil=$('#veil'),state=$('#state');
-const routes={ecology:'../fold-bloom-ecology/index.html',main:'../fold-bloom/index.html',critter:'../fold-bloom-critter/index.html'};
+const routes={ecology:'/artifacts/pages/fold_bloom_ecology_instrument_02.html',main:'/fold-bloom/',critter:'/artifacts/pages/fold_bloom_critter_field_01.html'};
 let current='ecology',drag=false,moved=false,dx=0,dy=0,lensOn=false,focusOn=false,lastReceipt=null;
 
 for(let i=0;i<12;i++){const t=document.createElement('i');t.className='tick';t.style.transform=`rotate(${i*30}deg)`;kala.querySelector('.guardian').appendChild(t)}

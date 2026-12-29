@@ -434,7 +434,9 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
 #fieldStreet span{display:flex;gap:2px}#fieldStreet img{width:clamp(26px,6vw,54px);height:36px;object-fit:cover}
 #fieldStreet:hover,#fieldStreet:focus-visible{color:var(--cool);outline:1px solid currentColor;outline-offset:3px}
 </style>
-</head>
+<style>/* Compact route grid when the overview needs a fourth row. */
+@media(max-height:640px){#fieldInstrument .fiPlane{inset:3px 0}#fieldInstrument .fiPlane:not([data-detail="1"]) .fiMark svg{height:14px}#fieldInstrument .fiPlane:not([data-detail="1"]) .fiMark .fiLabel{-webkit-line-clamp:1}}
+</style></head>
 <body><main>
 <header>
   <div><div class="ey">Φ / FIELD / INDEX</div><h1>FIELD INDEX</h1><p class="plainIntro">A map of everything here — instruments, pages, records. Tap a tile to see what it is; tap it again to open it.<span class="glyphLegend">⌂ ROOT · ◎ HOLD · ▽ WORK · ◆ PROVE · ↗ OPEN</span></p></div>
