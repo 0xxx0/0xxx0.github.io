@@ -25,7 +25,7 @@ output,details{color:var(--sub)}output{display:block;margin:8px 0 12px;font:12px
 <div id="desk"><a href="#council">Council III + IV</a><a href="#house">HOUSE replay</a><a href="#return">Field Return</a></div>
 <section id="session">
 <article id="council"><h2>Council III + IV</h2><p>Start with Night Shift for the selection. The Floor Answers and Leave a Little Night On hold the complete pairs.</p>
-<a href="https://chatgpt.com/library?file_id=libfile_9a4b4b0350c08191a798e80d6701901f&amp;account_id=personal" rel="noreferrer">Council IV notes · sign in</a><a href="https://suno.com/me" rel="noreferrer">Suno library</a><a href="/forge/">FORGE</a></article>
+<div id="listening"></div><a href="https://chatgpt.com/library?file_id=libfile_9a4b4b0350c08191a798e80d6701901f&amp;account_id=personal" rel="noreferrer">Council IV notes · sign in</a><a href="https://suno.com/me" rel="noreferrer">Suno library</a><a href="/forge/">FORGE</a></article>
 <article id="house"><h2>Did the switch turn on?</h2><p>Simulated switch · no device connection. Each reading says ON. Which one confirms the command?</p>
 <button data-case="old">Old reading</button><button data-case="match">Fresh reading</button><button data-case="swap">Swap device</button>
 <strong role="status" id="result">Command acknowledged. State unknown.</strong>
@@ -477,4 +477,25 @@ try{return a.confirm(sent.receipt_id).status}catch(e){if(e.message==='STATE_UNCO
 }
 for(let b of document.querySelectorAll('[data-case]'))b.onclick=async()=>{let k=b.dataset.case;try{let status=await simulate(k);byId('result').textContent=status==='CONFIRMED'?'Confirmed · the same switch reported ON one second later.':k==='swap'?'Unconfirmed · a different switch reported ON.':'Unconfirmed · the reading was no newer than the command.'}catch{byId('result').textContent='Simulation unavailable. Reload to retry.'}};
 
+
+// Only accept the three playlist UUIDs passed by the owner in a URL fragment.
+// Remove them from this address before rendering. No remote lookup or persistent storage.
+(function(){
+ const key='field.council.3-4';
+ const valid=s=>typeof s==='string'&&s.split(',').length===3&&s.split(',').every(id=>/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id));
+ function openSet(){
+ let ids='';
+ if(location.hash.startsWith('#council=')){
+ ids=location.hash.slice(9);
+ history.replaceState(null,'',location.pathname+location.search+'#council');
+ if(valid(ids))try{sessionStorage.setItem(key,ids)}catch{}
+ document.getElementById('council').scrollIntoView();
+ }else{try{ids=sessionStorage.getItem(key)}catch{}}
+ const links=document.getElementById('listening');
+ if(!valid(ids))return;
+ links.replaceChildren();
+ ids.split(',').forEach((id,i)=>{const a=document.createElement('a');a.href='https://suno.com/playlist/'+id;a.rel='noreferrer noopener';a.textContent=['Night Shift · 16','Council III · 32','Council IV · 32'][i];links.append(a)});
+ }
+ openSet();window.addEventListener('hashchange',openSet);
+})();
 </script></html>
