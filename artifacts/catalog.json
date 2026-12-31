@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-12-29",
+  "updated": "2026-12-31",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -10,11 +10,56 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 196,
+    "entries": 201,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
   "entries": [
+    {
+      "label": "Council III + IV",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "#council",
+      "note": "The Floor Answers · Night Shift · Leave a Little Night On · signed-in sources",
+      "section": "Play"
+    },
+    {
+      "label": "HOUSE · Did it turn on?",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "#house",
+      "note": "Test three switch readings with the replay adapter. Simulated devices only.",
+      "section": "Code"
+    },
+    {
+      "label": "BLIGHT Atlas",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "https://field-blight-atlas.metaname.chatgpt.site",
+      "note": "Open the restricted atlas with your account.",
+      "section": "Atlas"
+    },
+    {
+      "label": "Field Return · 30 Dec",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "#return",
+      "note": "HOUSE, INTERPHASE and FORGE session notes",
+      "section": "Work"
+    },
+    {
+      "label": "PQC Return",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "https://forge-pages.metaname.chatgpt.site/PQC-Return.html",
+      "note": "What survives a change? Open the reader.",
+      "section": "Read"
+    },
     {
       "label": "Converge / Make",
       "kind": "html",
