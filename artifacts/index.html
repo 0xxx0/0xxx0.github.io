@@ -17,10 +17,21 @@ button[aria-pressed=true]{background:var(--lime);color:#182817}#filters{display:
 a:hover,summary:hover{color:var(--lime)}.row:hover{background:#1c251d}summary{padding:15px 0;cursor:pointer;border-top:1px solid var(--line)}
 output,details{color:var(--sub)}output{display:block;margin:8px 0 12px;font:12px monospace}
 :focus-visible{outline:3px solid #ffc974;outline-offset:2px}footer{border-top:1px solid var(--line)}[hidden]{display:none!important}
+#desk{display:flex;flex-wrap:wrap;border-block:1px solid var(--line);margin:0 0 16px;gap:4px 19px}#desk a,#session a{color:var(--lime);padding:12px 0;display:inline-block;font-size:15px}#session{margin-bottom:14px}#session article{padding:14px 0;border-bottom:1px solid var(--line)}#session article:not(:target){display:none}#session article:target{scroll-margin-top:12px}#session h2{margin:0;letter-spacing:-.035em}#session p{max-width:60ch;margin:8px 0}#session a{margin-right:16px}#session button{padding:12px;margin:3px 2px 3px 0}#result{color:var(--lime);display:block;padding:10px 0}
 </style>
 <main>
-<nav><a href="/">← FIELD INDEX</a><a href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer">Private collection ↗</a></nav>
+<nav><a href="/">← FIELD INDEX</a><a href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer">FORGE collection ↗</a></nav>
 <h1>Artifacts</h1>
+<div id="desk"><a href="#council">Council III + IV</a><a href="#house">HOUSE replay</a><a href="#return">Field Return</a></div>
+<section id="session">
+<article id="council"><h2>Council III + IV</h2><p>Start with Night Shift for the selection. The Floor Answers and Leave a Little Night On hold the complete pairs.</p>
+<a href="https://chatgpt.com/library?file_id=libfile_9a4b4b0350c08191a798e80d6701901f&amp;account_id=personal" rel="noreferrer">Council IV notes · sign in</a><a href="https://suno.com/me" rel="noreferrer">Suno library</a><a href="/forge/">FORGE</a></article>
+<article id="house"><h2>Did the switch turn on?</h2><p>Simulated switch · no device connection. Each reading says ON. Which one confirms the command?</p>
+<button data-case="old">Old reading</button><button data-case="match">Fresh reading</button><button data-case="swap">Swap device</button>
+<strong role="status" id="result">Command acknowledged. State unknown.</strong>
+<a href="https://field-blight-atlas.metaname.chatgpt.site" rel="noreferrer">BLIGHT Atlas · sign in</a><a href="https://forge-pages.metaname.chatgpt.site/new/return/HOUSE-OS-replay-2026-12-30.zip">Replay code · ZIP</a></article>
+<article id="return"><h2>Field Return · 30 Dec</h2><p>Two visits to one route retained distinct tasks in local tests. The reader recovered paragraph 17. Try switching views and returning to the same passage.</p><a href="https://forge-pages.metaname.chatgpt.site/PQC-Return.html">Read PQC Return</a><a href="#house">Test HOUSE</a><a href="https://forge-pages.metaname.chatgpt.site/#return">Session notes</a></article>
+</section>
 <div id="quick">
 <a href="/converge/"><img alt="" src="/converge/tiles-repeat.svg"><b>Make</b><small>Tiles → paper</small></a>
 <a href="/artifacts/works/atlas.html"><img alt="" src="/20261007-art-atlas/plates/fan.webp"><b>Atlas</b><small>Painting → fan</small></a>
@@ -31,7 +42,7 @@ output,details{color:var(--sub)}output{display:block;margin:8px 0 12px;font:12px
 <output id="count">Loading…</output><section id="groups"></section>
 <details id="other"><summary>Earlier versions</summary><div></div></details>
 <details id="notes"><summary>Sources without public pages</summary><div></div></details>
-<footer><a href="/20261007-art-atlas/#studio">Art Atlas studio</a><a href="/forge/">Forge</a><a href="https://forge-pages.metaname.chatgpt.site/#tracks" rel="noreferrer">Music · sign in</a><a href="./catalog.json">Catalog JSON</a></footer>
+<footer><a href="/20261007-art-atlas/#studio">Art Atlas studio</a><a href="/forge/">Forge</a><a href="https://forge-pages.metaname.chatgpt.site/#tracks" rel="noreferrer">Music · compare</a><a href="./catalog.json">Catalog JSON</a></footer>
 <details><summary>About this collection</summary>NO EVIDENCE → NO CLAIM. A listed page may be an experiment. The former “INTERFACE GENOME 0.1” synthetic breeding demo has been replaced by Projection Bench 0.2. Web editions can omit private references or include compatibility fixes. The top illustrations use the tile repeat and Art Atlas plates.</details>
 </main>
 <script>
@@ -73,4 +84,397 @@ fetch('./catalog.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{
  items=c.entries.map(x=>({...x,search:[x.source,x.label,x.location,x.note,x.section].join(' ').toLowerCase()}));
  find.oninput=draw;draw()
 }).catch(()=>$('#count').textContent='Catalog unavailable. The three links above still work.')
+</script><script>
+(function(root,factory){
+  const api=factory();
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  if(root)root.HouseOSCore=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+
+const QUALITY=Object.freeze(['OBSERVED','INFERRED','STALE','UNAVAILABLE','UNKNOWN']);
+const AVAILABILITY=Object.freeze(['AVAILABLE','UNAVAILABLE','UNKNOWN']);
+const MAPPING=Object.freeze(['BOUND','UNBOUND','AMBIGUOUS','MISSING','REPLACED']);
+const CONNECTION=Object.freeze(['CONNECTED','DISCONNECTED','RECONNECTING','RESYNCING','AUTH_REQUIRED','CONFIG_ERROR','INCOMPATIBLE']);
+const RECEIPT=Object.freeze(['DRAFTED','WOULD_SEND','SENT','ACKNOWLEDGED','CONFIRMED','FAILED','TIMED_OUT','REJECTED']);
+const FRESHNESS_KINDS=Object.freeze(['persistent-state','periodic-sensor','ephemeral-event']);
+
+const clean=v=>String(v==null?'':v).trim();
+const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
+const iso=v=>new Date(v||Date.now()).toISOString();
+const oneOf=(name,value,allowed)=>{if(!allowed.includes(value))throw new Error(name+'_INVALID');return value};
+const need=(name,value)=>{if(!clean(value))throw new Error(name+'_REQUIRED');return clean(value)};
+
+function bindIdentity(input={}){
+  const state=oneOf('MAPPING_STATE',clean(input.mapping_state||'BOUND').toUpperCase(),MAPPING);
+  return {
+    type:'BINDING',
+    house_id:need('HOUSE_ID',input.house_id),
+    capability:need('CAPABILITY',input.capability),
+    runtime:clean(input.runtime||'home-assistant'),
+    entity_id:clean(input.entity_id),
+    device_ref:clean(input.device_ref),
+    integration:clean(input.integration),
+    mapping_state:state,
+    mapped_at:iso(input.mapped_at)
+  };
+}
+
+function makeObservation(input={}){
+  const quality=oneOf('QUALITY',clean(input.quality||'OBSERVED').toUpperCase(),QUALITY);
+  return {
+    type:'OBSERVATION',
+    object:need('OBJECT',input.object),
+    capability:need('CAPABILITY',input.capability),
+    value:clone(input.value),
+    observed_at:iso(input.observed_at),
+    received_at:iso(input.received_at||input.observed_at),
+    source:{
+      adapter:clean(input.source&&input.source.adapter||input.adapter||'unknown'),
+      class:clean(input.source&&input.source.class||'runtime')
+    },
+    quality
+  };
+}
+
+function makeAvailability(input={}){
+  return {
+    type:'AVAILABILITY',
+    object:need('OBJECT',input.object),
+    state:oneOf('AVAILABILITY',clean(input.state||'UNKNOWN').toUpperCase(),AVAILABILITY),
+    observed_at:iso(input.observed_at),
+    source:{adapter:clean(input.source&&input.source.adapter||input.adapter||'unknown')}
+  };
+}
+
+function freshness(input={}){
+  const kind=oneOf('FRESHNESS_KIND',clean(input.kind||'persistent-state').toLowerCase(),FRESHNESS_KINDS);
+  if(!input.observed_at)return 'UNKNOWN';
+  if(kind==='persistent-state')return 'CURRENT';
+  const limit=Number(input.stale_after_ms);
+  if(!Number.isFinite(limit)||limit<0)return 'UNKNOWN';
+  const age=new Date(input.now||Date.now()).getTime()-new Date(input.observed_at).getTime();
+  if(!Number.isFinite(age))return 'UNKNOWN';
+  return age>limit?'STALE':'CURRENT';
+}
+
+function makeIntent(input={}){
+  return {
+    type:'INTENT',
+    intent_id:need('INTENT_ID',input.intent_id),
+    object:need('OBJECT',input.object),
+    capability:need('CAPABILITY',input.capability),
+    operation:clean(input.operation||'SET').toUpperCase(),
+    value:clone(input.value),
+    issued_at:iso(input.issued_at),
+    authority:{
+      actor:clean(input.authority&&input.authority.actor||'unknown'),
+      permission:clean(input.authority&&input.authority.permission||'draft')
+    }
+  };
+}
+
+function makeReceipt(input={}){
+  return {
+    type:'RECEIPT',
+    receipt_id:need('RECEIPT_ID',input.receipt_id),
+    intent_id:clean(input.intent_id),
+    object:need('OBJECT',input.object),
+    capability:need('CAPABILITY',input.capability),
+    adapter:clean(input.adapter||'home-assistant'),
+    status:oneOf('RECEIPT_STATUS',clean(input.status||'DRAFTED').toUpperCase(),RECEIPT),
+    requested:clone(input.requested),
+    command_at:input.command_at?iso(input.command_at):null,
+    confirmed_at:input.confirmed_at?iso(input.confirmed_at):null,
+    evidence:clone(input.evidence||null),
+    error:clean(input.error)||null
+  };
+}
+
+function transitionConnection(current,event){
+  const s=oneOf('CONNECTION',clean(current||'DISCONNECTED').toUpperCase(),CONNECTION);
+  const e=clean(event).toUpperCase();
+  if(e==='AUTH_REQUIRED')return 'AUTH_REQUIRED';
+  if(e==='CONFIG_ERROR')return 'CONFIG_ERROR';
+  if(e==='INCOMPATIBLE')return 'INCOMPATIBLE';
+  const table={
+    CONNECTED:{FAIL:'DISCONNECTED',RESYNC:'RESYNCING'},
+    DISCONNECTED:{RETRY:'RECONNECTING',CONNECTED:'RESYNCING'},
+    RECONNECTING:{CONNECTED:'RESYNCING',FAIL:'DISCONNECTED'},
+    RESYNCING:{SYNC_OK:'CONNECTED',FAIL:'DISCONNECTED'},
+    AUTH_REQUIRED:{RETRY:'RECONNECTING'},
+    CONFIG_ERROR:{RETRY:'RECONNECTING'},
+    INCOMPATIBLE:{RETRY:'RECONNECTING'}
+  };
+  return table[s]&&table[s][e]||s;
+}
+
+function removeBinding(binding,reason='runtime_missing',at){
+  const b=clone(binding||{});
+  if(!b.house_id||!b.capability)throw new Error('BINDING_REQUIRED');
+  const mode=clean(reason).toLowerCase();
+  const state=mode==='replaced'?'REPLACED':mode==='retired'?'UNBOUND':'MISSING';
+  b.mapping_state=state;
+  b.removed_at=iso(at);
+  b.removal_reason=mode;
+  return b;
+}
+
+function reduce(records=[],initial={}){
+  const out=clone(initial)||{};
+  out.objects=out.objects||{};
+  out.bindings=out.bindings||{};
+  out.receipts=out.receipts||{};
+  out.connection=out.connection||'DISCONNECTED';
+  out.history=out.history||[];
+  for(const raw of records){
+    const x=clone(raw);
+    if(!x||!x.type)continue;
+    out.history.push(x);
+    if(x.type==='BINDING'){
+      out.bindings[x.house_id+'#'+x.capability]=x;
+    }else if(x.type==='OBSERVATION'){
+      const obj=out.objects[x.object]||(out.objects[x.object]={capabilities:{},availability:{state:'UNKNOWN'}});
+      obj.capabilities[x.capability]={value:clone(x.value),observed_at:x.observed_at,received_at:x.received_at,quality:x.quality,source:clone(x.source)};
+    }else if(x.type==='AVAILABILITY'){
+      const obj=out.objects[x.object]||(out.objects[x.object]={capabilities:{},availability:{state:'UNKNOWN'}});
+      obj.availability={state:x.state,observed_at:x.observed_at,source:clone(x.source)};
+    }else if(x.type==='RECEIPT'){
+      out.receipts[x.receipt_id]=x;
+    }else if(x.type==='CONNECTION'){
+      out.connection=x.state;
+    }
+  }
+  return out;
+}
+
+function replay(fixture={}){
+  return reduce(clone(fixture.events||[]),clone(fixture.initial||{}));
+}
+
+function diagnostics(input={}){
+  const bindings=Array.isArray(input.bindings)?input.bindings:[];
+  const counts={bound:0,missing:0,ambiguous:0,unbound:0,replaced:0};
+  bindings.forEach(b=>{const k=clean(b.mapping_state).toLowerCase();if(Object.prototype.hasOwnProperty.call(counts,k))counts[k]++});
+  return {
+    adapter:clean(input.adapter||'home-assistant'),
+    connection:oneOf('CONNECTION',clean(input.connection||'DISCONNECTED').toUpperCase(),CONNECTION),
+    last_connected_at:input.last_connected_at?iso(input.last_connected_at):null,
+    last_event_at:input.last_event_at?iso(input.last_event_at):null,
+    last_successful_sync:input.last_successful_sync?iso(input.last_successful_sync):null,
+    bindings:counts,
+    observations:{received:Number(input.observations_received)||0,rejected:Number(input.observations_rejected)||0},
+    commands:{sent:Number(input.commands_sent)||0,confirmed:Number(input.commands_confirmed)||0,failed:Number(input.commands_failed)||0},
+    errors:(Array.isArray(input.errors)?input.errors:[]).slice(0,50).map(e=>({class:clean(e.class||'UNKNOWN'),house_id:clean(e.house_id),capability:clean(e.capability)}))
+  };
+}
+
+return Object.freeze({
+  QUALITY,AVAILABILITY,MAPPING,CONNECTION,RECEIPT,FRESHNESS_KINDS,
+  bindIdentity,makeObservation,makeAvailability,freshness,makeIntent,makeReceipt,
+  transitionConnection,removeBinding,reduce,replay,diagnostics
+});
+});
+(function(root,factory){
+  const api=factory(root&&root.HouseOSCore,root);
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  if(root)root.HouseHAAdapter=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(globalCore,root){
+'use strict';
+
+const clean=v=>String(v==null?'':v).trim();
+const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
+
+function create(options={}){
+  const Core=options.core||globalCore||(typeof require==='function'?require('./core.js'):null);
+  if(!Core)throw new Error('HOUSE_OS_CORE_REQUIRED');
+  const transport=options.transport||{};
+  const clock=options.clock||(()=>new Date().toISOString());
+  // Runtime-owned authorization. Caller-supplied intent.authority is evidence, not a grant.
+  const actAllowlist=new Set(Array.isArray(options.actAllowlist)?options.actAllowlist:[]);
+  let mode=clean(options.mode||'shadow').toLowerCase();
+  if(!['read','shadow','act'].includes(mode))throw new Error('MODE_INVALID');
+  let connection='DISCONNECTED';
+  let bindings=[];
+  let bindingRevision=0;
+  const sentRevisions=new Map();
+  let records=[];
+  let errors=[];
+  let lastConnectedAt=null,lastEventAt=null,lastSyncAt=null;
+  let observationReceived=0,observationRejected=0,commandsSent=0,commandsConfirmed=0,commandsFailed=0;
+
+  function now(){return clock()}
+  function key(houseId,capability){return clean(houseId)+'#'+clean(capability)}
+  function bindingByKey(houseId,capability){return bindings.find(x=>key(x.house_id,x.capability)===key(houseId,capability))||null}
+  function bindingsByEntity(entityId){return bindings.filter(x=>clean(x.entity_id)===clean(entityId)&&x.mapping_state==='BOUND')}
+  function error(cls,binding){errors.push({class:cls,house_id:binding&&binding.house_id||'',capability:binding&&binding.capability||''});errors=errors.slice(-50)}
+  function emit(record){records.push(clone(record));if(typeof options.onRecord==='function')options.onRecord(clone(record));return record}
+
+  function setBindings(rows=[]){
+    bindingRevision++;
+    bindings=rows.map(row=>Object.assign({},row,Core.bindIdentity(row)));
+    const counts=new Map();
+    bindings.forEach(b=>{const k=key(b.house_id,b.capability);counts.set(k,(counts.get(k)||0)+1)});
+    bindings.forEach(b=>{if(counts.get(key(b.house_id,b.capability))>1){b.mapping_state='AMBIGUOUS';error('MAPPING_AMBIGUOUS',b)}});
+    return clone(bindings);
+  }
+
+  function ingestState(state={}){
+    lastEventAt=now();
+    const entity=clean(state.entity_id);
+    const matches=bindingsByEntity(entity);
+    if(!matches.length){observationRejected++;return []}
+    const out=[];
+    matches.forEach(binding=>{
+      const raw=clean(state.state).toLowerCase();
+      if(raw==='unavailable'){
+        out.push(emit(Core.makeAvailability({object:binding.house_id,state:'UNAVAILABLE',observed_at:state.last_updated||state.last_changed||now(),source:{adapter:'home-assistant'}})));
+        return;
+      }
+      if(raw==='unknown'||raw===''){
+        out.push(emit(Core.makeAvailability({object:binding.house_id,state:'UNKNOWN',observed_at:state.last_updated||state.last_changed||now(),source:{adapter:'home-assistant'}})));
+        return;
+      }
+      out.push(emit(Core.makeAvailability({object:binding.house_id,state:'AVAILABLE',observed_at:state.last_updated||state.last_changed||now(),source:{adapter:'home-assistant'}})));
+      try{
+        const value=typeof binding.decode==='function'?binding.decode(state):state.state;
+        out.push(emit(Core.makeObservation({object:binding.house_id,capability:binding.capability,value,observed_at:state.last_updated||state.last_changed||now(),received_at:now(),source:{adapter:'home-assistant',class:'runtime'},quality:'OBSERVED'})));
+        observationReceived++;
+      }catch(_){observationRejected++;error('INVALID_VALUE',binding)}
+    });
+    return out;
+  }
+
+  async function connect(){
+    connection=Core.transitionConnection(connection,'RETRY');
+    try{
+      if(typeof transport.connect==='function')await transport.connect();
+      connection=Core.transitionConnection(connection,'CONNECTED');
+      lastConnectedAt=now();
+      await sync();
+      return connection;
+    }catch(err){
+      connection=Core.transitionConnection(connection,err&&err.code==='AUTH_REQUIRED'?'AUTH_REQUIRED':'FAIL');
+      error(err&&err.code==='AUTH_REQUIRED'?'AUTH_REQUIRED':'CONNECTION_FAILED');
+      throw err;
+    }
+  }
+
+  async function disconnect(){
+    if(typeof transport.disconnect==='function')await transport.disconnect();
+    connection='DISCONNECTED';
+    return connection;
+  }
+
+  async function sync(){
+    connection='RESYNCING';
+    const states=typeof transport.listStates==='function'?await transport.listStates():[];
+    const byEntity=new Map((Array.isArray(states)?states:[]).map(s=>[clean(s.entity_id),s]));
+    bindings.forEach(binding=>{
+      if(binding.mapping_state!=='BOUND')return;
+      const state=byEntity.get(clean(binding.entity_id));
+      if(state)ingestState(state);
+      else{binding.mapping_state='MISSING';error('ENTITY_MISSING',binding)}
+    });
+    lastSyncAt=now();
+    connection=Core.transitionConnection('RESYNCING','SYNC_OK');
+    return snapshot();
+  }
+
+  function resolve(houseId,capability){return clone(bindingByKey(houseId,capability))}
+
+  function read(houseId,capability){
+    const state=Core.reduce(records);
+    const obj=state.objects[clean(houseId)]||null;
+    return obj&&obj.capabilities?clone(obj.capabilities[clean(capability)]||null):null;
+  }
+
+  function compile(intent,binding){
+    if(typeof binding.command==='function')return binding.command(clone(intent));
+    if(binding.command&&typeof binding.command==='object')return Object.assign({},clone(binding.command),{value:clone(intent.value)});
+    return {entity_id:binding.entity_id,capability:binding.capability,operation:intent.operation,value:clone(intent.value)};
+  }
+
+  async function execute(rawIntent={}){
+    const intent=Core.makeIntent(rawIntent);
+    const binding=bindingByKey(intent.object,intent.capability);
+    const base={receipt_id:'rcpt-'+clean(intent.intent_id),intent_id:intent.intent_id,object:intent.object,capability:intent.capability,requested:clone(intent.value),adapter:'home-assistant'};
+    if(!binding||binding.mapping_state!=='BOUND'){
+      const reason=binding&&binding.mapping_state==='AMBIGUOUS'?'MAPPING_AMBIGUOUS':'ENTITY_MISSING';
+      error(reason,binding||{house_id:intent.object,capability:intent.capability});
+      return emit(Core.makeReceipt(Object.assign(base,{status:'REJECTED',error:reason})));
+    }
+    if(mode==='read')return emit(Core.makeReceipt(Object.assign(base,{status:'REJECTED',error:'READ_ONLY'})));
+    if(mode==='act'){
+      if(connection!=='CONNECTED')return emit(Core.makeReceipt(Object.assign(base,{status:'REJECTED',error:'RUNTIME_UNAVAILABLE'})));
+      let allowed=false;
+      try{allowed=actAllowlist.has(key(intent.object,intent.capability))&&typeof options.allowAct==='function'&&options.allowAct(clone(intent),clone(binding))===true}catch(_){}
+      if(!allowed)return emit(Core.makeReceipt(Object.assign(base,{status:'REJECTED',error:'PERMISSION_DENIED'})));
+      if(typeof binding.command!=='function'&&!binding.command)return emit(Core.makeReceipt(Object.assign(base,{status:'REJECTED',error:'UNSUPPORTED_CAPABILITY'})));
+    }
+    const command=compile(intent,binding);
+    if(mode==='shadow')return emit(Core.makeReceipt(Object.assign(base,{status:'WOULD_SEND',evidence:{kind:'shadow-command',command}})));
+    try{
+      if(typeof transport.call!=='function')throw new Error('TRANSPORT_CALL_REQUIRED');
+      commandsSent++;
+      const revisionAtSend=bindingRevision;
+      const response=await transport.call(clone(command));
+      sentRevisions.set(base.receipt_id,revisionAtSend);
+      return emit(Core.makeReceipt(Object.assign(base,{status:'SENT',command_at:now(),evidence:{kind:'runtime-ack',response:clone(response||null)}})));
+    }catch(err){
+      commandsFailed++;error('COMMAND_FAILED',binding);
+      return emit(Core.makeReceipt(Object.assign(base,{status:'FAILED',command_at:now(),error:clean(err&&err.message||'COMMAND_FAILED')})));
+    }
+  }
+
+  function confirm(receiptId){
+    const sentIndex=records.findLastIndex(x=>x.type==='RECEIPT'&&x.receipt_id===receiptId);
+    const prior=records[sentIndex];
+    if(!prior)throw new Error('RECEIPT_NOT_FOUND');
+    if(prior.status==='CONFIRMED')return clone(prior);
+    if(prior.status!=='SENT'||!prior.command_at)throw new Error('STATE_UNCONFIRMED');
+    if(sentRevisions.get(receiptId)!==bindingRevision)throw new Error('STATE_UNCONFIRMED');
+    const binding=bindingByKey(prior.object,prior.capability);
+    if(!binding||binding.mapping_state!=='BOUND')throw new Error('STATE_UNCONFIRMED');
+    const later=records.slice(sentIndex+1);
+    const evidence=later.findLast(x=>x.type==='OBSERVATION'&&x.object===prior.object&&x.capability===prior.capability&&x.quality==='OBSERVED'&&x.source?.adapter==='home-assistant');
+    const availability=later.findLast(x=>x.type==='AVAILABILITY'&&x.object===prior.object);
+    if(!evidence||!availability||availability.state!=='AVAILABLE'||!(Date.parse(evidence.observed_at)>Date.parse(prior.command_at))||JSON.stringify(evidence.value)!==JSON.stringify(prior.requested))throw new Error('STATE_UNCONFIRMED');
+    commandsConfirmed++;
+    return emit(Core.makeReceipt(Object.assign({},prior,{status:'CONFIRMED',confirmed_at:now(),evidence:{kind:'runtime-observation',observation:clone(evidence)}})));
+  }
+
+  function unbind(houseId,capability,reason='runtime_missing'){
+    const i=bindings.findIndex(x=>key(x.house_id,x.capability)===key(houseId,capability));
+    if(i<0)return null;
+    bindingRevision++;
+    bindings[i]=Core.removeBinding(bindings[i],reason,now());
+    emit(Object.assign({type:'BINDING'},clone(bindings[i])));
+    return clone(bindings[i]);
+  }
+
+  function diagnostics(){return Core.diagnostics({adapter:'home-assistant',connection,last_connected_at:lastConnectedAt,last_event_at:lastEventAt,last_successful_sync:lastSyncAt,bindings,observations_received:observationReceived,observations_rejected:observationRejected,commands_sent:commandsSent,commands_confirmed:commandsConfirmed,commands_failed:commandsFailed,errors})}
+  function replay(fixture){return Core.replay(fixture)}
+  function snapshot(){return{mode,connection,bindings:clone(bindings),records:clone(records),diagnostics:diagnostics()}}
+  function setMode(next){next=clean(next).toLowerCase();if(!['read','shadow','act'].includes(next))throw new Error('MODE_INVALID');mode=next;return mode}
+
+  setBindings(options.bindings||[]);
+  return Object.freeze({connect,disconnect,sync,resolve,ingestState,read,execute,confirm,diagnostics,replay,unbind,snapshot,setMode,setBindings});
+}
+
+return Object.freeze({create});
+});
+const byId=id=>document.getElementById(id);
+async function simulate(kind){
+const row={house_id:'fixture.room.switch',entity_id:'fixture.demo',capability:'power',decode:s=>s.state==='on',command:()=>({demo:true})};
+const time='2026-12-30T01:00:00Z';
+const a=HouseHAAdapter.create({bindings:[row],mode:'act',clock:()=>time,actAllowlist:['fixture.room.switch#power'],allowAct:()=>true,transport:{listStates:async()=>[{entity_id:row.entity_id,state:'off',last_updated:time}],call:async()=>({ok:true})}});
+await a.connect();let sent=await a.execute({intent_id:'demo',object:row.house_id,capability:'power',value:true,authority:{actor:'fixture'}});
+if(sent.status!=='SENT')throw Error('demo failed');
+if(kind==='swap'){row.entity_id='fixture.other';a.setBindings([row])}
+a.ingestState({entity_id:row.entity_id,state:'on',last_updated:kind==='old'?time:'2026-12-30T01:00:01Z'});
+try{return a.confirm(sent.receipt_id).status}catch(e){if(e.message==='STATE_UNCONFIRMED')return e.message;throw e}
+}
+for(let b of document.querySelectorAll('[data-case]'))b.onclick=async()=>{let k=b.dataset.case;try{let status=await simulate(k);byId('result').textContent=status==='CONFIRMED'?'Confirmed · the same switch reported ON one second later.':k==='swap'?'Unconfirmed · a different switch reported ON.':'Unconfirmed · the reading was no newer than the command.'}catch{byId('result').textContent='Simulation unavailable. Reload to retry.'}};
+
 </script></html>
