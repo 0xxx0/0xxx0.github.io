@@ -400,7 +400,7 @@ focusPanel.onclose=()=>{
 
 const params=new URLSearchParams(location.search),session=sessionStorage.getItem(SESSION),pinned=localStorage.getItem(PINNED);
 // Only clause IDs live in the session. No implicit coverage, transport or cross-app copy.
-let activeDoc,lines=[],undo=null;
+let activeDoc,lines=[],matches=null,undo=null;
 const roles=['Signal','Bound','Ask'],hints=['What matters','What must stay true','What you want back'];
 function selectedLines(){
   return roles.map((_,i)=>lines.find(c=>c.id===state.picks?.[i]));
@@ -413,15 +413,23 @@ function move(c){
 }
 const fold=window.threeFold?.({
   title:'△  COMMS',back:'Draft ↗',
+  find(input){
+    const key=input.trim().toLowerCase();
+    matches=!key?null:/^#\d+$/.test(key)?[lines[Number(key.slice(1))-1]].filter(Boolean)
+      :lines.filter(x=>x.text.toLowerCase().includes(key)||x.id===key);
+    if(matches?.length&&!matches.some(x=>x.id===currentClause().id))move(matches[0]);
+  },
   read(){
-    const c=currentClause(),n=lines.findIndex(x=>x.id===c.id),chosen=selectedLines(),index=chosen.findIndex(x=>x?.id===c.id);
+    const list=matches||lines;
+    const c=currentClause(),n=list.findIndex(x=>x.id===c.id),chosen=selectedLines(),index=chosen.findIndex(x=>x?.id===c.id);
+    const empty=!list.length;
     const block=excerpt(),added=block&&state.draft.endsWith(block);
-    return {caption:(state.title==='COMMS SPINE DEMO'?'Demo · ':'')+currentMessage().speaker+' · '+(n+1)+' / '+lines.length,line:c.text,prev:n>0,next:n<lines.length-1,index,
+    return {caption:(state.title==='COMMS SPINE DEMO'?'Demo · ':'')+currentMessage().speaker+' · '+(n+1)+' / '+list.length,empty,line:empty?'No match. Clear the search to return.':c.text,prev:n>0,next:n<list.length-1,index,
       slots:chosen.map((x,i)=>({label:roles[i]+(i===index?'  × Remove':x?'  ↗': '  +'),text:x?.text,hint:hints[i],help:x?.id})),
-      note:index>=0?'Tap again to remove':chosen.every(Boolean)?'Tap a quote to revisit':'Tap + to keep this line',
+      note:matches?(empty?'No matches':currentMessage().speaker+' · '+(n+1)+' / '+list.length+' matches'):index>=0?'Tap again to remove':chosen.every(Boolean)?'Tap a quote to revisit':'Tap + to keep this line',
       action:added?(undo?.after===state.draft?'Undo addition':'In draft'):'Add to draft',ready:!!block&&(!added||undo?.after===state.draft)};
   },
-  step(d){move(lines[lines.findIndex(c=>c.id===currentClause().id)+d])},
+  step(d){const list=matches||lines;move(list[list.findIndex(c=>c.id===currentClause().id)+d])},
   select(i){
     const c=currentClause(),target=selectedLines()[i];
     if(target&&target.id!==c.id){move(target);return}

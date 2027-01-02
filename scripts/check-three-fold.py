@@ -33,7 +33,7 @@ L('[data-mode=POWER]').click();assert not L('#threeFold').is_visible()
 p.goto('https://test.local/port/comms/?fold=1&demo=1')
 L('dialog:has(#action)').wait_for();fit()
 initial=E('CommsSpine.state()')
-assert 'USER' in L('dialog nav').inner_text()
+assert 'USER' in L('dialog nav input').get_attribute('placeholder')
 row(2);row(0);row(1)
 row(2);assert 'Can you' in L('dialog:has(#action) section').inner_text()
 p.reload();L('#action').click()
@@ -49,6 +49,23 @@ L('#expand').click();assert L('#draft').input_value()=='Existing\n\n'+d
 E('CommsSpine.loadSource("You: Other thread. This is private.")')
 L('#threeFold').click();assert L('#action').is_disabled()
 assert 'private' not in E('JSON.stringify(localStorage)')
+E('CommsSpine.loadSource(Array.from({length:500},(_,i)=>"User: Exact "+i+"? Keep this.").join("\\n"))')
+search=L('dialog nav input')
+search.fill('exact 450?')
+assert L('dialog:has(#action) section').inner_text()=='Exact 450?'
+search.fill('unmatched')
+assert L('dialog article button').first.is_disabled()
+search.fill('')
+assert L('dialog:has(#action) section').inner_text()=='Exact 450?'
+search.fill('#101')
+assert L('dialog:has(#action) section').inner_text()=='Exact 50?'
+search.fill('Exact')
+L('dialog [aria-label="Next line"]').click()
+row(2)
+L('#action').click()
+assert 'Exact 51?' in E('CommsSpine.state().draft')
+assert not search.input_value()
+assert 'Exact' not in p.url
 assert not errors
 print('PASS')
 b.close()
