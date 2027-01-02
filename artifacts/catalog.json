@@ -1,6 +1,6 @@
 {
   "schema": "field-artifact-catalog/v0.2",
-  "updated": "2026-12-31",
+  "updated": "2027-01-02",
   "policy": {
     "purpose": "Index retained outputs without inventing semantics for them.",
     "move": "index-before-move",
@@ -75,11 +75,12 @@
       "basis": "ROUTE",
       "state": "RETAINED",
       "location": "/artifacts/works/atlas.html",
-      "note": "Mark a place in the painting, then fold eight places into a fan.",
+      "note": "Compare two places. Pass just those cues into chat, preview one proposed edit, undo or print the pair.",
       "section": "Atlas",
       "source": "Atlas.html",
-      "sha256": "0c2963730bab9843e30de250efde95b7418e9969e9953217abf71ad3f55ca219",
-      "edition": "original"
+      "sha256": "d6f1262456713c4a01789e953d9cf6a7ec3df7bfbae566c6574e6ac4080d8d41",
+      "edition": "web",
+      "source_sha256": "0c2963730bab9843e30de250efde95b7418e9969e9953217abf71ad3f55ca219"
     },
     {
       "label": "Confluence · Fold",
