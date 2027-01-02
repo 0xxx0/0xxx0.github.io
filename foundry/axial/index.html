@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080a0c"><title>AXIAL / FOCUS STACK 0.7.3</title>
+<meta name="theme-color" content="#080a0c"><title>AXIAL / FOCUS STACK 0.7.4</title>
 <style>
 :root{--bg:#080a0c;--panel:#0d1114;--panel2:#0a0d0f;--ink:#f0f2ee;--mut:#818d92;--line:#2b3539;--hot:#ef7043;--cool:#69b7e6;--gold:#d9b36c;--green:#9bd78c}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -40,21 +40,46 @@ footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid 
 @media(max-width:850px){header{display:block}.grid{grid-template-columns:1fr}.intro{margin-top:7px;max-width:none}.stage{height:62vh;min-height:440px}.actions{grid-template-columns:1fr 1fr}.intro{margin-top:12px}}
 @media(max-width:520px){body{padding-left:8px;padding-right:8px}.ey{font-size:7px}h1{font-size:34px}.intro{font-size:9px}.controls b{display:none}.stage{height:58vh;min-height:410px}.centerRead{width:126px;height:126px}.centerRead b{font-size:21px}.spine{height:calc(50% - 63px)}.ringLegend{max-width:58%}.stripRow{grid-template-columns:70px 1fr}.stripToken{width:88px}}
 .bindRail{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px;margin:8px 0 14px;border:1px solid var(--line);background:#0a1013}.bindAxes{display:flex;gap:5px;align-items:center;flex-wrap:wrap;flex:1}.bindAxes button{min-height:40px}.bindAxes button[aria-pressed=true]{border-color:var(--cool);color:#bfeaff;background:#10212a}.bindAction{display:flex;gap:6px;align-items:center}.bindAction button{font-size:18px;min-width:44px;min-height:44px}.bindRead{min-width:135px;text-align:center;font-size:11px}.bindRead b,.bindRead small{display:block}.bindRead small{color:var(--mut);font-size:9px}@media(max-width:520px){.bindRail{display:block}.bindAction{display:grid;grid-template-columns:44px 1fr 44px;margin-top:8px}}
+.bindRail{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,32%);gap:8px}
+.bindAxes{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:3px}
+.bindAxes button{min-width:0;padding:6px 2px;font-size:10px;letter-spacing:0}
+.bindAxes small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b5c6cd;font:11px system-ui}
+.bindAction{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;margin:0}
+#choice{background:#10212a;color:#e9f2f5;border:1px solid var(--cool);font:14px system-ui;min-width:0;width:100%;height:44px;padding:0 7px}
+.bindRail .search,#repairs{grid-column:1/-1;margin:0}
+#search{font:14px system-ui;padding:7px 10px}
+#repairs:empty{display:none}#repairs p{margin:0 0 4px;color:var(--gold)}
+#repairs button{min-height:40px;margin:2px;color:#bfeaff;font:13px system-ui;text-transform:none}
+header h1{font-size:32px}header .intro{font:13px/1.35 system-ui}
+@media(max-width:780px){.bindRail{grid-template-columns:minmax(0,1fr);padding:6px}.bindAxes button{font-size:clamp(8px,2.4vw,10px)}header .ey,header .intro{display:none}header{padding:0 0 6px;margin:0}header h1{font-size:20px;margin:0}.controls{margin:6px 0;gap:4px}.controls button{min-height:35px;padding:5px 8px}.stage{min-height:340px}.ringLegend{display:none}}
+.unrolled .centerRead,.unrolled .overview,.unrolled .ringLegend,.unrolled #strip:after{display:none!important}
+.unrolled #strip{padding:10px}
+.unrolled .stripRow{grid-template-columns:clamp(64px,16vw,102px) minmax(0,1fr)}
+.unrolled .stripViewport{padding:5px 0;position:relative}
+.unrolled .stripTrack{padding-inline:0;min-width:100%}
+.unrolled .stripToken{width:114px;font-size:11px;overflow-wrap:anywhere;min-height:46px}
+.unrolled .stripToken.dead:not(.on){opacity:.65}
+.unrolled .stripToken small{font-size:10px}
+.unrolled .stripName{font-size:9px;letter-spacing:0}
+.unrolled .stripName b{font-size:10px}
+.unrolled .stripToken:focus-visible{box-shadow:inset 0 0 0 3px var(--cool)}
+@media(max-width:660px){.overview{display:none}}
 </style></head>
 <body><main>
-<header><div><div class="ey">AXIAL · ONE FOCUS / MANY SCALES</div><h1>TURN.<br>FOCUS.</h1></div>
-<div class="intro"><b>Turn a ring. Watch the field resolve.</b><br>Each ring is its own scale. The bright gate reads their alignment as one address. Tap a result to see the rings explain it back.</div></header>
+<header><div><div class="ey">AXIAL · ONE FOCUS / MANY SCALES</div><h1>AXIAL</h1></div>
+<div class="intro">Choose an axis, then a value. Counts show what would remain. Any releases that constraint.</div></header>
 
 <div class="controls">
   <b>SOURCE</b><button id="srcField" class="on">FIELD INDEX</button><button id="srcHouse">HOUSE</button>
   <b style="margin-left:8px">PROJECTION</b><button id="viewRing" class="on">RING</button><button id="viewStrip">STRIP</button>
-  <span class="spacer"></span><button id="findMe">◎ FIND AXIAL</button><button id="inspect">INSPECT</button><button id="reset">ALL / CLEAR</button>
+  <span class="spacer"></span><button id="findMe">◎ FIND AXIAL</button><button id="inspect">INSPECT</button><button id="back">BACK</button><button id="reset">CLEAR</button>
 </div>
 
 <section class="bindRail" aria-label="Bind one control to native data">
 <div class="bindAxes" id="bindAxes" role="group" aria-label="Choose active AXIAL dimension"></div>
-<div class="bindAction"><button id="bindPrev" type="button" aria-label="Previous value">−</button><div class="bindRead" id="bindRead" role="status">LOADING</div><button id="bindNext" type="button" aria-label="Next value">+</button></div>
-</section><section class="primer">
+<div class="bindAction"><button id="bindPrev" type="button" aria-label="Previous value">−</button><div class="bindRead" id="bindRead" role="status" hidden></div><select id="choice" aria-label="Values and matches"></select><button id="bindNext" type="button" aria-label="Next value">+</button></div>
+<div class="search"><input id="search" aria-label="Search in selection" placeholder="Search within selection"><button id="clearSearch" aria-label="Clear search">×</button></div>
+<div id="repairs" aria-live="polite"></div></section><section class="primer">
  <div><b>RINGS</b><span>Independent cyclic vocabularies. 4, 6, 10, 12, 23… no equal-size assumption.</span></div>
  <div><b>FOCUS SPINE</b><span>One fixed ray reads the currently aligned token from every ring.</span></div>
  <div><b>APERTURE</b><span>The aligned tuple filters a real source and reveals matching identities, not a decorative graphic.</span></div>
@@ -80,7 +105,7 @@ footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid 
  <div class="aperture">
   <div class="tuple" id="tuple"></div>
   <div class="summary"><div><strong id="count">—</strong><span id="countSub">loading source</span></div><div class="status" id="sourceStatus">BROWSE ONLY</div></div>
-  <div class="search"><input id="search" placeholder="search inside current aperture…"><button id="clearSearch">×</button></div>
+  
  </div>
  <div class="results" id="results"><div class="empty">Loading…</div></div>
  <div class="focusCard" id="focusCard"><div class="k">FOCUS</div><h2>—</h2><p>Rotate a ring or choose a result.</p></div>
@@ -88,7 +113,7 @@ footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid 
    <button class="primary" id="open">OPEN</button>
    <button id="tracePolicy">TRACE</button>
    <button id="copy">COPY</button>
-   <button id="back">BACK</button>
+   
    <button class="return" id="ret">RETURN</button>
  </div>
  <div class="boundary" id="boundary"><b>HOUSE IS READ-ONLY HERE.</b> This aperture can address the public model; real actuation stays behind HOUSEBUS.</div>
@@ -107,7 +132,7 @@ footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid 
  </div>
  <div class="devActions"><button id="devCopy">COPY STATE</button><button id="devExport">EXPORT WITNESS</button><button id="devClear">CLEAR LOCAL STUDY</button><a href="./research.json">RESEARCH →</a><a href="../../control/confluence/MECHANISM_TRANSFER_LOOP_2026-09-21.json">METHOD →</a></div>
 </dialog>
-<script src="../../lib/constraint-surface.js"></script>
+<script src="../../lib/constraint-surface.js?nearest=1"></script>
 <script src="./focus-core.js"></script>
 <script>
 (function(){'use strict';
@@ -164,7 +189,12 @@ function applyInitial(){
  let remembered='';try{remembered=localStorage.getItem('axial.binding.'+S.source)||''}catch(_){}
  S.activeRing=AxialFocusCore.resolveBinding(S.rings,INIT.get('bind')||remembered);
  S.rings.forEach(function(r){var want=INIT.get(r.key);if(want==null)return;var i=r.values.findIndex(function(v){return String(v).toUpperCase()===String(want).toUpperCase()});if(i>=0){r.index=i;r.rot=-i*TAU/r.values.length}});
- var f=INIT.get('focus');if(f){var rec=S.records.find(function(x){return x.href===f||x.id===f||x.id==='route:'+f||x.id==='anchor:'+f});if(rec){focusRecord(rec,true,false);return true}}
+ var f=INIT.get('focus');if(f){var rec=S.records.find(function(x){return x.href===f||x.id===f||x.id==='route:'+f||x.id==='anchor:'+f});if(rec){
+  // A saved view names both focus and filters. Only bare focus links request alignment.
+  if(INIT.has('bind')||INIT.has('q')||S.rings.some(r=>INIT.has(r.key))){S.focus=rec;recompute()}
+  else focusRecord(rec,true,false);
+  return true
+ }}
  return false
 }
 function makeField(man){
@@ -272,8 +302,8 @@ function drawWheel(){
    ctx.strokeStyle=on?'rgba(239,112,67,.98)':live?'rgba(105,183,230,'+(.14+.56*strength).toFixed(2)+')':'rgba(82,91,95,.055)';ctx.lineWidth=on?3:live?1+1.8*strength:.7;
    ctx.beginPath();ctx.arc(0,0,rm,a-step*.43,a+step*.43);ctx.stroke();
    if(on){ctx.fillStyle=live?'rgba(239,112,67,.10)':'rgba(204,135,146,.11)';ctx.beginPath();ctx.arc(0,0,ro,a-step/2,a+step/2);ctx.arc(0,0,ro-bw,a+step/2,a-step/2,true);ctx.closePath();ctx.fill()}
-   var show=on||dist<=2||(r.values.length<=12&&live);if(show){
-    ctx.save();ctx.rotate(a);ctx.translate(0,-rm);ctx.rotate(Math.PI/2);ctx.fillStyle=on?'#fff':live?'rgba(183,207,219,'+(.45+.45*strength).toFixed(2)+')':'rgba(92,101,105,.20)';ctx.font=(on?'700 ':'400 ')+(r.values.length>20?'6.5':'8')+'px ui-monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(short(r.values[i],r.values.length>20?7:10)+(live?' ·'+sup:''),0,0);ctx.restore()
+   var show=on||dist<=2||(r.values.length<=12&&live);if(show && !on && rm*step>55 && D.w>=480){
+    ctx.save();ctx.rotate(a+Math.PI/2);ctx.translate(0,-rm);if(Math.cos(a+Math.PI/2)<0)ctx.rotate(Math.PI);ctx.fillStyle=on?'#fff':live?'rgba(183,207,219,'+(.45+.45*strength).toFixed(2)+')':'rgba(92,101,105,.20)';ctx.font=(on?'700 ':'400 ')+(r.values.length>20?'6.5':'8')+'px ui-monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(short(r.values[i],r.values.length>20?7:10)+(live?' ·'+sup:''),0,0);ctx.restore()
    }
   }
   ctx.strokeStyle=ri===S.activeRing?'rgba(105,183,230,.62)':'rgba(80,96,103,.32)';ctx.lineWidth=ri===S.activeRing?2:1;ctx.beginPath();ctx.arc(0,0,ro,0,TAU);ctx.stroke();
@@ -287,10 +317,14 @@ function drawWheel(){
  ctx.restore()
 }
 function renderStrip(){
+ $('#stage').classList.toggle('unrolled',S.projection==='STRIP');
  var el=$('#strip');if(S.projection!=='STRIP'){el.style.display='none';return}el.style.display='block';
  el.innerHTML=S.rings.map(function(r,ri){var pos=AxialFocusCore.position(r.values,r.index);return'<div class="stripRow"><div class="stripName"><b>'+esc(r.label)+'</b>'+pos.label+' · '+r.values.length+' POS</div><div class="stripViewport" data-ri="'+ri+'"><div class="stripTrack">'+r.values.map(function(v,i){var sup=(r.support&&r.support[i])||0;return'<button class="stripToken '+(i===r.index?'on ':'')+(sup?'live':'dead')+'" data-ri="'+ri+'" data-i="'+i+'">'+esc(v)+'<small>'+sup+' live</small></button>'}).join('')+'</div></div></div>'}).join('');
- el.querySelectorAll('.stripToken').forEach(function(b){b.onclick=function(){bindRing(+b.dataset.ri,true);setIndex(S.rings[S.activeRing],+b.dataset.i,true)}});
- requestAnimationFrame(function(){el.querySelectorAll('.stripToken.on').forEach(function(b){(()=>{const v=b.closest('.stripViewport');if(v)v.scrollLeft=b.offsetLeft-v.offsetLeft-(v.clientWidth-b.clientWidth)/2})()})})
+ el.querySelectorAll('.stripToken').forEach(function(b){b.onclick=function(){const before=snapState();S.activeRing=+b.dataset.ri;
+  const axis=S.rings[S.activeRing];axis.index=+b.dataset.i;axis.rot=-axis.index*TAU/axis.values.length;
+  pushHistory(before);recompute();trace('NOTCH',{ring:axis.key,value:selected(axis),support:axis.support[axis.index]});
+  el.querySelector('.stripToken.on[data-ri="'+S.activeRing+'"]')?.focus({preventScroll:true})}});
+ requestAnimationFrame(function(){el.querySelectorAll('.stripToken.on').forEach(function(b){(()=>{const v=b.closest('.stripViewport');if(v){b.parentNode.style.paddingInline=Math.max(0,(v.clientWidth-b.offsetWidth)/2)+'px';v.scrollLeft+=b.getBoundingClientRect().left-v.getBoundingClientRect().left-(v.offsetWidth-b.offsetWidth)/2}})()})})
 }
 function renderOverview(){
  const o=$('#overview');if(!o||!S.rings.length){if(o)o.innerHTML='';return}
@@ -306,11 +340,56 @@ function devState(){return{schema:'axial.engineering-state/v0.1',source:S.source
 function renderDev(){if(!$('#devRaw'))return;$('#devRaw').textContent=JSON.stringify(devState(),null,2);$('#devStats').textContent=JSON.stringify({started_at:study.started_at,counts:study.counts,ring_moves:study.ring_moves,projection:study.projection,source:study.source,event_count:study.events.length},null,2);$('#devHint').textContent=studyHint();$('#devTrace').innerHTML=study.events.slice(-40).reverse().map(function(e){return'<div class="devEvt"><b>'+esc(e.type)+'</b> · '+esc(e.at.slice(11,19))+' · '+esc(Object.entries(e).filter(function(x){return!['type','at'].includes(x[0])}).map(function(x){return x[0]+'='+x[1]}).join(' · '))+'</div>'}).join('')||'<div class="empty">No interaction residue yet.</div>'}
 function witness(){return{schema:'axial.witness/v0.1',at:new Date().toISOString(),state:devState(),ghostTrail:study.events.slice(-200),returns:S.returns.slice(0,30),residue:{history_depth:S.history.length,dead_events:study.counts.DEAD||0,unresolved_matches:S.matches.length},study:{counts:study.counts,ring_moves:study.ring_moves,projection:study.projection,source:study.source,hint:studyHint()}}}
 function downloadJSON(v,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+function showChoices(ring){
+ const choice=$('#choice'),box=$('#repairs');
+ choice.disabled=!ring||!S.loaded;
+ box.replaceChildren();
+ if(choice.disabled)return;
+ const labels=ring.values.map((v,i)=>(v==='ANY'?'Any '+ring.label.toLowerCase():v)+' · '+(ring.support?.[i]||0));
+ const token=JSON.stringify(labels);
+ if(choice.dataset.token!==token){
+  choice.replaceChildren(...labels.map((name,i)=>new Option(name,String(i))));
+  choice.dataset.token=token;
+ }
+ choice.selectedIndex=ring.index;
+ choice.setAttribute('aria-label',ring.label+' · values and matching records');
+ $('#bindAxes').querySelectorAll('[data-bind]').forEach((b,i)=>{
+  const r=S.rings[i],value=selected(r);
+  b.querySelector('small').textContent=value==='ANY'?'Any':value;
+  b.title=r.label+' · '+value;
+ });
+ if(S.matches.length||S.drag)return;
+ const rules=Object.fromEntries(S.rings.filter(r=>selected(r)!=='ANY').map(r=>[r.key,rec=>matchesRing(rec,r)]));
+ if(S.search.trim())rules.$text=textMatch;
+ const alternatives=ConstraintSurfaceCore.nearest(S.records,rules);
+ const note=document.createElement('p');
+ note.textContent=alternatives.length?'No matches. Smallest changes':'No records in this source.';
+ box.append(note);
+ for(const {release,survivors} of alternatives){
+  const b=document.createElement('button');
+  b.type='button';
+  const names=release.map(key=>key==='$text'?'search':S.rings.find(r=>r.key===key).label.toLowerCase());
+  b.textContent='Release '+names.join(' + ')+' → '+survivors.length;
+  b.title=survivors[0].title;
+  b.onclick=()=>{
+   const before=snapState();
+   for(const key of release){
+    if(key==='$text'){S.search='';$('#search').value='';continue}
+    const axis=S.rings.find(r=>r.key===key);
+    axis.index=0;axis.rot=0;
+   }
+   pushHistory(before);recompute();$('#back').focus({preventScroll:true});
+  };
+  box.append(b);
+ }
+}
+$('#choice').onchange=e=>setIndex(S.rings[S.activeRing],e.target.selectedIndex,true);
+
 function render(){
  const axes=$('#bindAxes'),keys=S.rings.map(r=>r.key).join('|');
- if(axes.dataset.keys!==keys){axes.dataset.keys=keys;axes.innerHTML=S.rings.map(r=>'<button type="button" data-bind="'+esc(r.key)+'">'+esc(r.label)+'</button>').join('')}
+ if(axes.dataset.keys!==keys){axes.dataset.keys=keys;axes.innerHTML=S.rings.map(r=>'<button type="button" data-bind="'+esc(r.key)+'">'+esc(r.label)+'<small></small></button>').join('')}
  axes.querySelectorAll('[data-bind]').forEach(b=>b.setAttribute('aria-pressed',String(S.rings[S.activeRing]?.key===b.dataset.bind)));
- const boundAxis=S.rings[S.activeRing];
+ const boundAxis=S.rings[S.activeRing];showChoices(boundAxis);
  $('#bindRead').innerHTML=boundAxis?'<b>'+esc(selected(boundAxis))+'</b><small>'+esc(boundAxis.label)+' · '+((boundAxis.support&&boundAxis.support[boundAxis.index])||0)+' compatible</small>':'<b>NO SOURCE</b>';
  $('#bindPrev').disabled=$('#bindNext').disabled=!S.loaded||!boundAxis;
  $('#srcField').classList.toggle('on',S.source==='FIELD');$('#srcHouse').classList.toggle('on',S.source==='HOUSE');$('#viewRing').classList.toggle('on',S.projection==='RING');$('#viewStrip').classList.toggle('on',S.projection==='STRIP');
@@ -320,7 +399,7 @@ function render(){
  $('#count').textContent=S.loaded?S.matches.length:'—';$('#countSub').textContent=S.source==='FIELD'?'FIELD routes satisfying the aligned tuple':'HOUSE anchors satisfying the aligned tuple';
  $('#sourceStatus').textContent=S.source==='FIELD'?'LIVE STATIC INDEX · OPENABLE':'PUBLIC MODEL · NO ACTUATION';
  if(S.drag){var ar=S.rings[S.activeRing],sv=selected(ar),ss=(ar.support&&ar.support[ar.index])||0,ap=AxialFocusCore.position(ar.values,ar.index);$('#matchN').textContent=short(sv,12);$('#matchN').nextElementSibling.textContent=ar.label+' · '+ap.label;$('#centerFocus').textContent=ss+' compatible '+(ss===1?'identity':'identities')}else{$('#matchN').textContent=S.loaded?S.matches.length:'—';$('#matchN').nextElementSibling.textContent='MATCHES IN APERTURE';$('#centerFocus').textContent=S.focus?short(S.focus.title,28):(S.loaded?'NO MATCH':'loading…')};
- var res=$('#results');if(!S.loaded)res.innerHTML='<div class="empty">Loading…</div>';else if(!S.matches.length)res.innerHTML='<div class="empty">DEAD ALIGNMENT · dim positions cannot satisfy the other rings. Turn toward a bright position, ANY, or BACK.</div>';else res.innerHTML=S.matches.slice(0,40).map(function(r){return'<div class="result '+(S.focus&&S.focus.id===r.id?'on':'')+'" data-id="'+esc(r.id)+'"><div><b>'+esc(r.title)+'</b><small>'+esc(r.desc||r.href)+'</small></div><i>FOCUS →</i></div>'}).join('');
+ var res=$('#results');if(!S.loaded)res.innerHTML='<div class="empty">Loading…</div>';else if(!S.matches.length)res.innerHTML='<div class="empty">No matches. Try a suggested change above or go back.</div>';else res.innerHTML=S.matches.slice(0,40).map(function(r){return'<div class="result '+(S.focus&&S.focus.id===r.id?'on':'')+'" data-id="'+esc(r.id)+'"><div><b>'+esc(r.title)+'</b><small>'+esc(r.desc||r.href)+'</small></div><i>FOCUS →</i></div>'}).join('');
  res.querySelectorAll('.result').forEach(function(el){el.onclick=function(){var rec=S.matches.find(function(x){return x.id===el.dataset.id});focusRecord(rec,true)}});
  var f=$('#focusCard');if(S.focus)f.innerHTML='<div class="k">'+esc(S.source+' / FOCUS')+'</div><h2>'+esc(S.focus.title)+'</h2><p>'+esc(S.focus.desc||'Addressed identity in current source.')+'</p><div class="addr">'+esc(focusAddress())+'</div>';else f.innerHTML='<div class="k">FOCUS</div><h2>—</h2><p>No identity is inside the current aperture.</p>';
  $('#open').disabled=!S.focus;$('#tracePolicy').disabled=!S.focus;$('#copy').disabled=!S.focus;$('#back').disabled=!S.history.length;
@@ -334,7 +413,7 @@ cv.onpointermove=function(e){if(!S.drag)return;var D=dims(),p=pointerPos(e),a=Ma
 cv.onpointerup=function(e){if(!S.drag)return;var D=dims(),p=pointerPos(e),ri=S.drag.ri,r=S.rings[ri],step=TAU/r.values.length,from=S.drag.before.rings.find(function(x){return x.key===r.key})?.index??r.index,moved=S.drag.moved;if(moved<.045){var a=Math.atan2(p.y-D.cy,p.x-D.cx),idx=mod(Math.round((a+Math.PI/2-r.rot)/step),r.values.length);r.index=idx}r.rot=-r.index*step;var before=S.drag.before;S.drag=null;cv.classList.remove('drag');pushHistory(before);recompute();trace('DRAG',{ring:r.key,from,to:r.index,value:selected(r),radians:+moved.toFixed(3),support:(r.support&&r.support[r.index])||0});if(!S.matches.length)trace('DEAD',{ring:r.key,value:selected(r)})}
 cv.onpointercancel=function(){S.drag=null;cv.classList.remove('drag');render()}
 cv.addEventListener('wheel',function(e){e.preventDefault();var D=dims(),p=pointerPos(e),ri=bandAt(p.x,p.y,D);if(ri<0)ri=S.activeRing;bindRing(ri,true);setIndex(S.rings[ri],S.rings[ri].index+(e.deltaY>0?1:-1),true)},{passive:false});
-addEventListener('keydown',function(e){if(!S.rings.length||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bindRing(mod(S.activeRing+(e.key==='ArrowDown'?1:-1),S.rings.length),true)}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setIndex(S.rings[S.activeRing],S.rings[S.activeRing].index+(e.key==='ArrowRight'?1:-1),true)}})
+addEventListener('keydown',function(e){if(!S.rings.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bindRing(mod(S.activeRing+(e.key==='ArrowDown'?1:-1),S.rings.length),true)}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setIndex(S.rings[S.activeRing],S.rings[S.activeRing].index+(e.key==='ArrowRight'?1:-1),true)}})
 $('#bindAxes').addEventListener('click',e=>{const b=e.target.closest('[data-bind]');if(b){const i=S.rings.findIndex(r=>r.key===b.dataset.bind);if(i>=0)bindRing(i,true)}});
  $('#bindPrev').onclick=()=>turnBound(-1);$('#bindNext').onclick=()=>turnBound(1);
  $('#srcField').onclick=function(){switchSource('FIELD')};$('#srcHouse').onclick=function(){switchSource('HOUSE')};
