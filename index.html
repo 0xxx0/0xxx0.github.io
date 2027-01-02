@@ -469,14 +469,19 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
 <section class="wo" id="workedOn" aria-label="what was worked on">
   <div class="woHead"><b>WHAT WAS WORKED ON</b><span class="tiny" id="woMeta">reading the registry…</span></div>
   <ol class="woList" id="woList"><li class="woNone">—</li></ol>
-  <div class="woFoot">
+  <div class="woFoot" aria-label="Work directly">
+    <a class="woGo" href="./port/comms/?focus=1&amp;demo=1">COMMS · read &amp; draft</a>
+    <a class="woGo" href="./forward-field-proof/triangle/bench/?fit">TRIANGLE · fit a desk</a>
+    <a class="woGo" href="./artifacts/works/atlas.html">ATLAS · compare two places</a>
+  </div>
+  <details><summary style="cursor:pointer;padding:12px 0;color:var(--mut)">Play &amp; inspect the field</summary><div class="woFoot">
     <a class="woGo" href="./field-index/">◈ THE PATTERN — the memory field (play)</a>
     <a class="woGo" href="./rsvp/">◎ THE RING — read a source as a game you can lose</a>
     <a class="woGo" href="./sleeper/axis-score.html">↻ AXIS SCORE — play a book as a traversable field</a>
     <a class="woGo" href="./godseye/">◆ GOD'S EYE — every number names its source</a>
     <button class="woGo" id="woDownBtn" aria-expanded="false">▾ GOD'S EYE · DOWN VIEW</button>
   </div>
-  <div class="woDown" id="woDown" hidden>
+  </details><div class="woDown" id="woDown" hidden>
     <svg id="downView" viewBox="0 0 640 300" aria-label="top-down view: one tile per route, grouped by territory, light = recency rank"></svg>
     <p class="tiny">top-down · every tile is one route from the registry · hover names its record · light = recency rank of <code>index.updated_at</code> (newest first) · tap a tile to open it</p>
   </div>
@@ -568,7 +573,7 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
     <a href="#convRead"><b>CONVERGE / READ</b><span>read live fronts and horizon — changes nothing</span></a>
     <a href="./witness/"><b>WITNESS / WALL</b><span>one record, six views — check any of them</span></a>
     <a class="utility hot" href="#traceFold" onclick="document.getElementById('statusFold').open=true;document.getElementById('traceFold').open=true"><b>TRACE</b><span>step-by-step evidence for the held object</span></a>
-    <a class="utility" href="./comms/"><b>MACHINE / ROOM</b><span>who is open, blocked, running right now</span></a>
+    <a class="utility" href="./comms/"><b>MACHINE / ROOM</b><span>operations snapshot · check its date</span></a>
     <a class="utility" href="./field/"><b>Δ CHANGED</b><span>what changed across the house — commits, calls, runs, routes</span></a>
     <a class="utility" href="./fovea/"><b>FOVEA</b><span>read any surface through one lens</span></a>
     <a class="utility" href="./lens-proof/"><b>COMPARE</b><span>check a projection against its source</span></a>
@@ -580,7 +585,7 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
     <a class="utility" href="./converge/"><b>CONVERGE / MAKE</b><span>draw tiles · print at scale · try on a wall</span></a>
     <a class="utility hot" href="./20261007-art-atlas/"><b>ART ATLAS</b><span>draw · play · edit a plate · compare works</span></a>
     <a class="utility hot" href="./artifacts/"><b>ARTIFACTS</b><span>search all pages · tools · earlier versions</span></a>
-    <a class="utility hot" href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer"><b>COMPLETE COLLECTION ↗</b><span>all artifacts · music · Library sources · sign in</span></a>
+    <a class="utility hot" href="https://forge-pages.metaname.chatgpt.site/" rel="noreferrer"><b>FORGE COLLECTION ↗</b><span>music · supplementary pages · Library sources</span></a>
     <a class="utility" href="./foundry/"><b>FOUNDRY</b><span>make, hold, return — the workbench</span></a>
     <a class="utility" href="./migration/"><b>RECORD</b><span>recovered material, with lineage</span></a>
     <a class="utility" href="./returns/"><b>RETURN</b><span>every receipt — what was proved and measured</span></a>
