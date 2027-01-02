@@ -7,16 +7,46 @@ button,summary{cursor:pointer;font:inherit;color:inherit;background:none;border:
 #list button{display:block;width:100%;text-align:left;border-bottom:1px solid #ccc4b3;font-size:14px}#list [aria-pressed=true]{color:var(--red);font-weight:bold}
 section{border-top:1px solid #97876e;padding:14px 0}small,#hint{color:var(--red)}#hint{font-size:14px;text-align:center;margin:6px auto 12px}textarea{width:100%;font:23px/1.15 Georgia;background:transparent;border:0;padding:6px 0;resize:vertical;color:inherit}footer,details{font-size:14px}footer{border-top:1px solid #b6ac98}details p{line-height:1.5}#sheet{display:none}
 @page{size:297mm 210mm;margin:0}@media print{body{padding:0;margin:0;max-width:none;background:white}main{display:none}#sheet,#sheet svg{display:block;width:297mm;height:210mm}}
+#map{max-width:min(100%,max(285px,50svh));margin:auto}
+#list{max-height:45svh;overflow:auto}
+#list button{min-height:48px}
+button:focus-visible,summary:focus-visible{outline:2px solid #235779;outline-offset:1px}
+header b{margin-right:auto}header button{font-size:15px}
+#hint{margin:0 auto 6px;min-height:21px}
+section{padding:4px 0 9px}
+#cue{display:block;resize:none;overflow:auto;font:clamp(19px,5vw,23px)/1.15 Georgia}
+#cue:not([readonly]){background:#fff9;border-bottom:2px solid var(--red)}
+#cue[hidden],#pair[hidden],[hidden]{display:none!important}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#pair button{border:1px solid #b4a692;padding:10px;text-align:left;min-width:0;display:flex;flex-direction:column;gap:8px;font:18px/1.22 Georgia;overflow-wrap:anywhere;background:#fff5}
+#pair button:first-child{border-top:3px solid #285772}
+#pair button:last-child{border-top:3px solid var(--red)}
+#pair button:first-child small,#map .held span,#list .held{color:#285772;text-decoration:underline}
+#pair small{letter-spacing:0}
+#pairActions{margin-top:6px}
+#compare[aria-pressed=true]{color:#285772;text-decoration:underline}
+#status1:empty{margin:0}
+footer details{max-width:100%}
+summary{padding-left:0}
+footer button{font-size:15px}
+#jump{font-weight:600}
+#note{font-size:14px}
+@media(max-width:365px){.row button{font-size:14px;padding:6px}header b{font-size:21px}.place{font-size:11px}#pair button{font-size:16px;padding:7px}}
 </style>
-<main><header><b>ATLAS</b><button id=toggle>List</button></header>
-<div id=map></div><div id=list hidden></div><p id=hint></p>
-<section><div class=row><small id=title1></small><button id=edit>Edit</button></div>
+<main><header><b>ATLAS</b><button id=compare>Compare</button><button id=toggle>List</button></header>
+<div id=map></div><div id=list hidden></div><p id=hint aria-live=polite></p>
+<section><div id=pair hidden></div><div id=pairActions class=row hidden><button id=swap>Swap</button><button id=pairPrint class=main>Print pair</button><button id=pairSvg>SVG</button></div><div id=single><div class=row><small id=title1></small><button id=edit>Edit</button></div>
 <textarea id=cue rows=3 maxlength=72 aria-label="Next action" readonly></textarea>
-<div class=row><button class=main id=linker>Link next</button><button id=jump hidden></button><button id=finish>Done</button></div></section>
+<div class=row><button class=main id=linker>Link next</button><button id=jump hidden></button><button id=finish>Done</button></div></div></section>
 <footer><details><summary>Paper &amp; backup</summary>
+<p>Compare holds the first place while you choose another. Tap either card to keep just that place. Links stay unchanged. Print pair puts only those two leaves on the page.</p>
 <p>Each place holds one short cue. Edit to replace an example. Link it to another place, then follow the arrow when you’re ready. A place can have one outgoing link. Loops are welcome.</p>
 <button id=printBtn>Print A4</button><button id=svgBtn>Save SVG</button><button id=backup>Save copy</button>
-<p>Print landscape at actual size with headers off. Save copy makes a self-contained snapshot of your current cues. Each copy has its own local storage.</p></details><button id=undo hidden>Undo</button></footer><p id=status1 role=status></p></main><div id=sheet></div>
+<p>Print landscape at actual size with headers off. Save copy makes a self-contained snapshot of your current cues. Each copy has its own local storage.</p><details id=note><summary>Design &amp; evidence · 02 Jan 2027</summary>
+<p>Eight addresses come from Living Painting. The background and icons come from Semantic Painting v0.8. The older fan controlled how much was visible. Here you can hold two places together, even when neither leads to the other. The same numbers carry onto paper.</p>
+<p>Try 05 Output and 04 Hands. Check the 50 mm line before cutting. Compare the two loose, then pivoted. Keep the pin only if it helps you switch with one hand. Paper handling and recall remain untested.</p>
+<p>Drafts stay in this browser when storage is available. Save copy exports a snapshot with all eight cues in plain text. The earlier private site has separate storage.</p>
+<p><a href="https://doi.org/10.1016/j.displa.2026.103618">Interruption study</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/32324036/">Visual comparison</a> · <a href="https://www.clevelandart.org/art/1916.366">Brisé fan</a> · <a href="/artifacts/">Field Index</a></p></details></details><button id=undo hidden>Undo</button></footer><p id=status1 role=status></p></main><div id=sheet></div>
 <script>
 const $=s=>document.getElementById(s),E=(tag,o)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in o)e.setAttribute(k,o[k]);return e}
 function landmark(g,b,x,y,s=1,active=false){const c=active?'var(--red)':'var(--ink)',st={stroke:c,'stroke-width':1.1,fill:'none'};const grp=E('g',{transform:`translate(${x} ${y}) scale(${s})`,opacity:active?1:.72});
@@ -34,7 +64,32 @@ const names=['Home','Compute','Phone','Hands','Output','Out','People','Wait']
 let d={"i": 4, "key": "pilot-1", "cues": ["Find a wall for one full-size paper test.", "Choose a crop and keep the original.", "Photograph the proof in window light.", "Cut two leaves. Check the pivot with a scrap first.", "Print one sheet at 100%. Measure the 50 mm line.", "Take the folded pair outside. Can you read it in shade?", "Ask someone to find the print cue without instructions.", "After the ink dries, compare the darkest two tones."], "done": [false, false, false, false, false, false, false, false], "next": [null, 4, null, 2, 3, null, null, null]}
 const key='atlas-eight-'+d.key
 try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
-let linking=false,editing=false,prior
+let linking=false,editing=typeof d.draft==='string',prior
+$('cue').oninput=()=>{if(editing){d.draft=$('cue').value;save()}}
+function pairOpen(){return Number.isInteger(d.pin)&&d.pin>=0&&d.pin<8&&d.pin!==d.i}
+function label(i){return '0'+(i+1)+' '+names[i]+(d.done[i]?' ✓':'')}
+function closePair(i){d.i=i;delete d.pin;render();$('edit').focus()}
+$('compare').onclick=()=>{if(editing)commit();linking=false
+if(pairOpen()){d.i=d.pin;delete d.pin}
+else {let here=d.i;d.i=d.next[here]??((here+1)%8);d.pin=here}
+render()}
+$('swap').onclick=()=>{let before=d.pin;d.pin=d.i;d.i=before;render()}
+function showPair(){
+ let on=pairOpen()
+ $('compare').textContent=on?'Close pair':'Compare'
+ $('compare').setAttribute('aria-pressed',on)
+ $('compare').hidden=editing||linking
+ $('single').hidden=on
+ $('pair').hidden=$('pairActions').hidden=!on
+ $('pair').replaceChildren()
+ if(!on)return
+ for(let i of [d.pin,d.i]){
+ let b=document.createElement('button'),l=document.createElement('small')
+ l.textContent=label(i);b.append(l,document.createTextNode(d.cues[i]))
+ b.onclick=()=>closePair(i);$('pair').append(b)
+ }
+ $('hint').textContent=names[d.pin]+' held · tap another place to compare'
+}
 const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function save(){try{localStorage.setItem(key,JSON.stringify(d))}catch{$('status1').textContent='Storage unavailable. Use Save copy before closing.'}}
 function checkpoint(){prior=JSON.stringify(d);$('undo').hidden=false}
@@ -51,41 +106,57 @@ let bend=d.next[k]===i?.22:0
 let control=(50+(v-y)*bend)+' '+(50+(x-u)*bend)
 paths+='<path d="M'+x+' '+y+' Q'+control+' '+u+' '+v+'" stroke="'+(i===a?'#ae361c':'#696e66')+'" stroke-width="'+(i===a?'.8':'.35')+'" fill="none" marker-end="url(#tip)"/>'}
 map.innerHTML='<svg viewBox="0 0 100 100"><defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#943b26"/></marker></defs><circle cx="50" cy="50" r="37" stroke="#897d69" stroke-width=".16" fill="none"/><circle cx="50" cy="50" r="28" stroke="#766954" stroke-width=".18" stroke-dasharray=".6 1" fill="none"/>'+paths+'</svg>'
-list.replaceChildren()
+let scroll=list.scrollTop;list.replaceChildren()
 names.forEach((n,i)=>{for(let host of [map,list]){let b=document.createElement('button'),[x,y]=point(i);b.setAttribute('aria-pressed',i===a);b.setAttribute('aria-label',n+(d.done[i]?' complete':''));if(host===map){b.className='place'+(d.done[i]?' done':'');b.style.left=x+'%';b.style.top=y+'%';b.innerHTML=icon(i,i===a)+'<span>'+n+'</span>'}else b.textContent=(d.done[i]?'✓ ':'')+n+' · '+d.cues[i]
-b.onclick=()=>{if(editing)commit();if(linking){if(i!==a){checkpoint();d.next[a]=i}linking=false}else d.i=i;render()};host.append(b)}})
+if(host===list)b.removeAttribute('aria-label')
+if(i===d.pin)b.classList.add('held')
+b.onclick=()=>{if(i===d.pin){$('swap').click();host.children[i+(host===map?1:0)].focus();return}
+if(editing)commit();if(linking){if(i!==a){checkpoint();d.next[a]=i}linking=false}else d.i=i;render();host.children[i+(host===map?1:0)].focus({preventScroll:true})};host.append(b)}})
+list.scrollTop=scroll
 $('title1').textContent='0'+(a+1)+' / '+names[a].toUpperCase()+(d.done[a]?' · DONE':'')
 $('hint').textContent=linking?'Choose where '+names[a]+' leads.':editing?'Write a cue for your return.':j!=null?names[a]+' → '+names[j]:'Tap a place to see its next action.'
-$('cue').value=d.cues[a];$('cue').readOnly=!editing;$('edit').textContent=editing?'Save':'Edit';$('edit').hidden=linking
+$('cue').value=d.draft??d.cues[a];$('cue').readOnly=!editing;$('edit').textContent=editing?'Save':'Edit';$('edit').hidden=linking
 $('linker').textContent=linking?'Cancel':j==null?'Link next':'Change link'
 $('jump').hidden=j==null||editing;$('jump').textContent=linking?'Unlink':'→ '+names[j]
 $('finish').textContent=d.done[a]?'Reopen':'Done';$('finish').hidden=linking||editing;$('linker').hidden=editing
+showPair()
+$('undo').hidden=!prior||editing||pairOpen()||linking
+if(!pairOpen())$('cue').style.height=editing?'100px':'auto'
+if(!editing&&!pairOpen())$('cue').style.height=Math.max(58,$('cue').scrollHeight+3)+'px'
 save()}
-function commit(){let s=$('cue').value.trim().replace(/\s+/g,' ');if(s&&s!==d.cues[d.i]){checkpoint();d.cues[d.i]=s;d.done[d.i]=false}editing=false}
+function commit(){let s=$('cue').value.trim().replace(/\s+/g,' ');delete d.draft;if(s&&s!==d.cues[d.i]){checkpoint();d.cues[d.i]=s;d.done[d.i]=false}editing=false}
 $('edit').onclick=()=>{if(editing)commit();else editing=true;render();if(editing){$('cue').focus();$('cue').select()}}
-$('toggle').onclick=()=>{if(editing)commit();d.plain=!d.plain;render()}
+$('toggle').onclick=()=>{if(editing)commit();d.plain=!d.plain;render();if(d.plain)$('list').children[d.i].scrollIntoView({block:'nearest'})}
 $('linker').onclick=()=>{linking=!linking;render()}
 $('jump').onclick=()=>{if(linking){checkpoint();d.next[d.i]=null;linking=false}else d.i=d.next[d.i];render()}
 $('finish').onclick=()=>{checkpoint();d.done[d.i]=!d.done[d.i];render()}
 $('undo').onclick=()=>{d=JSON.parse(prior);editing=linking=false;$('undo').hidden=true;render()}
-function sheet(){
+function sheet(pair=false){
 let s='<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="sans-serif" fill="#242b28">'
 let txt=(x,y,t,z=3,c='#242b28')=>'<text x="'+x+'" y="'+y+'" font-size="'+z+'" fill="'+c+'">'+esc(t)+'</text>'
-s+=txt(12.5,17,'ATLAS    /    EIGHT PLACES',5)+txt(215,17,'01 — 08     ·     A4    /    100%',3)
-for(let i=0;i<8;i++){
-let k=d.next[i],lines=[],line=''
-let ctx=document.createElement('canvas').getContext('2d');ctx.font='3.2px sans-serif'
-for(let ch of d.cues[i]){if(ctx.measureText(line+ch).width>26){let cut=line.lastIndexOf(' ');if(cut<3)cut=line.length;lines.push(line.slice(0,cut));line=line.slice(cut).trimStart()}line+=ch}
+s+=pair?txt(12.5,12,'ATLAS    /    PAIR    ·    100%',3.1):txt(12.5,17,'ATLAS    /    EIGHT PLACES',5)+txt(215,17,pair?'PAIR    /    A4    /    100%':'01 — 08     ·     A4    /    100%',3)
+let ids=pair?[d.pin,d.i]:[0,1,2,3,4,5,6,7]
+for(let pos=0;pos<ids.length;pos++){
+let i=ids[pos],k=d.next[i],lines=[],line=''
+let ctx=document.createElement('canvas').getContext('2d');ctx.font='32px sans-serif'
+for(let ch of d.cues[i]){if(ctx.measureText(line+ch).width>260){let cut=line.lastIndexOf(' ');if(cut<Math.max(3,line.length*.5))cut=line.length;lines.push(line.slice(0,cut));line=line.slice(cut).trimStart()}line+=ch}
 lines.push(line)
-s+='<g transform="translate('+(12.5+34*i)+' 27)"><rect width="34" height="120" fill="none" stroke="#555" stroke-width=".18"/>'+txt(3,7,'0'+(i+1)+(d.done[i]?'    DONE':''),3,'#ae361c')+txt(3,14,names[i],4.5)+icon(i,false).replace('<svg ','<svg x="9" y="17" width="16" height="16" ').replaceAll('var(--ink)','#242b28')
-lines.forEach((l,m)=>s+=txt(3,37+m*3.4,l,3.2))
+s+='<g transform="translate('+(12.5+34*pos)+(pair?' 17)':' 27)')+'"><rect width="34" height="120" fill="none" stroke="#555" stroke-width=".18"/>'+txt(3,7,'0'+(i+1)+(d.done[i]?'    DONE':''),3,'#ae361c')+txt(3,14,names[i],4.5)+icon(i,false).replace('<svg ','<svg x="9" y="17" width="16" height="16" ').replaceAll('var(--ink)','#242b28')
+let step=Math.min(3.6,46/lines.length)
+lines.forEach((l,m)=>s+=txt(3,37+m*step,l,Math.min(3.2,step*.91)))
 s+=txt(3,85,k==null?'NEXT   ______':'→  0'+(k+1)+'  '+names[k],3,'#ae361c')+'<path d="M3 92H31 M3 99H31 M13 110H21 M17 106V114" stroke="#857d71" stroke-width=".15"/><circle cx="17" cy="110" r="2" fill="none" stroke="#242b28" stroke-width=".2"/></g>'}
-return s+txt(12.5,161,'Cut the eight strips. Punch each 4 mm circle. Stack in number order and join loosely with a split pin.',3.5)+txt(12.5,169,'Swing two leaves apart to compare. Fold the others behind them. Write the next move on the lines.',3.5)+'<path d="M12.5 182v5m0-2.5h50m0-2.5v5" stroke="#242b28" stroke-width=".3"/>'+txt(66,186,'50 mm   /   Check before cutting.')+txt(202,186,'34 × 120 mm    /    Pivot 10 mm from end')+'</svg>'}
-function update(){if(editing){commit();render()}$('sheet').innerHTML=sheet()}
+if(pair)return s+'<path d="M12.5 142v4m0-2h50m0-2v4" stroke="#242b28" stroke-width=".25"/>'+txt(65,145,'50 mm')+txt(12.5,152,'Cut two strips. Punch 4 mm holes. Join loosely.',2.8)+'</svg>'
+return s+txt(12.5,161,pair?'Cut both strips. Punch the 4 mm circles. Compare loose, then join with a split pin.':'Cut the eight strips. Punch each 4 mm circle. Stack in number order and join loosely with a split pin.',3.5)+txt(12.5,169,'Swing two leaves apart to compare. Fold the others behind them. Write the next move on the lines.',3.5)+'<path d="M12.5 182v5m0-2.5h50m0-2.5v5" stroke="#242b28" stroke-width=".3"/>'+txt(66,186,'50 mm   /   Check before cutting.')+txt(202,186,'34 × 120 mm    /    Pivot 10 mm from end')+'</svg>'}
+let printTwo=false
+$('pairSvg').onclick=()=>download('Atlas-Pair.svg',sheet(true),'image/svg+xml')
+$('pairPrint').onclick=()=>{printTwo=true;update();window.print()}
+window.onafterprint=()=>{printTwo=false;update()}
+function update(){if(editing){commit();render()}$('sheet').innerHTML=sheet(printTwo&&pairOpen())}
 window.onbeforeprint=update
 function download(name,s,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('svgBtn').onclick=()=>{update();download('Atlas-Fan.svg',sheet(),'image/svg+xml')}
-$('printBtn').onclick=()=>{update();window.print()}
-$('backup').onclick=()=>{update();let h=document.documentElement.cloneNode(true);for(let id of ['sheet','map','list'])h.querySelector('#'+id).replaceChildren();h.querySelector('#undo').hidden=true;let script=h.querySelector('script');script.textContent=script.textContent.replace(/^let d=.*$/m,()=> 'let d='+JSON.stringify({...d,key:Date.now()}).replaceAll('<','\\u003c'));download('Atlas-snapshot.html','<!doctype html>'+h.outerHTML,'text/html')}
+$('printBtn').onclick=()=>{printTwo=false;update();window.print()}
+$('backup').onclick=()=>{update();let h=document.documentElement.cloneNode(true);for(let id of ['sheet','map','list','pair'])h.querySelector('#'+id).replaceChildren();h.querySelector('#undo').hidden=true;h.querySelectorAll('details').forEach(e=>e.open=false);let script=h.querySelector('script');script.textContent=script.textContent.replace(/^let d=.*$/m,()=> 'let d='+JSON.stringify({...d,key:Date.now()}).replaceAll('<','\\u003c'));download('Atlas-snapshot.html','<!doctype html>'+h.outerHTML,'text/html')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pairOpen())closePair(d.pin);else if(linking){linking=false;render()}else if(editing){delete d.draft;editing=false;render();$('edit').focus()}}})
 render()
 </script></html>
