@@ -63,10 +63,128 @@ function captureInterruption(reason='hidden'){const seed={at:new Date().toISOStr
 function maybeOfferResume(){const seed=loadResumeSeed();if(!seed||seed.checksum!==checksum())return;const away=Date.now()-Date.parse(seed.at);if(away<60000)return;ui.resumeSeed={...seed,away};ui.resumeStartedAt=Date.now();render()}
 function resumeFocus(syncNow=false){const s=ui.resumeSeed;if(!s)return;if(syncNow){const d=new Date(),m=clamp(Math.round((d.getHours()*60+d.getMinutes())/5)*5,dayStart(),dayEnd());checkpoint('RESUME_TIME');data.state.now=mh(m);event('TIME','',data.state.now)}if(s.selected&&taskById(s.selected))data.state.selected=s.selected;if(s.mobileView)ui.mobileView=s.mobileView;if(ui.resumeStartedAt)ui.lastReorientMs=Date.now()-ui.resumeStartedAt;ui.resumeStartedAt=null;event('RESUME',s.selected||'',syncNow?'sync-now':'focus-only');ui.resumeSeed=null;localStorage.removeItem(RESUME_STORE);render()}
 function dismissResume(){ui.resumeSeed=null;ui.resumeStartedAt=null;localStorage.removeItem(RESUME_STORE);render()}
+// A start range is the inverse image of "can I finish?" on this task.
+// Intervals of occupied time are half-open. Both ends of a start range are valid.
+function startRanges(t,from,until,anchors,blocked){
+ const span=Math.ceil(+t.duration||15),hi=Math.min(until,hm(t.latest));
+ let cursor=Math.max(from,hm(t.earliest)),ranges=[];
+ if(blocked||t.status==='done'||span<=0)return ranges;
+ const emit=end=>{if(cursor+span<=end)ranges.push([cursor,end-span])};
+ for(const [s,e] of anchors.map(a=>[hm(a.start),hm(a.end)]).sort((a,b)=>a[0]-b[0])){
+  if(e<=cursor||e<=s)continue;
+  if(s>=hi)break;
+  emit(s);cursor=Math.max(cursor,e);
+ }
+ emit(hi);return ranges;
+}
+function installFit(){
+ const trigger=document.createElement('button');trigger.id='fitBtn';trigger.textContent='FIT';trigger.title='When can this task finish?';$('#quickNewBtn').before(trigger);
+ const style=document.createElement('style');style.textContent=`
+ @media(max-width:820px){body[data-projection="plain"] #plainView{padding-top:calc(88px + env(safe-area-inset-top))}}
+ #fitBtn{color:var(--red);font-weight:bold}
+ #fitLens{width:min(460px,97vw);max-height:96dvh;padding:14px;background:var(--paper2);font:14px/1.32 system-ui;color:var(--ink);overflow:auto}
+ #fitLens button{font:inherit;border:1px solid var(--line);background:none;padding:6px 10px;min-height:40px;cursor:pointer}
+ #fitLens button:disabled{opacity:.45;cursor:default}
+ #fitLens .fr{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #fitLens small{color:var(--graph);font:11px/1.45 monospace}
+ #fitLens select{width:100%;min-height:44px;font:21px Georgia;background:transparent;border:none;border-bottom:1px solid var(--line);margin:6px 0}
+ #fitLens svg{display:block;margin:auto;height:clamp(158px,34dvh,300px);max-width:100%;touch-action:none;cursor:crosshair}
+ #fitLens #fitRanges{height:clamp(158px,34dvh,300px);overflow:auto;padding:8px 0}
+ #fitLens #fitRanges button{width:100%;margin-bottom:4px;text-align:left;border-left:4px solid #16665c}
+ #fitLens [hidden]{display:none!important}
+ #fitLens #fitJump{background:var(--ink);color:var(--paper2);flex:1}
+ #fitLens #fitRead{margin:8px 0;min-height:44px;font-variant-numeric:tabular-nums}
+ #fitLens #fitSlider{width:100%;accent-color:var(--red);margin:3px 0;height:26px}
+ #fitLens details{margin-top:8px;font-size:13px}#fitLens summary{cursor:pointer}
+ @media(max-width:370px){#utilityBar>button{padding:4px 6px}#fitLens{padding:9px}}
+ `;document.head.append(style);
+ const box=document.createElement('dialog');box.id='fitLens';box.setAttribute('aria-label','Find a start time');
+ box.innerHTML=`<div class="fr"><small id="fitMode"></small><button id="fitFold">Ranges</button><button id="fitClose">Close</button></div>
+ <select id="fitItem" aria-label="Inspect a task"></select>
+ <div class="fr"><small id="fitWindow"></small><small id="fitCount"></small></div>
+ <svg id="fitWheel" viewBox="0 0 300 246" aria-label="Start time dial"></svg><div id="fitRanges" hidden></div>
+ <div class="fr"><small style="color:#16665c">━ Start here</small><small>▨ Busy</small><small style="color:#a8422d">● Probe</small></div>
+ <input type="range" step="1" id="fitSlider" aria-label="Preview start minute">
+ <div id="fitRead" role="status"></div><div class="fr"><button id="fitNow">Reset</button><button id="fitJump"></button><button id="fitPick"></button></div>
+ <details><summary>What counts as a fit?</summary><p>One uninterrupted task between the plan clock and day end. Finish by Latest. Busy anchors take priority. Unfinished prerequisites block the task. Context, setup and other RUN items are not reserved here. Check RUN separately.</p><p>Turn or drag to preview. Ranges and dial share one minute and task. Focus returns that task to Dayline without scheduling it. Reset returns to the plan clock. Close discards the preview.</p><p>02 Jan 2027 · Atlas Dayline × DataDisc. Same selection across views, no separate task store. <a href="/interphase/">Interphase</a> · <a href="/artifacts/pages/DataDisc.html">DataDisc</a></p></details>`;
+ document.body.append(box);
+ const item=$('#fitItem'),wheel=$('#fitWheel'),list=$('#fitRanges'),slider=$('#fitSlider'),jump=$('#fitJump'),pick=$('#fitPick');
+ let tasks,anchors,lo,hi,now,probe,example,ranges,blocks,next,slots;
+ const green='#16665c',red=C.red,base=-TAU*5/12,sweep=TAU*5/6;
+ const angle=m=>base+sweep*(m-lo)/(hi-lo)+Math.PI/2;
+ const time=m=>m===1440?'24:00':mh(m);
+ function draw(){
+  const t=tasks[item.selectedIndex];if(!t)return;
+  blocks=example?[]:openDeps(t);
+  ranges=slots[item.selectedIndex];
+  let count=0;
+  for(let i=0;i<tasks.length;i++){
+   const fits=slots[i].some(([s,e])=>probe>=s&&probe<=e);
+   if(fits)count++;
+   const title=(fits?'Fits · ':'— ')+tasks[i].title;
+   if(item.options[i].text!==title)item.options[i].text=title;
+  }
+  $('#fitMode').textContent=(example?'EXAMPLE':'PREVIEW')+' · '+count+'/'+tasks.length+' FIT';
+  const dur=Math.ceil(+t.duration||15),end=probe+dur,match=ranges.find(([s,e])=>s<=probe&&probe<=e);
+  next=ranges.find(([s])=>s>probe)?.[0];
+  const overlap=anchors.find(a=>hm(a.end)>hm(a.start)&&hm(a.start)<end&&hm(a.end)>probe);
+  const why=blocks.length?'Waiting for '+blocks.map(id=>taskById(id)?.title||id).join(', '):now>=hi?'Plan day has ended':probe<now?'Before the plan clock':probe<hm(t.earliest)?'Opens at '+t.earliest:end>Math.min(hi,hm(t.latest))?'Finish would be '+(end-Math.min(hi,hm(t.latest)))+' min late':overlap?'Busy · '+overlap.title+' '+overlap.start+'–'+overlap.end:'No available start';
+  $('#fitRead').textContent=time(probe)+' · '+(match?'Fits until '+time(end)+' · '+(match[1]-probe)+' min to spare':why);
+  $('#fitWindow').textContent=t.earliest+'–'+t.latest+' · '+dur+' min';
+  $('#fitCount').textContent=ranges.length+' opening'+(ranges.length===1?'':'s');
+  slider.value=probe;slider.setAttribute('aria-valuetext',time(probe));
+  jump.disabled=!ranges.length;jump.textContent=next!=null?'Next '+time(next):ranges.length?'First '+time(ranges[0][0]):'No opening';
+  const at=(r,m)=>point(150,126,r,angle(m));
+  const band=(r,s,e,col,w)=>{s=Math.max(lo,s);e=Math.min(hi,e);if(e<s)return '';if(e===s){const [x,y]=at(r,s);return '<circle cx="'+x+'" cy="'+y+'" r="'+w/2+'" fill="'+col+'"/>'}return '<path fill="none" stroke="'+col+'" stroke-width="'+w+'" d="'+arcPath(150,126,r,angle(s),angle(e))+'"/>'};
+  const label=(x,y,v,size,color=C.graph)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="monospace" font-size="'+size+'" fill="'+color+'">'+v+'</text>';
+  const [x,y]=at(98,probe);
+  let ink=band(98,lo,hi,'#e7e1d6',14)+band(81,hm(t.earliest),hm(t.latest),'#b8aea0',2);
+  for(const a of anchors)if(hm(a.end)>hm(a.start))ink+=band(98,hm(a.start),hm(a.end),'#4e504e',13);
+  for(const [s,e] of ranges)ink+=band(98,s,e,green,s===e?19:13);
+  for(let m=Math.ceil(lo/60)*60;m<hi;m+=60){const [u,v]=at(112,m);ink+='<circle cx="'+u+'" cy="'+v+'" r="1.5" fill="#968978"/>'}
+  ink+=band(77,probe,end,red,4)+'<circle cx="'+x+'" cy="'+y+'" r="7" stroke="white" stroke-width="2" fill="'+red+'"/>';
+  ink+=label(150,114,time(probe),29,red)+label(150,137,match?'FITS':'OUTSIDE',12,match?green:C.graph)+label(150,157,'PLAN '+time(now),11)+label(87,239,time(lo),12)+label(213,239,time(hi),12);
+  wheel.innerHTML=ink;
+  if(!list.hidden){
+   list.replaceChildren();
+   for(const [s,e] of ranges){const b=document.createElement('button');b.textContent=(s===e?time(s)+' only':time(s)+' – '+time(e))+' · '+(s===e?'exact fit':'start range');b.onclick=()=>{probe=s;draw();list.children[ranges.findIndex(r=>r[0]===s)]?.focus()};list.append(b)}
+   if(!ranges.length)list.textContent=why;
+  }
+ }
+ function scrub(e){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(wheel.getScreenCTM().inverse()),x=q.x-150,y=q.y-126;if(Math.hypot(x,y)<55)return;let a=Math.atan2(x,-y);probe=Math.round(lo+(hi-lo)*clamp((a-base)/sweep,0,1));draw()}
+ wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId);scrub(e)};
+ wheel.onpointermove=e=>{if(wheel.hasPointerCapture(e.pointerId))scrub(e)};
+ slider.oninput=()=>{probe=+slider.value;draw()};item.onchange=draw;
+ $('#fitFold').onclick=e=>{list.hidden=!list.hidden;wheel.style.display=list.hidden?'block':'none';e.target.textContent=list.hidden?'Ranges':'Dial';draw()};
+ $('#fitClose').onclick=()=>box.close();
+ $('#fitNow').onclick=()=>{probe=clamp(now,lo,hi);draw()};
+ jump.onclick=()=>{probe=next??ranges[0][0];draw()};
+ pick.onclick=()=>{const t=tasks[item.selectedIndex];box.close();if(example){newTask();return}
+  if(!taskById(t.id))return;
+  if(data.state.selected!==t.id){data.state.selected=t.id;ui.previewBundle=[];ui.focusChanges++;event('FOCUS',t.id,'fit');render()}
+ };
+ function openFit(){
+  tasks=ordered();example=!tasks.length;
+  if(example)tasks=[{title:'Example · Print a proof',duration:30,earliest:'10:00',latest:'12:00'},{title:'Example · Trim the sheet',duration:15,earliest:'10:15',latest:'11:00'}];
+  anchors=example?[{start:'10:30',end:'11:10',title:'Appointment'}]:data.anchors;
+  lo=example?540:dayStart();hi=example?780:dayEnd();now=example?600:hm(data.state.now);
+  if(!(hi>lo)||!Number.isFinite(now)){toast('Check day bounds and clock');return}
+  slots=tasks.map(t=>startRanges(t,Math.max(lo,now),hi,anchors,!example&&openDeps(t).length));
+  probe=clamp(now,lo,hi);slider.min=lo;slider.max=hi;
+  item.replaceChildren(...tasks.map((t,i)=>new Option(t.title,String(i))));
+  item.selectedIndex=Math.max(0,tasks.findIndex(t=>t.id===data.state.selected));
+  $('#fitMode').textContent=example?'EXAMPLE · PREVIEW ONLY':'DAYLINE · PREVIEW ONLY';
+  pick.textContent=example?'+ Task':'Focus';
+  box.showModal();draw();
+ }
+ trigger.onclick=openFit;
+ if(new URLSearchParams(location.search).get('fit')==='1')openFit();
+}
+
 function opportunityAt(t,sim=null){
  const now=hm(sim?.now||data.state.now),act=new Set(sim?.contexts||data.state.contexts||[]),horizon=sim?.horizon??data.state.horizon,ctx=t.contexts||[],hits=ctx.filter(c=>act.has(c)),match=ctx.length?hits.length/ctx.length:1,start=hm(t.earliest),end=hm(t.latest),missed=t.status!=='done'&&now>end,inWindow=!missed&&now>=start&&now<=end,untilStart=Math.max(0,start-now),untilEnd=end-now,blocked=openDeps(t),lookFit=(+t.duration||15)<=horizon,gap=nextHardAnchor(now),gapFit=gap.minutes>0&&(+t.duration||15)<=gap.minutes;
  const setupRaw=(+t.setup||0)*9,hitsCredit=hits.length*7,setup=Math.max(0,setupRaw-hitsCredit),timePenalty=missed?72:(inWindow?0:Math.min(50,untilStart/9)),depPenalty=blocked.length*30,horizonPenalty=lookFit?0:18,gapPenalty=(inWindow&&!gapFit&&gap.kind!=='open')?16:0,cost=t.status==='done'?96:clamp(setup+timePenalty+depPenalty+horizonPenalty+gapPenalty,0,100),urgency=inWindow?Math.max(0,30-Math.max(0,untilEnd)/14):0,valuePart=(+t.value||3)*18,contextPart=match*36,fitPart=lookFit?10:0,gapPart=gapFit&&inWindow?8:0,sourcePart=({USER:12,IMPORTED:0,WORKING_SPEC:-10,DERIVED:-14}[t.sourceClass||'USER']??0);
- let score=Math.round(valuePart+contextPart+urgency-cost*.64+fitPart+gapPart+sourcePart);const bucket=t.status==='done'?'DONE':missed?'MISSED':blocked.length?'BLOCKED':inWindow&&cost<=18?'NOW':inWindow||untilStart<=horizon?'SOON':'LATER';
+ let score=Math.round(valuePart+contextPart+urgency-cost*.64+fitPart+gapPart+sourcePart);const bucket=t.status==='done'?'DONE':missed?'MISSED':blocked.length?'BLOCKED':inWindow&&cost<=18&&startRanges(t,Math.max(now,dayStart()),dayEnd(),data.anchors,blocked.length)[0]?.[0]===now?'NOW':inWindow||untilStart<=horizon?'SOON':'LATER';
  return{...t,cost,score,bucket,hits,match,inWindow,missed,blocked,fit:lookFit,gapFit,freeGap:gap.minutes,nextAnchor:gap.anchor,why:{value:valuePart,context:contextPart,urgency,setup:-setup*.64,time:-timePenalty*.64,dependencies:-depPenalty*.64,horizon:-horizonPenalty*.64,gap:(gapPart-gapPenalty*.64),fit:fitPart,source:sourcePart}};
 }
 function opportunity(t){return opportunityAt(t,null)}
@@ -238,18 +356,22 @@ function renderForecast(){
 
 
 function routeMetrics(ids=data.state.route,startNow=hm(data.state.now)){
- const gap=nextHardAnchor(startNow),available=gap.kind==='open'?Math.max(0,dayEnd()-startNow):gap.minutes;
+ const gap=nextHardAnchor(startNow),available=Math.min(Math.max(0,dayEnd()-startNow),gap.minutes);
  let cursor=startNow,switches=0,deadlineRisk=0,prev=null,used=0;const legs=[];
- for(const id of ids){const t=taskById(id);if(!t)continue;const dur=+t.duration||15;if(prev&&sharedContexts(prev,t).length===0)switches++;cursor+=dur;used+=dur;const late=cursor>hm(t.latest);if(late)deadlineRisk++;legs.push({id,title:t.title,end:cursor,late,shared:prev?sharedContexts(prev,t):[]});prev=t}
- const slack=available-used;return{gap,available,used,slack,fit:slack>=0&&gap.kind!=='inside',switches,deadlineRisk,legs};
+ for(const id of ids){const t=taskById(id);if(!t)continue;const dur=+t.duration||15;if(prev&&sharedContexts(prev,t).length===0)switches++;cursor=Math.max(cursor,dayStart(),hm(t.earliest))+Math.ceil(dur);used=cursor-startNow;const late=cursor>Math.min(dayEnd(),hm(t.latest));if(late)deadlineRisk++;legs.push({id,title:t.title,end:cursor,late,shared:prev?sharedContexts(prev,t):[]});prev=t}
+ const slack=available-used;return{gap,available,used,slack,fit:slack>=0&&gap.kind!=='inside'&&!deadlineRisk&&!ids.some(id=>!taskById(id)||openDeps(taskById(id)).length),switches,deadlineRisk,legs};
 }
 function proposeGapPack(){
+ ui.previewBundle=[];
  const cap=Math.max(0,3-data.state.route.length);if(cap<=0){toast('RUN full: 3/3');return}
- const now=hm(data.state.now),gap=nextHardAnchor(now),available=gap.kind==='open'?Math.max(0,dayEnd()-now):gap.minutes;if(available<=0){toast('No free gap before hard anchor');return}
- let remain=available;const picked=[],act=active();
+ const now=hm(data.state.now),gap=nextHardAnchor(now),available=gap.kind==='open'?Math.max(0,dayEnd()-now):gap.minutes;if(available<=0){render();toast('No free gap before hard anchor');return}
+ let cursor=Math.max(now,dayStart()),limit=Math.min(dayEnd(),now+available);
+ const append=t=>{if(!t)return false;const slot=startRanges(t,cursor,limit,data.anchors,openDeps(t).length)[0];if(!slot)return false;cursor=slot[0]+Math.ceil(+t.duration||15);return true};
+ for(const id of data.state.route){if(!append(taskById(id))){ui.previewBundle=[];render();toast('Current RUN does not fit this gap');return}}
+ const picked=[];
  const candidates=data.tasks.filter(t=>t.status!=='done'&&!data.state.route.includes(t.id)).map(t=>opportunity(t)).filter(t=>!['MISSED','BLOCKED'].includes(t.bucket)&&hm(t.earliest)<=now+available&&(+t.duration||15)<=available).sort((a,b)=>{const aa=(a.hits?.length||0)*7+a.score,bb=(b.hits?.length||0)*7+b.score;return bb-aa||a.cost-b.cost});
- for(const t of candidates){if(picked.length>=cap)break;const dur=+t.duration||15;if(dur<=remain){picked.push(t.id);remain-=dur}}
- ui.previewBundle=picked;render();toast(picked.length?`Previewed ${picked.length} task pack · ${available-remain}/${available}m`:'No coherent pack found');
+ for(const t of candidates){if(picked.length>=cap)break;if(append(t))picked.push(t.id)}
+ ui.previewBundle=picked;render();toast(picked.length?`Previewed ${picked.length} task pack · ${cursor-now}/${available}m`:'No coherent pack found');
 }
 function stressPreview(minutes=30){const now=clamp(hm(data.state.now)+minutes,dayStart(),dayEnd());ui.scenario={now:mh(now),contexts:[...(data.state.contexts||[])],horizon:data.state.horizon};render();toast(`Stress preview +${minutes}m · canon unchanged`)}
 function stressSummary(minutes=30){
@@ -370,5 +492,5 @@ $('#syncNowBtn').onclick=syncDeviceNow;$('#formatJson').onclick=()=>{try{$('#jso
 $('#shareCapsuleBtn').onclick=copyCapsule;$('#shareCapsuleJson').onclick=copyCapsule;$('#atlasProjectionBtn').onclick=()=>setProjection('atlas');$('#plainProjectionBtn').onclick=()=>setProjection('plain');$('#scenarioBtn').onclick=openScenario;$('#quickNewBtn').onclick=newTask;$('#quickReturnBtn').onclick=returnReceipt;$('#quickReplayBtn').onclick=replayLastReturn;$('#previewScenario').onclick=previewScenario;$('#applyScenario').onclick=applyScenario;$('#clearScenario').onclick=clearScenario;
 document.querySelectorAll('[data-mobile-view]').forEach(b=>b.addEventListener('click',()=>{ui.mobileView=b.dataset.mobileView;applyMobileViewport()}));window.addEventListener('resize',applyMobileViewport);
 window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const now=hm(data.state.now);if(e.key==='['){checkpoint('TIME');data.state.now=mh(clamp(now-15,dayStart(),dayEnd()));event('TIME','',data.state.now);render()}else if(e.key===']'){checkpoint('TIME');data.state.now=mh(clamp(now+15,dayStart(),dayEnd()));event('TIME','',data.state.now);render()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const a=ordered();if(!a.length)return;let i=Math.max(0,a.findIndex(t=>t.id===data.state.selected));i=(i+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;data.state.selected=a[i].id;ui.previewBundle=[];ui.focusChanges++;event('FOCUS',a[i].id,'keyboard');render()}else if(e.key==='Enter'&&data.state.selected)openTask(data.state.selected);else if(e.key.toLowerCase()==='c'&&data.state.selected)routeToggle(data.state.selected);else if(e.key.toLowerCase()==='p')previewBundle();else if(e.key.toLowerCase()==='x')actPreview();else if(e.key.toLowerCase()==='f'){checkpoint('LENS');data.state.lens=data.state.lens==='atlas'?'focus':'atlas';event('LENS','',data.state.lens);render()}else if(e.key.toLowerCase()==='s'){const seq=['auto','districts','parcels'],i=seq.indexOf(ui.semanticScale);ui.semanticScale=seq[(i+1)%seq.length];ui.district=null;render()}else if(e.key.toLowerCase()==='q')openScenario();else if(e.key.toLowerCase()==='g')proposeGapPack();else if(e.key.toLowerCase()==='d')stressPreview(30);else if(e.key.toLowerCase()==='v')setProjection(ui.projection==='atlas'?'plain':'atlas');else if(e.key.toLowerCase()==='u')undo();else if(e.key.toLowerCase()==='n')newTask();else if(e.key.toLowerCase()==='a')newAnchor()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')captureInterruption('hidden');else maybeOfferResume()});window.addEventListener('pagehide',()=>captureInterruption('pagehide'));const loadedCapsule=maybeLoadCapsule();sessionStart=coreSnapshot();sessionEventStart=(data.events||[]).length;render();setProjection(ui.projection);if(loadedCapsule)setTimeout(()=>toast('Capsule loaded locally · no server persistence'),80);else setTimeout(maybeOfferResume,40);if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')captureInterruption('hidden');else maybeOfferResume()});window.addEventListener('pagehide',()=>captureInterruption('pagehide'));const loadedCapsule=maybeLoadCapsule();sessionStart=coreSnapshot();sessionEventStart=(data.events||[]).length;render();setProjection(ui.projection);if(loadedCapsule)setTimeout(()=>toast('Capsule loaded locally · no server persistence'),80);else setTimeout(maybeOfferResume,40);installFit();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
