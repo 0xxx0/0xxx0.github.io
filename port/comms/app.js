@@ -65,7 +65,7 @@ async function loadSource(text,title='COMMS SPINE'){
     currentMessage:0,selectedClause:null,filter:'ALL'
   };
   state.selectedClause=state.doc.messages[0]?.clauses?.[0]?.id||null;
-  persist();hideIntake();render();
+  persist();hideIntake();render();if(new URLSearchParams(location.search).get("focus")==="1")focusLine();
 }
 function showIntake(){
   $('#titleInput').value=state.source?state.title:'';
@@ -316,17 +316,82 @@ $('#usePortObject').onclick=()=>{const p=portText();if(p)loadSource(p.text,p.tit
 $('#portBtn').onclick=()=>{const p=portText();if(p)loadSource(p.text,p.title)};
 
 addEventListener('keydown',e=>{
-  if(e.target?.matches?.('textarea,input'))return;
+  if(focusPanel.open||e.target?.matches?.('textarea,input'))return;
   if(e.key==='ArrowLeft'){e.preventDefault();jumpMessage(state.currentMessage-1)}
   else if(e.key==='ArrowRight'){e.preventDefault();jumpMessage(state.currentMessage+1)}
   else if(/^[1-6]$/.test(e.key)){const kinds=['ASK','PROMISE','DECISION','WAITING','CONSTRAINT','NOTE'];addMark(kinds[Number(e.key)-1])}
   else if(e.key.toLowerCase()==='n')showIntake();
 });
 
+
+// One projection of the existing source cursor. The original draft node moves with it.
+const focusPanel=document.createElement('dialog'),draftNode=$('#draft'),slot=document.createComment('draft home')
+draftNode.before(slot)
+focusPanel.id='oneTurn'
+focusPanel.setAttribute('aria-label','Read and draft')
+focusPanel.innerHTML=`<style>
+#oneTurn{width:min(100vw,680px);height:100dvh;max-height:100dvh;max-width:100vw;padding:clamp(10px,3vw,22px);background:var(--bg);color:var(--ink);border:0;overflow:auto;margin:auto}
+#oneTurn[open]{display:grid;grid-template-rows:auto minmax(55px,1fr) auto auto minmax(60px,1fr);gap:9px}
+#oneTurn::backdrop{background:#040708ee}html:has(#oneTurn[open]){overflow:hidden}
+#oneTurn div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#oneTurn button{font-size:14px;min-height:44px;padding:6px 9px}
+#oneTurn strong{color:var(--cool);overflow-wrap:anywhere;font-size:14px}
+#oneTurn blockquote{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(18px,3vw,24px)/1.45 Georgia,serif;margin:0;padding:14px;border-left:3px solid var(--cool);background:var(--panel2)}
+#oneTurn label{color:var(--gold);font-size:14px}
+#oneTurn #draft{display:block;min-height:0;width:100%;height:100%;resize:none;font:16px/1.45 system-ui}
+</style><div><strong id="lineWho"></strong><button id="expandLine">Expand</button></div>
+<blockquote tabindex="0" id="lineText"></blockquote>
+<div><button id="linePrev">Previous</button><button id="lineQuote">Copy quote</button><button id="lineNext">Next</button></div>
+<label for="draft">Your draft · <span id="lineFeedback" role="status">nothing sent</span></label>`
+document.body.append(focusPanel)
+const fold=document.createElement('button')
+fold.textContent='Focus'
+$('#speaker').parentElement.prepend(fold)
+function lineAt(step){
+ let i=state.currentMessage,m=currentMessage(),c=currentClause()
+ if(!m||!c)return null
+ let j=m.clauses.indexOf(c)+step
+ if(m.clauses[j])return [i,m.clauses[j].id]
+ for(i+=step;step&&state.doc.messages[i];i+=step){
+ const cs=state.doc.messages[i].clauses
+ if(cs.length)return [i,cs[step>0?0:cs.length-1].id]
+ }
+ return null
+}
+function showLine(){
+ const m=currentMessage(),c=currentClause()
+ if(!c)return
+ $('#lineWho').textContent=(state.title==='COMMS SPINE DEMO'?'DEMO · ':'')+m.speaker+' · '+c.id+' · '+c.start+'–'+c.end
+ $('#lineText').textContent=state.doc.source.slice(c.start,c.end)
+ $('#lineText').scrollTop=0
+ $('#linePrev').disabled=!lineAt(-1);$('#lineNext').disabled=!lineAt(1)
+ $('#lineFeedback').textContent='nothing sent'
+}
+function focusLine(){
+ if(!currentClause()||focusPanel.open)return
+ const u=new URL(location.href);u.searchParams.set("focus","1");history.replaceState(history.state,"",u);focusPanel.append(draftNode);showLine();focusPanel.showModal()
+}
+fold.onclick=focusLine
+for(const [id,n] of [['#linePrev',-1],['#lineNext',1]])$(id).onclick=()=>{
+ const to=lineAt(n);if(to){jumpMessage(...to);showLine()}
+}
+$('#lineQuote').onclick=async()=>{
+ const c=currentClause(),m=currentMessage()
+ const q=m.speaker+' · '+state.sourceId+' / '+c.id+' ['+c.start+','+c.end+')\n'+state.doc.source.slice(c.start,c.end)
+ try{await navigator.clipboard.writeText(q);$('#lineFeedback').textContent='quote copied'}catch{$('#lineFeedback').textContent='copy blocked · select text above'}
+}
+$('#expandLine').onclick=()=>focusPanel.close()
+focusPanel.onclose=()=>{
+ slot.after(draftNode);renderCompose()
+ const u=new URL(location.href);u.searchParams.delete('focus');history.replaceState(history.state,'',u)
+ const selected=$('#clauses .on');if(selected){selected.focus();selected.scrollIntoView({block:'center'})}
+}
+
 const params=new URLSearchParams(location.search),session=sessionStorage.getItem(SESSION),pinned=localStorage.getItem(PINNED);
 if(session)restore(session);else if(params.get('resume')==='1'&&pinned)restore(pinned);
 updatePortButtons();
 if(params.get('demo')==='1'&&!state.doc)loadSource(demoConversation(),'COMMS SPINE DEMO');else render();
+if(state.doc&&params.get('focus')==='1')focusLine();
 window.CommsSpine={
   version:'0.1',
   state:()=>({sourceId:state.sourceId,title:state.title,doc:state.doc,signals:signals(),draft:state.draft,coverageLinks:[...state.coverageLinks]}),
