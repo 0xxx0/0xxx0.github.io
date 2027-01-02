@@ -32,21 +32,29 @@ footer button{font-size:15px}
 #jump{font-weight:600}
 #note{font-size:14px}
 @media(max-width:365px){.row button{font-size:14px;padding:6px}header b{font-size:21px}.place{font-size:11px}#pair button{font-size:16px;padding:7px}}
+dialog{background:var(--paper,#f6f1e5);color:#242b28;border:1px solid;width:min(94vw,480px);max-height:92dvh;padding:16px}dialog::backdrop{background:#15201cc7}dialog textarea{box-sizing:border-box;width:100%;font:16px/1.4 system-ui;border:1px solid #877f70;background:#fffdf6;color:inherit;padding:8px;resize:vertical}dialog p{margin:8px 0;overflow-wrap:anywhere}dialog h2{font:24px Georgia;margin:0}#fromCue{color:#285772}#toCue{color:#913118}#review{border-block:1px solid #948972;margin-block:12px}#passError{color:#90351d}#pairActions button{padding-inline:4px}dialog .row{flex-wrap:wrap}
 </style>
 <main><header><b>ATLAS</b><button id=compare>Compare</button><button id=toggle>List</button></header>
 <div id=map></div><div id=list hidden></div><p id=hint aria-live=polite></p>
-<section><div id=pair hidden></div><div id=pairActions class=row hidden><button id=swap>Swap</button><button id=pairPrint class=main>Print pair</button><button id=pairSvg>SVG</button></div><div id=single><div class=row><small id=title1></small><button id=edit>Edit</button></div>
+<section><div id=pair hidden></div><div id=pairActions class=row hidden><button id=swap>Swap</button><button id=pairPrint class=main>Print pair</button><button id=pass>Pass pair</button></div><div id=single><div class=row><small id=title1></small><button id=edit>Edit</button></div>
 <textarea id=cue rows=3 maxlength=72 aria-label="Next action" readonly></textarea>
 <div class=row><button class=main id=linker>Link next</button><button id=jump hidden></button><button id=finish>Done</button></div></div></section>
 <footer><details><summary>Paper &amp; backup</summary>
 <p>Compare holds the first place while you choose another. Tap either card to keep just that place. Links stay unchanged. Print pair puts only those two leaves on the page.</p>
 <p>Each place holds one short cue. Edit to replace an example. Link it to another place, then follow the arrow when you’re ready. A place can have one outgoing link. Loops are welcome.</p>
-<button id=printBtn>Print A4</button><button id=svgBtn>Save SVG</button><button id=backup>Save copy</button>
+<button id=pairSvg>Pair SVG</button><button id=printBtn>Print A4</button><button id=svgBtn>Save SVG</button><button id=backup>Save copy</button>
 <p>Print landscape at actual size with headers off. Save copy makes a self-contained snapshot of your current cues. Each copy has its own local storage.</p><details id=note><summary>Design &amp; evidence · 02 Jan 2027</summary>
+<p>Pass pair · 2 Jan. The same two addresses drive the painting, printed leaves and editable message. Swap changes reading order. Passing a pair creates no route. A reply may replace one cue and reopen that place. Preview checks both original texts and completion marks, even after Swap. Undo lasts until reload or another change. Copy sends nothing by itself.</p>
+<p>Try a photo and a measurement. Hold “Photograph the joint” beside “Check clearance”. Change only the first to “Include a ruler in the plane of the joint.” Would that photo answer the second question? If depth matters, a second view may still be needed.</p>
+<p>Design sources · <a href="https://doi.org/10.1016/0364-0213(94)90007-8">Kirsh and Maglio</a> on rearranging to think, and <a href="https://www.inkandswitch.com/project/patchwork/">Patchwork</a> on trying alternatives. Whether passing a pair reduces re-explanation remains untested.</p>
 <p>Eight addresses come from Living Painting. The background and icons come from Semantic Painting v0.8. The older fan controlled how much was visible. Here you can hold two places together, even when neither leads to the other. The same numbers carry onto paper.</p>
 <p>Try 05 Output and 04 Hands. Check the 50 mm line before cutting. Compare the two loose, then pivoted. Keep the pin only if it helps you switch with one hand. Paper handling and recall remain untested.</p>
 <p>Drafts stay in this browser when storage is available. Save copy exports a snapshot with all eight cues in plain text. The earlier private site has separate storage.</p>
-<p><a href="https://doi.org/10.1016/j.displa.2026.103618">Interruption study</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/32324036/">Visual comparison</a> · <a href="https://www.clevelandart.org/art/1916.366">Brisé fan</a> · <a href="/artifacts/">Field Index</a></p></details></details><button id=undo hidden>Undo</button></footer><p id=status1 role=status></p></main><div id=sheet></div>
+<p><a href="https://doi.org/10.1016/j.displa.2026.103618">Interruption study</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/32324036/">Visual comparison</a> · <a href="https://www.clevelandart.org/art/1916.366">Brisé fan</a> · <a href="/artifacts/">Field Index</a></p></details></details><button id=undo hidden>Undo</button></footer><p id=status1 role=status></p></main><dialog id=handoff aria-labelledby=passTitle><div class=row><h2 id=passTitle>Pass pair</h2><button id=dismiss>Close</button></div>
+<p>Only these two cues travel. Copy into chat, or edit the proposed wording here.</p>
+<textarea rows=6 id=packet aria-label="Pair and proposed change" spellcheck=false></textarea>
+<div class=row><button id=copyPair>Copy pair</button><button id=preview class=main>Preview reply</button></div>
+<p id=passError role=status></p><div hidden id=review><p id=fromCue></p><p id=toCue></p><button id=adopt class=main>Use this cue</button></div></dialog><div id=sheet></div>
 <script>
 const $=s=>document.getElementById(s),E=(tag,o)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in o)e.setAttribute(k,o[k]);return e}
 function landmark(g,b,x,y,s=1,active=false){const c=active?'var(--red)':'var(--ink)',st={stroke:c,'stroke-width':1.1,fill:'none'};const grp=E('g',{transform:`translate(${x} ${y}) scale(${s})`,opacity:active?1:.72});
@@ -75,7 +83,7 @@ else {let here=d.i;d.i=d.next[here]??((here+1)%8);d.pin=here}
 render()}
 $('swap').onclick=()=>{let before=d.pin;d.pin=d.i;d.i=before;render()}
 function showPair(){
- let on=pairOpen()
+ let on=pairOpen();$('pairSvg').hidden=!on
  $('compare').textContent=on?'Close pair':'Compare'
  $('compare').setAttribute('aria-pressed',on)
  $('compare').hidden=editing||linking
@@ -120,7 +128,7 @@ $('linker').textContent=linking?'Cancel':j==null?'Link next':'Change link'
 $('jump').hidden=j==null||editing;$('jump').textContent=linking?'Unlink':'→ '+names[j]
 $('finish').textContent=d.done[a]?'Reopen':'Done';$('finish').hidden=linking||editing;$('linker').hidden=editing
 showPair()
-$('undo').hidden=!prior||editing||pairOpen()||linking
+$('undo').hidden=!prior||editing||linking
 if(!pairOpen())$('cue').style.height=editing?'100px':'auto'
 if(!editing&&!pairOpen())$('cue').style.height=Math.max(58,$('cue').scrollHeight+3)+'px'
 save()}
@@ -130,7 +138,7 @@ $('toggle').onclick=()=>{if(editing)commit();d.plain=!d.plain;render();if(d.plai
 $('linker').onclick=()=>{linking=!linking;render()}
 $('jump').onclick=()=>{if(linking){checkpoint();d.next[d.i]=null;linking=false}else d.i=d.next[d.i];render()}
 $('finish').onclick=()=>{checkpoint();d.done[d.i]=!d.done[d.i];render()}
-$('undo').onclick=()=>{d=JSON.parse(prior);editing=linking=false;$('undo').hidden=true;render()}
+$('undo').onclick=()=>{d=JSON.parse(prior);prior=null;editing=linking=false;$('undo').hidden=true;render()}
 function sheet(pair=false){
 let s='<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="sans-serif" fill="#242b28">'
 let txt=(x,y,t,z=3,c='#242b28')=>'<text x="'+x+'" y="'+y+'" font-size="'+z+'" fill="'+c+'">'+esc(t)+'</text>'
@@ -157,6 +165,49 @@ function download(name,s,type){let a=document.createElement('a');a.href=URL.crea
 $('svgBtn').onclick=()=>{update();download('Atlas-Fan.svg',sheet(),'image/svg+xml')}
 $('printBtn').onclick=()=>{printTwo=false;update();window.print()}
 $('backup').onclick=()=>{update();let h=document.documentElement.cloneNode(true);for(let id of ['sheet','map','list','pair'])h.querySelector('#'+id).replaceChildren();h.querySelector('#undo').hidden=true;h.querySelectorAll('details').forEach(e=>e.open=false);let script=h.querySelector('script');script.textContent=script.textContent.replace(/^let d=.*$/m,()=> 'let d='+JSON.stringify({...d,key:Date.now()}).replaceAll('<','\\u003c'));download('Atlas-snapshot.html','<!doctype html>'+h.outerHTML,'text/html')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pairOpen())closePair(d.pin);else if(linking){linking=false;render()}else if(editing){delete d.draft;editing=false;render();$('edit').focus()}}})
+document.addEventListener('keydown',e=>{if($('handoff').open)return;if(e.key==='Escape'){if(pairOpen())closePair(d.pin);else if(linking){linking=false;render()}else if(editing){delete d.draft;editing=false;render();$('edit').focus()}}})
+// Two-address, data-only proposal. No arbitrary paths or instructions are interpreted.
+const held=i=>[i+1,names[i],d.cues[i],!!d.done[i]]
+function offer(){
+ return {atlas:1,pair:[held(d.pin),held(d.i)],place:d.i+1,replace:""}
+}
+function validate(){
+ const x=JSON.parse($('packet').value)
+ if(!pairOpen()||x?.atlas!==1||!Array.isArray(x.pair)||x.pair.length!==2||
+ ![d.pin,d.i].every(i=>x.pair.some(r=>JSON.stringify(r)===JSON.stringify(held(i)))))throw Error('Pair changed. Reopen Pass pair for the current cues.')
+ if(![d.pin+1,d.i+1].includes(x.place))throw Error('Choose a place in this pair.')
+ let i=x.place-1,v=typeof x.replace==='string'?x.replace.trim().replace(/\s+/g,' '):''
+ if(!v||v.length>72||v===d.cues[i])throw Error('Set replace to a different cue of 1–72 characters.')
+ return {i,v}
+}
+let staged
+function clearPass(){staged=null;$('review').hidden=true;$('passError').textContent='';$('fromCue').textContent=$('toCue').textContent=''}
+$('pass').onclick=()=>{clearPass();$('packet').value=JSON.stringify(offer(),null,0);$('handoff').showModal();$('dismiss').focus()}
+$('dismiss').onclick=()=>$('handoff').close()
+$('handoff').onclose=()=>{clearPass();$('packet').value=''}
+$('packet').oninput=clearPass
+$('copyPair').onclick=async()=>{
+ const t='Suggest one concrete improvement to either cue. Return only this JSON, preserving pair exactly. Set place to its number and replace to at most 72 characters. '+JSON.stringify(offer())
+ try{await navigator.clipboard.writeText(t);$('passError').textContent='Copied. Paste the reply over the text above.'}
+ catch{$('packet').select();$('passError').textContent='Copy the selected pair manually.'}
+}
+function inspectReply(apply){
+ try{
+ const {i,v}=validate()
+ if(apply){
+ if(staged!==$('packet').value)throw Error('Preview this change first.')
+ let stored
+ try{stored=localStorage.getItem(key)}catch{}
+ if(stored&&stored!==JSON.stringify(d))throw Error('Another tab changed Atlas. Reload before accepting.')
+ checkpoint();d.cues[i]=v;d.done[i]=false;$('handoff').close();render();$('undo').focus();return
+ }
+ staged=$('packet').value;$('passError').textContent=''
+ $('fromCue').textContent='Current · '+label(i)+' · '+d.cues[i]
+ $('toCue').textContent='Proposed · '+v+(d.done[i]?' (reopens this place)':'')
+ $('review').hidden=false
+ }catch(e){clearPass();$('passError').textContent=e instanceof SyntaxError?'Paste just the JSON object.':e.message}
+}
+$('preview').onclick=()=>inspectReply(false)
+$('adopt').onclick=()=>inspectReply(true)
 render()
 </script></html>
