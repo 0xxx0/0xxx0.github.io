@@ -28,7 +28,7 @@ export function parseConversation(input){
     const m=line.match(marker),lineStart=offset,lineEnd=offset+line.length;
     if(m){
       if(current)pushMessage(messages,source,current.speaker,current.start,lineStart);
-      const prefixLen=line.indexOf(m[2]);
+      const prefixLen=line.length-m[2].length;
       current={speaker:m[1],start:lineStart+Math.max(0,prefixLen)};
     }else if(!current&&line.trim()){
       current={speaker:'UNKNOWN',start:lineStart};
