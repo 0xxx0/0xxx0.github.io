@@ -469,11 +469,7 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
 <section class="wo" id="workedOn" aria-label="what was worked on">
   <div class="woHead"><b>WHAT WAS WORKED ON</b><span class="tiny" id="woMeta">reading the registry…</span></div>
   <ol class="woList" id="woList"><li class="woNone">—</li></ol>
-  <div class="woFoot" aria-label="Work directly">
-    <a class="woGo" href="./port/comms/?focus=1&amp;demo=1">COMMS · read &amp; draft</a>
-    <a class="woGo" href="./forward-field-proof/triangle/bench/?fit">TRIANGLE · fit a desk</a>
-    <a class="woGo" href="./artifacts/works/atlas.html">ATLAS · compare two places</a>
-  </div>
+  
   <details><summary style="cursor:pointer;padding:12px 0;color:var(--mut)">Play &amp; inspect the field</summary><div class="woFoot">
     <a class="woGo" href="./field-index/">◈ THE PATTERN — the memory field (play)</a>
     <a class="woGo" href="./rsvp/">◎ THE RING — read a source as a game you can lose</a>
@@ -603,6 +599,18 @@ html[data-field-words][data-field-bar-pane="browse"]:not([data-instrument="1"]) 
   <span class="syncLocal"><b>φ</b> <span id="syncFocus">/</span></span>
   <span id="syncRepo">HEAD —</span>
 </div>
+<style>
+#fieldDirect{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 auto 12px;max-width:660px}
+#fieldDirect a{padding:7px 1px;text-align:center;font:600 12px/1.4 monospace;letter-spacing:.07em;color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+#fieldDirect small{display:block;font:normal 11px/1.4 system-ui;letter-spacing:0;opacity:.8}
+#fieldDirect a:is(:hover,:focus-visible){background:rgba(128,128,128,.16)}
+html[data-instrument="1"] #fieldDirect{display:none}
+</style>
+<nav id="fieldDirect" aria-label="Work directly">
+    <a href="./port/comms/?focus=1&amp;demo=1">COMMS<small>read &amp; draft</small></a>
+    <a href="./forward-field-proof/triangle/bench/?fit">TRIANGLE<small>fit a desk</small></a>
+    <a href="./artifacts/works/atlas.html">ATLAS<small>compare places</small></a>
+  </nav>
 <section id="tower" aria-labelledby="tower-title">
   <h2 id="tower-title">FIELD INDEX / RING TOWER</h2>
   <div class="tw-stage" title="tap a ring to turn it · arrows turn · U unwraps">
