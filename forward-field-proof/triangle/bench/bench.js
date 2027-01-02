@@ -8,6 +8,7 @@
   const embedded = parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
   let sourceBinding = null, lastSentState = '';
   function send(type, payload = {}) { if (embedded) parent.postMessage({type, ...payload}, location.origin); }
+  if (!embedded && new URLSearchParams(location.search).has('fit')) return;
   if (embedded) document.body.classList.add('embedded');
   const uid = prefix => prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7);
   function sample() {

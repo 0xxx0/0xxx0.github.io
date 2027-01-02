@@ -55,3 +55,29 @@ body.has-handoff #lensDock{border-left:3px solid #72bce7}
   body.lab-open .mainGrid{grid-template-columns:1fr}
 }
 
+
+#focusReader{display:none}
+body.reading-table:not(.lab-open) .shell{display:grid;width:min(660px,100%);grid-template-rows:auto minmax(0,1fr);height:100dvh;padding:16px 16px max(26px,env(safe-area-inset-bottom));gap:12px;margin:auto}
+body.reading-table:not(.lab-open) .shell>:not(#focusReader):not(#lensDock),body.reading-table:not(.lab-open) #lensDock>:not(.dockTop),body.reading-table:not(.lab-open) .dockTop>div:first-child>*{display:none!important}
+body.reading-table:not(.lab-open) .dockTop>div:first-child:after{content:'SCALE LENS';font:600 12px monospace;letter-spacing:.1em}
+body.reading-table:not(.lab-open) #lensDock{border:0;border-bottom:1px solid #394448;background:transparent;padding:0}
+body.reading-table:not(.lab-open) .dockTop{display:flex;flex-direction:row;justify-content:space-between;padding:0 0 10px;align-items:center}
+body.reading-table:not(.lab-open) .dockActions button{font-size:13px;min-height:44px}
+body.reading-table:not(.lab-open) #focusReader{display:grid;min-height:0;min-width:0;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;align-content:start}
+#focusReader .focusHeader,#focusRows button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left}
+.focusHeader{color:#bfcad2;font:14px monospace}
+#readSource{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rowCount{white-space:nowrap}
+#focusValue{color:#cefa97;font:550 clamp(24px,6vh,56px)/1.15 system-ui;max-height:18vh;overflow:auto;letter-spacing:-.04em;overflow-wrap:anywhere}
+#focusRows{overflow:auto;position:relative;min-width:0}
+#focusRows button{width:100%;border:0;border-top:1px solid #334049;background:none;color:#b3c1c7;min-height:48px;font:14px monospace;white-space:normal;overflow-wrap:anywhere}
+#focusRows button[aria-pressed=true]{color:#cefa97;background:#1c271c;border-left:3px solid currentColor}
+#focusRows b{max-width:65%;text-align:right}
+.focusControls{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:5px}
+.focusControls button{min-height:46px;border:1px solid #435459;font:13px monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-height:550px){body.reading-table:not(.lab-open) .shell{padding:6px 12px 12px}body.reading-table:not(.lab-open) #focusReader{gap:4px}}
+
+#focusKey{color:#bccbd2;font:13px monospace;overflow-wrap:anywhere;max-height:3em;overflow:auto}
+#focusRows .compareVal{position:relative;min-height:70px;padding-bottom:18px}
+.compareVal i{height:4px;position:absolute;bottom:9px}
+.compareVal:after{content:'';position:absolute;bottom:4px;height:14px;width:1px;background:#a7afb6;left:50%}
+body.reading-table:not(.lab-open) .shell{padding-bottom:max(48px,env(safe-area-inset-bottom))}

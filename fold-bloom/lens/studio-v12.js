@@ -34,7 +34,7 @@ function jumpNode(id,subject='jump'){const n=map.get(id);if(!n)return;const lid=
 function setScope(n,subject='scope'){n=clamp(n,0,8);if(n===scope)return;transact('⇢',subject,()=>{scope=targetScope=n},DOMAINS[domain][n])}
 function setDomain(d){if(d===domain)return;transact('↔','project anchor',()=>domain=d,d)}
 function moveGroup(delta){const gs=groups(),cur=currentGroup(),i=gs.findIndex(g=>g.id===cur?.id),nx=gs[clamp(i+delta,0,gs.length-1)];if(nx&&nx.id!==cur?.id)transact('⊙',delta<0?'previous sibling':'next sibling',()=>selected=nx.start,nx.label)}
-function syncHash(){if(!graph||!leaves[selected])return;const q=new URLSearchParams({focus:leaves[selected].id,domain,scope:String(scope)});history.replaceState(null,'',location.pathname+location.search+'#'+q)}
+function syncHash(){if(!graph||!leaves[selected])return;const q=new URLSearchParams({focus:leaves[selected].id,domain,scope:String(scope)});history.replaceState(history.state,'',location.pathname+location.search+'#'+q)}
 function applyHash(){if(!location.hash||!graph)return;const q=new URLSearchParams(location.hash.slice(1)),id=q.get('focus'),d=q.get('domain'),s=Number(q.get('scope'));if(d&&DOMAINS[d])domain=d;if(Number.isFinite(s)&&q.has('scope'))scope=targetScope=clamp(s,0,8);const i=leaves.findIndex(a=>a.id===id);if(i>=0)selected=i}
 function renderOps(){const b=$('#ops');b.innerHTML='';OPS.forEach(([s,n])=>{const x=document.createElement('button');x.textContent=s+' '+n;x.classList.toggle('on',activeOp===s);x.onclick=()=>transact(s,'operator',()=>activeOp=s,n);b.appendChild(x)})}
 function renderDomains(){const b=$('#domains');b.innerHTML='';Object.keys(DOMAINS).forEach(d=>{const x=document.createElement('button');x.textContent=d;x.classList.toggle('on',domain===d);x.onclick=()=>setDomain(d);b.appendChild(x)})}
@@ -51,6 +51,56 @@ function sharedLensStateSnapshot(){const snap=spatialSnapshot();if(!snap||!windo
 function returnTarget(){if(graph&&leaves.length){const a=address();if(a?.returnAddress)return a.returnAddress}return inboundLensState?.returnAddress||'/'}
 function returnToCaller(){location.href=returnTarget()}
 function setLab(open){labOpen=!!open;document.body.classList.toggle('lab-open',labOpen);const b=$('#labToggle');if(b){b.setAttribute('aria-pressed',String(labOpen));b.textContent=labOpen?'LAB ×':'LAB +'}}
+// Scale, record and cell all read the original Studio graph. A change of
+// aperture keeps the same leaf. Sibling rows keep the same field.
+const reader=document.createElement('section');
+reader.id='focusReader';
+reader.innerHTML=`<div class="focusHeader"><span id="readSource"></span><span id="rowCount"></span></div>
+<div><div id="focusKey"></div><div id="focusValue"></div></div><div id="focusRows"></div>
+<div class="focusControls"><button id="prevRecord" aria-label="Previous record">←</button>
+<button id="zoomRecord"></button><button id="nextRecord" aria-label="Next record">→</button></div>`;
+$('#lensDock').after(reader);
+function renderReader(){
+ const a=leaves[selected], row=domain==='DATADISC'&&a&&ancestorFor(a,3);
+ const show=!!(inboundLensState?.meta?.compareField&&row&&a.kind==='CELL'&&graph.source.format==='json');
+ document.body.classList.toggle('reading-table',show);
+ if(!show)return;
+ const records=groups(3),r=records.findIndex(g=>selected>=g.start&&selected<=g.end);
+ if(r<0)return;
+ const cells=records[r].items, column=selected-records[r].start;
+ $('#readSource').textContent=$('#dockObject').textContent;
+ $('#rowCount').textContent=(r+1)+' / '+records.length;
+ const value=n=>n.value==null?'—':String(n.value)||'—';
+ $('#focusKey').textContent=(column?value(cells[0])+'  /  ':'')+a.label;
+ $('#focusValue').textContent=value(a);
+ $('#focusValue').setAttribute('aria-live','polite');
+ const list=$('#focusRows');
+ list.replaceChildren();
+ const numeric=scope>=4 && records.every(rec=>typeof rec.items[column]?.value==='number');
+ const scale=numeric?Math.max(1,...records.map(rec=>Math.abs(rec.items[column].value))):1;
+ const line=(name,val,on,act)=>{
+   const n=Number(val);
+   const btn=document.createElement('button'), b=document.createElement('b'),label=document.createElement('span');
+   b.textContent=val;label.textContent=name;btn.append(label,b);btn.setAttribute('aria-pressed',String(on));
+   if(numeric){
+     const bar=document.createElement('i');
+     bar.style.width=(Math.abs(n)/scale*48)+'%';bar.style[n<0?'right':'left']='50%';
+     bar.style.background=n<0?'#ffa78e':'#91d2ff';btn.append(bar);btn.classList.add('compareVal');
+   }
+   btn.onclick=()=>{act();$('#focusRows [aria-pressed=true]')?.focus({preventScroll:true})};list.append(btn)
+ };
+ if(scope>=4){
+   records.forEach((rec,i)=>{const cell=rec.items[column];if(cell)line(value(rec.items[0]),value(cell),i===r,()=>transact('⊙','read record',()=>{selected=rec.start+column;scope=targetScope=3}))});
+ }else cells.forEach((cell,i)=>line(cell.label,value(cell),cell===a,()=>transact('⊙','read cell',()=>{selected=records[r].start+i;scope=targetScope=0})));
+ const chosen=list.querySelector('[aria-pressed=true]');
+ if(chosen)list.scrollTop=Math.max(0,chosen.offsetTop-list.clientHeight/2);
+ $('#zoomRecord').textContent=scope>=4?'Inspect '+value(cells[0]):('Compare · '+a.label);
+ $('#zoomRecord').onclick=()=>setScope(scope>=4?3:4,'compare field');
+ for(const [sel,step] of [['#prevRecord',-1],['#nextRecord',1]]){
+   const target=records[r+step];$(sel).disabled=!target;
+   $(sel).onclick=()=>{if(target)transact('↔','same field',()=>selected=target.start+Math.min(column,target.items.length-1))};
+ }
+}
 function renderDock(){
   if(!graph||!leaves.length)return;
   const a=leaves[selected],addr=address(a),s=sharedLensStateSnapshot(),upstream=inboundLensState?.lensStack||s?.meta?.upstreamLensStack||[];
@@ -71,17 +121,27 @@ function renderDock(){
 }
 function notifySpatial(){if(typeof window!=='undefined'&&window.ScaleLensSpatialAPI)window.dispatchEvent(new CustomEvent('scale-lens:state',{detail:spatialSnapshot()}))}
 function notifyLensState(){const s=sharedLensStateSnapshot();if(s)window.dispatchEvent(new CustomEvent('lens-state:state',{detail:s}))}
-function renderAll(){renderOps();renderDomains();renderScopes();renderAddress();renderSpec();renderSchema();renderIso();renderMetrics();renderReceipts();renderDock();notifySpatial();notifyLensState()}
+function renderAll(){renderOps();renderDomains();renderScopes();renderAddress();renderSpec();renderSchema();renderIso();renderMetrics();renderReceipts();renderDock();renderReader();notifySpatial();notifyLensState()}
 function search(q){q=String(q).trim().toLowerCase();if(!q||!graph)return[];const exact=q.match(/\/object\/([^/?#]+)/)?.[1];if(exact&&map.has(exact))return[map.get(exact)];return graph.nodes.filter(n=>n.id.toLowerCase().includes(q)||String(n.label).toLowerCase().includes(q)||String(n.value??'').toLowerCase().includes(q)||String(n.provenance?.pointer||'').toLowerCase().includes(q)).slice(0,10)}
 function renderResults(rs){const b=$('#results');b.innerHTML='';rs.forEach(n=>{const x=document.createElement('button');x.className='result';x.innerHTML=`<b>${esc(n.kind)}</b><span>${esc(n.label)}</span><small>${esc(n.id)}</small>`;x.onclick=()=>jumpNode(n.id,'address search');b.appendChild(x)})}
-function load(text,name){try{graph=parseSource(text,name);map=new Map();leaves=[];selected=0;domain=graph.source.format==='text'?'TEXT':'DATADISC';scope=targetScope=graph.source.format==='text'?1:3;indexGraph();if(graph.source.primaryCanonicalId){const upstreamIndex=leaves.findIndex(a=>a.canonicalOwnerId===graph.source.primaryCanonicalId);if(upstreamIndex>=0)selected=upstreamIndex}applyHash();receipt('⊙','parse',`${name} · ${leaves.length} typed atoms`);syncHash();renderAll()}catch(e){console.error(e);alert('Parse failed: '+e.message)}}
+function load(text,name,carried=false){try{
+ const parsed=parseSource(text,name);
+ if(!carried && inboundLensState){
+   inboundLensState=null;document.body.classList.remove('has-handoff','reading-table');
+   const {lensVisit,...rest}=history.state||{};history.replaceState(rest,'',location.pathname+location.search)
+ }
+ graph=parsed;map=new Map();leaves=[];selected=0;domain=graph.source.format==='text'?'TEXT':'DATADISC';scope=targetScope=graph.source.format==='text'?1:3;indexGraph();if(graph.source.primaryCanonicalId){const upstreamIndex=leaves.findIndex(a=>a.canonicalOwnerId===graph.source.primaryCanonicalId);if(upstreamIndex>=0)selected=upstreamIndex}if(carried && !location.hash && inboundLensState?.meta?.compareField){
+ const col=leaves.findIndex(n=>n.label===inboundLensState.meta.compareField);
+ if(col>=0){selected=col;scope=targetScope=4}
+}
+applyHash();receipt('⊙','parse',`${name} · ${leaves.length} typed atoms`);syncHash();renderAll()}catch(e){console.error(e);alert('Parse failed: '+e.message)}}
 function drawLevel(level,alpha){const gs=groups(level),cx=cv.width/2,cy=cv.height/2,r=Math.min(cv.width,cv.height)*.32;ctx.save();ctx.globalAlpha=alpha;gs.slice(0,180).forEach((gr,i)=>{const a=-Math.PI/2+i/Math.max(1,gs.length)*Math.PI*2,rr=r+(gr.hash%31)-15,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr,rad=4+Math.log2(gr.count+1)*3;ctx.fillStyle=`hsla(${gr.hash%360},72%,68%,.78)`;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();if(selected>=gr.start&&selected<=gr.end){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,rad+6,0,Math.PI*2);ctx.stroke()}});ctx.restore()}
 function draw(){ctx.fillStyle='#05070b';ctx.fillRect(0,0,cv.width,cv.height);displayScope+=(targetScope-displayScope)*.14;const lo=Math.floor(displayScope),hi=Math.min(8,lo+1),f=displayScope-lo;drawLevel(lo,1-f);if(hi!==lo)drawLevel(hi,f);ctx.fillStyle='rgba(255,255,255,.88)';ctx.textAlign='center';ctx.font='15px ui-monospace';ctx.fillText(`${activeOp} ${DOMAINS[domain][scope]}`,cv.width/2,cv.height/2);ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='11px ui-monospace';ctx.fillText('click group · vertical drag / wheel = scale · anchor survives',cv.width/2,cv.height/2+22);$('#hud').textContent=`${graph?.source.format?.toUpperCase()||'—'} · ${domain} · ${leaves.length} atoms · ${groups().length} groups`;requestAnimationFrame(draw)}
 function canvasSelect(e){if(!leaves.length)return;const rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)*cv.width/rect.width,y=(e.clientY-rect.top)*cv.height/rect.height,gs=groups(),cx=cv.width/2,cy=cv.height/2,r=Math.min(cv.width,cv.height)*.32;let best=null,bd=Infinity;gs.forEach((gr,i)=>{const a=-Math.PI/2+i/Math.max(1,gs.length)*Math.PI*2,rr=r+(gr.hash%31)-15,gx=cx+Math.cos(a)*rr,gy=cy+Math.sin(a)*rr,d=(gx-x)**2+(gy-y)**2;if(d<bd){bd=d;best=gr}});if(best)transact('⊙','canvas select',()=>selected=best.start,best.label)}
 $('#sample').onclick=()=>{const sample={session:'dayline-demo',events:Array.from({length:18},(_,i)=>({id:'evt-'+String(i+1).padStart(3,'0'),time:`${8+Math.floor(i/4)}:${String((i%4)*15).padStart(2,'0')}`,kind:['observe','make','test','return'][i%4],project:['house','code','cats'][i%3],value:(i*7)%13,ok:i%5!==0}))};const t=JSON.stringify(sample,null,2);$('#text').value=t;load(t,'dayline-sample.json')};
 $('#sampleIntake').onclick=()=>{const sample={meta:{schema:'poly.ingress/v0.4',title:'G2 synthetic fixture'},state:{now:'11:10',contexts:[],horizon:180,route:[]},tasks:[],anchors:[],observations:[{id:'o:fixture-alpha-g2',kind:'observation',title:'synthetic fixture present',contexts:['lab'],tags:['g2'],refs:[],notes:'release-safe synthetic interoperability fixture',source:{raw:'[obs] synthetic fixture present @lab #g2 at:11:10 // release-safe synthetic interoperability fixture',evidence:[{field:'kind',token:'[obs]',value:'observation'},{field:'observedAt',token:'at:11:10',value:'11:10'},{field:'context',token:'@lab',value:'lab'},{field:'tag',token:'#g2',value:'g2'}],warnings:[]},observedAt:'11:10'}],claims:[],measurements:[],events:[{id:'event:g2:add',type:'ingress.add',at:'2026-09-18T18:00:00+08:00',patchId:'patch:g2',entityId:'o:fixture-alpha-g2',entityKind:'observation'}],ingressReceipts:[{protocol:'poly.ingress/v0.4',patchId:'patch:g2',baseHash:'synthetic-base',resultHash:'synthetic-result',appliedAt:'2026-09-18T18:00:00+08:00',source:{kind:'capture',raw:'[obs] synthetic fixture present @lab #g2 at:11:10 // release-safe synthetic interoperability fixture'},delta:{added:[{kind:'observation',id:'o:fixture-alpha-g2'}],replaced:[],noops:[],rejected:[],conflicts:[]},forwardRecords:[],beforeRecords:[],receiptId:'receipt:g2'}]};const t=JSON.stringify(sample,null,2);$('#text').value=t;load(t,'field-intake-sample.json')};$('#parseBtn').onclick=()=>load($('#text').value,'pasted');$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('#text').value=t.slice(0,250000);load(t,f.name)};$('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};$('#drop').ondragleave=()=>$('#drop').classList.remove('on');$('#drop').ondrop=async e=>{e.preventDefault();$('#drop').classList.remove('on');const f=e.dataTransfer.files[0];if(!f)return;const t=await f.text();$('#text').value=t.slice(0,250000);load(t,f.name)};
 $('#navRise').onclick=()=>setScope(scope+1,'rise');$('#navDive').onclick=()=>setScope(scope-1,'dive');$('#navPrev').onclick=()=>moveGroup(-1);$('#navNext').onclick=()=>moveGroup(1);$('#query').oninput=e=>renderResults(search(e.target.value));$('#query').onkeydown=e=>{if(e.key==='Enter'){const r=search(e.target.value);if(r[0])jumpNode(r[0].id,'address jump')}};$('#jump').onclick=()=>{const r=search($('#query').value);if(r[0])jumpNode(r[0].id,'address jump')};$('#returnUpstream').onclick=returnToCaller;$('#copy').onclick=async()=>{if(!graph)return;const a=address(),txt=`${a.canonical}\n${a.projection}\n${location.origin+location.pathname+location.hash}`;try{await navigator.clipboard.writeText(txt);$('#copy').textContent='COPIED';setTimeout(()=>$('#copy').textContent='COPY FOCUS',700)}catch(_){prompt('Copy focus:',txt)}};
-$('#undo').onclick=()=>{let r=null;while(undoStack.length&&!r){const id=undoStack.pop(),q=receipts.find(x=>x.id===id);if(q&&!q.returned)r=q}if(r){const now=state();applyState(r.before);r.returned=true;receipt('↩','return receipt',r.id,now,state())}};$('#fieldBtn').onclick=returnToCaller;$('#dockReturn').onclick=returnToCaller;$('#labToggle').onclick=()=>setLab(!labOpen);
+$('#undo').onclick=()=>{let r=null;while(undoStack.length&&!r){const id=undoStack.pop(),q=receipts.find(x=>x.id===id);if(q&&!q.returned)r=q}if(r){const now=state();applyState(r.before);syncHash();r.returned=true;receipt('↩','return receipt',r.id,now,state())}};$('#fieldBtn').onclick=returnToCaller;$('#dockReturn').onclick=returnToCaller;$('#labToggle').onclick=()=>setLab(!labOpen);
 $('#send').onclick=()=>{if(!graph)return;const packet={schema:'scale-lens.packet.v2',at:new Date().toISOString(),source:{id:graph.source.id,name:graph.source.name,format:graph.source.format},schemaModel:graph.schema,domain,scope,operator:activeOp,focus:{...address(),objectId:leaves[selected].id},items:leaves.slice(0,128).map((a,i)=>({id:a.id,identity:identity(a),returnAddress:a.returnAddress||null,upstream:a.upstream||null,label:a.label,value:a.value,type:a.type,kind:a.kind,hash:a.hash,address:{canonical:`scale://${graph.source.id}/object/${a.id}`,projection:`scale://${graph.source.id}/${domain.toLowerCase()}/${DOMAINS[domain][scope].toLowerCase()}/${i}-${i}`,range:`rng://${graph.source.id}/${i}-${i}`},provenance:a.provenance,relations:a.relations,history:a.history})),receipts:receipts.slice(-24)};localStorage.setItem('fb-lens-studio-packet',JSON.stringify(packet));receipt('↩','field',packet.items.length+' addressed atoms');location.href='../two-dial/'};
 $('#export').onclick=()=>{if(!graph)return;const p={schema:'scale-lens.return.v3',at:new Date().toISOString(),source:graph.source,schemaModel:graph.schema,nodes:graph.nodes,leafIds:graph.leafIds,domain,scope,operator:activeOp,focus:{...address(),objectId:leaves[selected].id},receipts};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.download='scale-lens-return-v3.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);receipt('↩','export','return packet')};
 cv.addEventListener('click',canvasSelect);cv.addEventListener('pointerdown',e=>{drag={y:e.clientY,scope};cv.setPointerCapture?.(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;const n=clamp(Math.round(drag.scope+(drag.y-e.clientY)/42),0,8);if(n!==scope){scope=targetScope=n;renderAll()}});cv.addEventListener('pointerup',()=>{if(!drag)return;const from=drag.scope;drag=null;if(from!==scope){const before={...state(),scope:from};const r=receipt('⇢','scope drag',DOMAINS[domain][scope],before,state());undoStack.push(r.id);syncHash()}});cv.addEventListener('wheel',e=>{e.preventDefault();setScope(scope+(e.deltaY>0?1:-1),'wheel')},{passive:false});addEventListener('hashchange',()=>{applyHash();renderAll()});
@@ -95,13 +155,37 @@ window.ScaleLensSpatialAPI=Object.freeze({
   lensState:()=>sharedLensStateSnapshot()
 });
 window.ScaleLensStateAPI=Object.freeze({snapshot:sharedLensStateSnapshot});
+// Keep private bytes in tab storage only. History carries an opaque
+// reference. A reload must not take another visit's pending packet.
+const visitPrefix='scale.lens.visit.';
+function retainVisit(h){
+  const id=crypto.randomUUID(),keys=Object.keys(sessionStorage).filter(k=>k.startsWith(visitPrefix));
+  while(keys.length>=8)sessionStorage.removeItem(keys.shift());
+  sessionStorage.setItem(visitPrefix+id,JSON.stringify(h));
+  history.replaceState({...history.state,lensVisit:id},'')
+}
+function showVisit(h){
+  inboundLensState=h.state;document.body.classList.add('has-handoff');setLab(false);
+  const t=String(h.text).slice(0,250000);$('#text').value=t;load(t,h.title||'lens-handoff',true);
+}
 function consumeLensHandoff(){
+  if(history.state?.lensVisit){
+    try{
+      const h=LensState.readHandoff({getItem:()=>sessionStorage.getItem(visitPrefix+history.state.lensVisit)});
+      if(h?.text){showVisit(h);return true}
+    }catch(_){}
+    $('#dockTitle').textContent='Visit expired · reopen the source';
+    return true;
+  }
   try{
     if(window.LensState){
       const h=LensState.readHandoff();
-      if(h){
-        sessionStorage.removeItem(LensState.HANDOFF_KEY);sessionStorage.removeItem('scale.lens.handoff.v01');inboundLensState=h.state;document.body.classList.add('has-handoff');setLab(false);
-        const t=String(h.text||'').slice(0,250000);if(t){$('#text').value=t;load(t,h.title||'lens-handoff');return true}
+      if(h?.text){
+        try{retainVisit(h)}catch(_){
+          // If tab storage is full keep the original packet available on reload.
+          showVisit(h);return true
+        }
+        sessionStorage.removeItem(LensState.HANDOFF_KEY);sessionStorage.removeItem('scale.lens.handoff.v01');showVisit(h);return true
       }
     }
   }catch(e){console.warn('LensState v2 handoff failed',e)}
@@ -110,7 +194,7 @@ function consumeLensHandoff(){
     sessionStorage.removeItem('scale.lens.handoff.v01');const h=JSON.parse(raw);if(!h||typeof h.text!=='string')return false;
     if(window.LensState)try{inboundLensState=LensState.fromLegacyHandoff(h)}catch(_){}
     document.body.classList.add('has-handoff');setLab(false);
-    const t=h.text.slice(0,250000);$('#text').value=t;load(t,(h.label||'human-port-intake')+'.txt');return true
+    const t=h.text.slice(0,250000);$('#text').value=t;load(t,(h.label||'human-port-intake')+'.txt',true);return true
   }catch(_){return false}
 }
 if(!consumeLensHandoff()){setLab(false);$('#sample').click()}draw();

@@ -10,11 +10,38 @@
     "unknown_rule": "Unknown stays unknown; no synthetic fallback or narrative completion."
   },
   "count": {
-    "entries": 201,
+    "entries": 204,
     "status": "INDEX_ENTRIES_NOT_CENSUS",
     "note": "This is a retained-name index. It is not a complete count of files, routes, images, reports, receipts, or source packs."
   },
   "entries": [
+    {
+      "label": "Triangle · Fit a desk",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/forward-field-proof/triangle/bench/?fit",
+      "note": "Keep a passage clear. Drag the edge, hold a depth, compare in Scale Lens.",
+      "section": "Make"
+    },
+    {
+      "label": "Triangle",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/forward-field-proof/triangle/",
+      "note": "Edit a glyph, reduce a form or choose the missing corner of a power relation.",
+      "section": "Work"
+    },
+    {
+      "label": "Triangle · Constraint Bench",
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/forward-field-proof/triangle/bench/",
+      "note": "Compare alternatives under hard limits. Import a Fit model or supply your own.",
+      "section": "Work"
+    },
     {
       "label": "Council III + IV",
       "kind": "html",
@@ -1332,11 +1359,12 @@
     },
     {
       "label": "SCALE LENS",
-      "kind": "retained-family",
-      "state": "INDEXED_ONLY",
-      "basis": "RETAINED_NAME",
-      "location": null,
-      "note": "Retained name; exact current route/file not asserted here."
+      "kind": "html",
+      "basis": "ROUTE",
+      "state": "RETAINED",
+      "location": "/fold-bloom/lens/",
+      "note": "Inspect a source across scales. Open from Triangle Fit to compare clearances.",
+      "section": "Work"
     },
     {
       "label": "TWO DIAL",

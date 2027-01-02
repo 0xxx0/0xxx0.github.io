@@ -16,19 +16,28 @@ function emptyGlyph(p){const g={};for(const id of IDS){const x=PRESETS[p][id];g[
 let S={version:'triangle-unified/v1',mode:'GLYPH',selected:'A',preset:'message',glyph:emptyGlyph('message'),forms:{},formSelected:{},formTrace:{},power:{A:'2',B:'3',C:'8',unknown:'C'},weights:[.33,.33,.34],returns:[]};
 try{const old=JSON.parse(localStorage.getItem(K)||'null');if(old?.version===S.version)S={...S,...old}}catch(_){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}}
-function payload(id){const x=S.glyph[id];return x.unknown?'?':(x.value||'∅')}
+function payload(id,g=S.glyph){const x=g[id];return x.unknown?'?':(x.value||'∅')}
 function compact(){const v=id=>{const x=S.glyph[id];return(x.indicated?'!':'')+(x.label||id)+':'+(x.unknown?'?':(x.value||'·'))};return '△{'+v('A')+' | '+v('B')+' | '+v('C')+'} ['+v('AB')+' / '+v('BC')+' / '+v('CA')+'] ⊙'+v('I')+' @'+v('O')}
 function setPreset(p){S.preset=p;S.glyph=emptyGlyph(p);render()}
 function rotateGlyph(){
+  if(S.mode==='POWER'){
+    S.selected=S.power.unknown=({A:'B',B:'C',C:'A'})[S.power.unknown];
+    render();return
+  }
   const g=S.glyph,[a,b,c,ab,bc,ca]=[g.A,g.B,g.C,g.AB,g.BC,g.CA];
   g.A=c;g.B=a;g.C=b;g.AB=ca;g.BC=ab;g.CA=bc;
   const m={A:'B',B:'C',C:'A',AB:'BC',BC:'CA',CA:'AB',I:'I',O:'O'};S.selected=m[S.selected]||S.selected;render()
 }
-function renderRelational(){
-  for(const id of IDS){const n=document.querySelector('[data-id="'+id+'"]');if(!n)continue;const x=S.glyph[id];n.classList.toggle('sel',id===S.selected);n.classList.toggle('indicated',!!x.indicated);n.classList.toggle('unknown',!!x.unknown)}
-  for(const id of ['A','B','C','I']){$(id+'L').textContent=S.glyph[id].label;$(id+'V').textContent=payload(id)}
-  for(const id of ['AB','BC','CA'])$(id+'L').textContent=S.glyph[id].label;
-  $('OL').textContent=S.glyph.O.label+(S.glyph.O.value?' · '+payload('O'):'');
+function renderRelational(g=S.glyph){
+  for(const id of IDS){const n=document.querySelector('[data-id="'+id+'"]');if(!n)continue;const x=g[id];n.classList.toggle('sel',id===S.selected);n.classList.toggle('indicated',!!x.indicated);n.classList.toggle('unknown',!!x.unknown)}
+  for(const id of ['A','B','C','I']){$(id+'L').textContent=g[id].label;const value=payload(id,g);$(id+'V').textContent=value.length>14?value.slice(0,13)+'…':value}
+  for(const id of ['AB','BC','CA'])$(id+'L').textContent=g[id].label;
+  for(const id of IDS){
+    const el=document.querySelector('[data-id="'+id+'"]');
+    el.setAttribute('aria-label',id+' '+g[id].label+' '+payload(id,g));
+    el.setAttribute('aria-pressed',String(id===S.selected));
+  }
+  $('OL').textContent=g.O.label+(g.O.value?' · '+payload('O',g):'');
 }
 function renderGlyphPanel(){
   const x=S.glyph[S.selected];$('editTitle').textContent=x.label||S.selected;$('locusType').textContent=S.selected+' · '+TYPES[S.selected];
@@ -84,13 +93,14 @@ function solvePower(){
   if(u==='C'&&Number.isFinite(A)&&Number.isFinite(B)){const v=Math.pow(A,B);out={text:A+' ^ '+B+' = '+fmt(v),note:'RESULT missing → EXPONENTIATION'}}
   if(u==='B'&&A>0&&A!==1&&C>0){const e=Math.log(C)/Math.log(A);out={text:'log_'+A+'('+C+') = '+fmt(e),note:'EXPONENT missing → LOGARITHM'}}
   if(u==='A'&&Number.isFinite(B)&&B!==0&&C>=0){const b=Math.pow(C,1/B);out={text:B+'√'+C+' = '+fmt(b),note:'BASE missing → ROOT'}}
+  if(/NaN|Infinity/.test(out.text)) return {text:'—',note:'NO FINITE REAL RESULT'};
   return out;
 }
 function renderPower(){
-  const p=S.power;
-  S.glyph.A={label:'BASE',value:p.A,unknown:p.unknown==='A',indicated:false};S.glyph.B={label:'EXP',value:p.B,unknown:p.unknown==='B',indicated:false};S.glyph.C={label:'RESULT',value:p.C,unknown:p.unknown==='C',indicated:false};
-  S.glyph.AB={label:'ROOT',value:'',unknown:false,indicated:false};S.glyph.BC={label:'POWER',value:'',unknown:false,indicated:false};S.glyph.CA={label:'LOG',value:'',unknown:false,indicated:false};S.glyph.I={label:'RELATION',value:'=',unknown:false,indicated:false};S.glyph.O={label:'bᵉ = p',value:'',unknown:false,indicated:false};
-  renderRelational();$('baseInput').value=p.A;$('expInput').value=p.B;$('resultInput').value=p.C;
+  const p=S.power, display={};
+  display.A={label:'BASE',value:p.A,unknown:p.unknown==='A',indicated:false};display.B={label:'EXP',value:p.B,unknown:p.unknown==='B',indicated:false};display.C={label:'RESULT',value:p.C,unknown:p.unknown==='C',indicated:false};
+  display.AB={label:'ROOT',value:'',unknown:false,indicated:false};display.BC={label:'POWER',value:'',unknown:false,indicated:false};display.CA={label:'LOG',value:'',unknown:false,indicated:false};display.I={label:'RELATION',value:'=',unknown:false,indicated:false};display.O={label:'bᵉ = p',value:'',unknown:false,indicated:false};
+  renderRelational(display);$('baseInput').value=p.A;$('expInput').value=p.B;$('resultInput').value=p.C;
   document.querySelectorAll('[data-unknown]').forEach(b=>b.classList.toggle('on',b.dataset.unknown===p.unknown));
   const s=solvePower();$('powerSolve').innerHTML=esc(s.text)+'<small>'+esc(s.note)+'</small>';
 }
@@ -112,22 +122,31 @@ function receipt(){
   return{schema:'triangle-return/v1',at:new Date().toISOString(),mode:S.mode,address:'triangle://'+S.mode.toLowerCase()+'/'+S.selected,payload:data};
 }
 function copyText(){if(S.mode==='GLYPH')return compact();if(S.mode==='FORM')return'SFORM '+S.selected+' '+(serializeRegion(formRoot())||'[unmarked]')+' → '+formValue();if(S.mode==='POWER'){const s=solvePower();return'△ POWER · '+s.text+' · '+s.note}}
-function stateLink(){const p={mode:S.mode,selected:S.selected,preset:S.preset,glyph:S.glyph,forms:S.forms,power:S.power,weights:S.weights};return location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(p))}
-function restoreHash(){if(!location.hash)return false;try{const x=JSON.parse(decodeURIComponent(location.hash.slice(1)));if(x?.mode==='BENCH')return true;if(x?.mode)for(const k of ['mode','selected','preset','glyph','forms','power','weights'])if(x[k]!==undefined)S[k]=x[k]}catch(_){}return false}
+function stateLink(){const p={mode:S.mode,selected:S.selected,savedLocus:S.savedLocus,preset:S.preset,glyph:S.glyph,forms:S.forms,power:S.power,weights:S.weights};return location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(p))}
+function restoreHash(){if(!location.hash)return false;try{const x=JSON.parse(decodeURIComponent(location.hash.slice(1)));if(x?.mode==='BENCH')return true;if(x?.mode)for(const k of ['mode','selected','savedLocus','preset','glyph','forms','power','weights'])if(x[k]!==undefined)S[k]=x[k]}catch(_){}return false}
 const legacyBench=restoreHash();
 if(legacyBench||S.mode==='BENCH'){
   // Keep prior local payloads and weights; BENCH now has one canonical host.
   if(S.mode==='BENCH')S.mode='GLYPH';
   save();location.replace('/forward-field-proof/triangle/bench/');return;
 }
-document.querySelectorAll('.locusShape').forEach(n=>n.addEventListener('click',e=>{e.stopPropagation();S.selected=n.dataset.id;render()}));
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;window.FieldSignals?.choice('triangle-mode',S.mode,{source:'direct'});render()});
+document.querySelectorAll('.locusShape').forEach(n=>{
+  n.setAttribute('role','button');n.setAttribute('tabindex','0');n.setAttribute('aria-label',n.dataset.id+' '+TYPES[n.dataset.id]);
+  n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.dispatchEvent(new MouseEvent('click'))}}
+});
+document.querySelectorAll('.locusShape').forEach(n=>n.addEventListener('click',e=>{e.stopPropagation();S.selected=n.dataset.id;if(S.mode==='POWER'&&['A','B','C'].includes(S.selected))S.power.unknown=S.selected;render()}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(S.mode!=='POWER'&&b.dataset.mode==='POWER'){
+  S.savedLocus=S.selected;S.selected=S.power.unknown;
+}else if(S.mode==='POWER'&&b.dataset.mode!=='POWER'){
+  S.selected=S.savedLocus||'A';
+}
+S.mode=b.dataset.mode;window.FieldSignals?.choice('triangle-mode',S.mode,{source:'direct'});render()});
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));
 $('labelInput').oninput=function(){S.glyph[S.selected].label=this.value;render()};$('valueInput').oninput=function(){const x=S.glyph[S.selected];x.value=this.value;x.unknown=false;render()};
 $('indicateBtn').onclick=()=>{S.glyph[S.selected].indicated=!S.glyph[S.selected].indicated;render()};$('unknownBtn').onclick=()=>{S.glyph[S.selected].unknown=!S.glyph[S.selected].unknown;render()};$('blankBtn').onclick=()=>{S.glyph[S.selected].value='';S.glyph[S.selected].unknown=false;render()};
 $('inside').onclick=addInside;$('beside').onclick=addBeside;$('deleteMark').onclick=deleteMark;$('stepForm').onclick=stepForm;$('normalizeForm').onclick=normalizeForm;$('clearForm').onclick=()=>{S.forms[S.selected]=[];S.formTrace[S.selected]=[];S.formSelected[S.selected]=null;render()};
 [['A','baseInput'],['B','expInput'],['C','resultInput']].forEach(([id,el])=>$(el).oninput=function(){S.power[id]=this.value;render()});
-document.querySelectorAll('[data-unknown]').forEach(b=>b.onclick=()=>{S.power.unknown=b.dataset.unknown;render()});
+document.querySelectorAll('[data-unknown]').forEach(b=>b.onclick=()=>{S.selected=S.power.unknown=b.dataset.unknown;render()});
 $('rotate').onclick=()=>{if(S.mode==='GLYPH'||S.mode==='POWER')rotateGlyph()};
 $('copy').onclick=async function(){try{await navigator.clipboard.writeText(copyText());const b=this;b.textContent='COPIED';setTimeout(()=>b.textContent='COPY',900)}catch(_){}};
 $('share').onclick=async function(){const u=stateLink();history.replaceState(null,'',u);try{await navigator.clipboard.writeText(u);const b=this;b.textContent='LINK COPIED';setTimeout(()=>b.textContent='COPY LINK',900)}catch(_){}};
