@@ -113,6 +113,7 @@ function drawMode(){
 }
 function render(){
   drawMode();
+  $('threeFold').hidden=!window.threeFold||S.mode!=='GLYPH'||!['A','B','C'].includes(S.selected);
   if(S.mode==='POWER')renderPower();else{renderRelational();if(S.mode==='GLYPH')renderGlyphPanel();if(S.mode==='FORM')renderForm()}
   $('resultBadge').innerHTML='<b>'+esc(S.selected)+'</b> · '+esc(S.mode==='FORM'?formValue():TYPES[S.selected]);renderReturns();save();
 }
@@ -142,7 +143,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(S.mode!=='
 }
 S.mode=b.dataset.mode;window.FieldSignals?.choice('triangle-mode',S.mode,{source:'direct'});render()});
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));
-$('labelInput').oninput=function(){S.glyph[S.selected].label=this.value;render()};$('valueInput').oninput=function(){const x=S.glyph[S.selected];x.value=this.value;x.unknown=false;render()};
+$('labelInput').oninput=function(){S.glyph[S.selected].label=this.value;render()};$('valueInput').oninput=function(){const x=S.glyph[S.selected];x.value=this.value;x.entered=true;x.unknown=false;render()};
 $('indicateBtn').onclick=()=>{S.glyph[S.selected].indicated=!S.glyph[S.selected].indicated;render()};$('unknownBtn').onclick=()=>{S.glyph[S.selected].unknown=!S.glyph[S.selected].unknown;render()};$('blankBtn').onclick=()=>{S.glyph[S.selected].value='';S.glyph[S.selected].unknown=false;render()};
 $('inside').onclick=addInside;$('beside').onclick=addBeside;$('deleteMark').onclick=deleteMark;$('stepForm').onclick=stepForm;$('normalizeForm').onclick=normalizeForm;$('clearForm').onclick=()=>{S.forms[S.selected]=[];S.formTrace[S.selected]=[];S.formSelected[S.selected]=null;render()};
 [['A','baseInput'],['B','expInput'],['C','resultInput']].forEach(([id,el])=>$(el).oninput=function(){S.power[id]=this.value;render()});
@@ -153,4 +154,31 @@ $('share').onclick=async function(){const u=stateLink();history.replaceState(nul
 $('returnBtn').onclick=()=>{const r=receipt();S.returns.unshift(r);if(S.returns.length>40)S.returns.length=40;window.FieldSignals?.emit('return',{instrument:'triangle',mode:S.mode,address:r.address});render()};
 $('exportBtn').onclick=()=>{const out={schema:'triangle-export/v1',exported_at:new Date().toISOString(),state:clone(S),return:receipt()},blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='triangle-'+S.mode.toLowerCase()+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 render();
+if(window.threeFold){
+  const keys=['A','B','C'];
+  function slots(){
+    return keys.map(id=>{
+      const x=S.glyph[id],template=keys.map(k=>PRESETS[S.preset]?.[k]).find(pair=>pair?.[0]===x.label);
+      const hint=template?.[1]||'Write here';
+      const sample=template&&x.value===template[1]&&!x.entered;
+      return {label:(x.indicated?'! ':'')+(x.label||id),text:x.unknown||sample?'':x.value,hint:x.unknown?'Unknown · type to replace':hint};
+    });
+  }
+  const fold=window.threeFold({
+    title:'△  TRIANGLE',
+    read(){
+      const index=keys.indexOf(S.selected),items=slots();
+      return {slots:items,index,caption:items[index].label,note:'On this device',action:'Copy text',ready:items.some(x=>x.text.trim())};
+    },
+    select(i){S.selected=keys[i];save()},
+    write(value){Object.assign(S.glyph[S.selected],{value,unknown:false,entered:true});save()},
+    async commit(){
+      try{await navigator.clipboard.writeText(slots().map(a=>a.text.trim()).filter(Boolean).join('\n'));return 'Copied'}
+      catch{return 'Clipboard blocked'}
+    },
+    expand:render
+  });
+  $('threeFold').onclick=fold.open;
+  if(!$('threeFold').hidden&&!location.hash&&new URLSearchParams(location.search).get('fold')==='1')fold.open();
+}
 })();

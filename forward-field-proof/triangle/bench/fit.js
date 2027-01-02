@@ -71,9 +71,16 @@
   url.searchParams.set('visit',id);
   history.replaceState(history.state,'',url);
   function remember(){
-    try{sessionStorage.setItem(key+id,JSON.stringify(s));stored=true}
+    try{
+      // An expired link must neither create a blank visit nor displace a useful one.
+      if(!missing){
+        sessionStorage.setItem(key+id,JSON.stringify(s));
+        if(!s.sample)sessionStorage.setItem(key+'last',id);
+      }
+      stored=true
+    }
     catch(_){stored=false}
-    $('saved').textContent=stored?'In tab':'Unsaved';
+    $('saved').textContent=missing?'Expired':stored?'In tab':'Unsaved';
   }
   function number(v){return /^\d{1,5}$/.test(v)?Number(v):null}
   function render(){
@@ -102,7 +109,7 @@
     $('drag').disabled=!validWidth;$('drag').max=w||1;$('drag').value=d||0;
     $('hold').disabled=!full;$('hold').textContent=s.held===null?'Hold depth':s.held===d?'Release':'Swap';
     $('limit').disabled=!ok||cap<0||cap===d;
-    $('delta').textContent=s.held===null?'':('Held '+s.held+' mm');
+    $('delta').textContent=s.held===null?'':('Held '+s.held+' mm'+(ok?' · '+(cap<s.held?(s.held-cap)+' short':(cap-s.held)+' spare'):''));
     $('inspect').disabled=!full;$('exportFit').disabled=!full;
     $('heldLabel').hidden=s.held===null;
     const timing=[number(s.seconds??''),s.held===null?null:number(s.heldSeconds??'')];

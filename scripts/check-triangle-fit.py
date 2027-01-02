@@ -138,6 +138,10 @@ with sync_playwright() as pw:
     assert p.url == second and p.input_value('#note') == 'second task'
     p.goto(host + T + 'bench/?fit&visit=unavailable0')
     assert p.input_value('#span') == '' and p.is_disabled('#inspect')
+    p.reload()
+    assert 'expired' in p.inner_text('#tag').lower()
+    p.goto(host + T + 'bench/?fit')
+    assert p.url == second and p.input_value('#note') == 'second task'
     p.goto(first)
     assert p.input_value('#note') == 'first task' and p.input_value('#depth') == '600'
     p.click('#more')

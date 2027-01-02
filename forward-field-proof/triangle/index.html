@@ -43,7 +43,7 @@ header{display:grid;grid-template-columns:1fr minmax(300px,.72fr);gap:20px;align
 </head>
 <body><div class="app">
 <header><div><div class="ey">FIELD / 1.1</div><h1>Triangle</h1></div><div class="lead"><b>Pick a corner to edit it.</b> GLYPH compresses relations into addressable space. FORM executes one-mark distinction rewrites. POWER makes one ternary relation queryable by the missing corner. BENCH opens the constraint and tradeoff instrument.</div></header>
-<div class="modebar"><div class="modes"><button data-mode="GLYPH" class="on">GLYPH</button><button data-mode="FORM">FORM</button><button data-mode="POWER">POWER</button><a class="benchLink" href="./bench/">BENCH ↗</a><a class="benchLink" href="./bench/?fit">FIT ↗</a></div><div class="acts"><button id="rotate">ROTATE</button><button id="copy">COPY</button><button id="share">COPY LINK</button><button id="returnBtn" class="gold">RETURN</button><button id="exportBtn">EXPORT</button></div><div class="status" id="status">8 LOCI · 3+3+1+1</div></div>
+<div class="modebar"><div class="modes"><button id="threeFold" hidden>△ FOLD</button><button data-mode="GLYPH" class="on">GLYPH</button><button data-mode="FORM">FORM</button><button data-mode="POWER">POWER</button><a class="benchLink" href="./bench/">BENCH ↗</a><a class="benchLink" href="./bench/?fit">FIT ↗</a></div><div class="acts"><button id="rotate">ROTATE</button><button id="copy">COPY</button><button id="share">COPY LINK</button><button id="returnBtn" class="gold">RETURN</button><button id="exportBtn">EXPORT</button></div><div class="status" id="status">8 LOCI · 3+3+1+1</div></div>
 <div class="grid"><section class="pane"><div class="label">SHARED GEOMETRY · CLICK LOCUS · MODE CHANGES OPERATION, NOT IDENTITY</div><div class="stage">
 <svg id="tri" viewBox="0 0 700 610" role="group" aria-label="Unified triangle instrument">
 <g id="relational"><rect id="outside" class="outside locusShape" x="28" y="28" width="644" height="550" data-id="O"></rect><polygon class="tri" points="350,92 112,500 588,500"></polygon>
@@ -60,5 +60,5 @@ header{display:grid;grid-template-columns:1fr minmax(300px,.72fr);gap:20px;align
 </aside></div>
 <footer><span>TRIANGLE 1.1 · ADDRESS → PROJECT → OPERATE → RETURN</span><span>GLYPH ≠ FORM ≠ POWER · BENCH HAS ONE CANONICAL HOST</span></footer>
 </div>
-<script src="/field-signals.js"></script><script src="./triangle-form-core.js"></script><script src="./triangle.js"></script>
+<script src="/field-signals.js"></script><script src="./triangle-form-core.js"></script><script src="../../lib/three-fold.js"></script><script src="./triangle.js?fold=1"></script>
 </body></html>
